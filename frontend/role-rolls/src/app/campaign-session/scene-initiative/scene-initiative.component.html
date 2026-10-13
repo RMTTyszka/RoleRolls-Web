@@ -1,0 +1,46 @@
+<p-panel header="Iniciativa">
+  <p *ngIf="!hasScene">Selecione uma cena para consultar a iniciativa.</p>
+  <ng-container *ngIf="hasScene">
+    <div class="initiative__toolbar">
+      <span *ngIf="configured">Propriedade: <strong>{{ propertyName }}</strong></span>
+      <p-button label="Atualizar" icon="pi pi-refresh" [disabled]="busy" (onClick)="refresh()" />
+      <p-button *ngIf="isMaster && !readOnly" data-action="roll-all"
+        [label]="entries.length ? 'Rolar todos novamente' : 'Rolar todos'" icon="pi pi-sort-amount-down"
+        [disabled]="busy || !configured || !creatures.length" (onClick)="rollAll()" />
+    </div>
+    <p *ngIf="!configured" role="status">Configure a propriedade de iniciativa no template da campanha para habilitar rolagens.</p>
+    <p *ngIf="loading" role="status">Carregando iniciativa…</p>
+    <p *ngIf="mutating" role="status">Atualizando iniciativa…</p>
+    <p *ngIf="errorMessage" role="alert" class="initiative__error">{{ errorMessage }}</p>
+    <div *ngIf="!readOnly && eligibleCreatures.length" class="initiative__toolbar">
+      <label for="initiative-creature">Rolagem individual</label>
+      <p-select inputId="initiative-creature" [options]="eligibleCreatures" optionLabel="name" optionValue="id"
+        [(ngModel)]="selectedCreatureId" [disabled]="busy || !configured" placeholder="Selecione uma criatura" appendTo="body" />
+      <p-button label="Rolar iniciativa" icon="pi pi-play" [disabled]="busy || !configured || !selectedCreatureId" (onClick)="rollCreature()" />
+    </div>
+    <p *ngIf="!busy && !errorMessage && !entries.length">Nenhuma iniciativa rolada nesta cena.</p>
+    <div *ngIf="entries.length" class="initiative__table-container">
+      <table>
+        <caption>Ordem de iniciativa da cena {{ scene.name }}</caption>
+        <thead><tr><th scope="col">Ordem</th><th scope="col">Criatura</th><th scope="col">Iniciativa</th>
+          <th scope="col">Valor da propriedade</th><th scope="col">Dados d20</th><th scope="col" *ngIf="!readOnly">Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let entry of entries; trackBy: trackEntry">
+            <td>{{ entry.position }}</td><th scope="row">{{ entry.creatureName }}</th><td><strong>{{ entry.score }}</strong></td>
+            <td>{{ entry.propertyValue }}</td><td>{{ entry.diceResults.join(', ') || '—' }}</td>
+            <td *ngIf="!readOnly"><div class="initiative__actions">
+              <p-button *ngIf="canRollCreature(entry.creatureId)" icon="pi pi-refresh" [text]="true"
+                [ariaLabel]="'Rolar novamente a iniciativa de ' + entry.creatureName"
+                [disabled]="busy || !configured" (onClick)="rollCreature(entry.creatureId)" />
+              <p-button *ngIf="isMaster" icon="pi pi-times" severity="danger" [text]="true"
+                [ariaLabel]="'Remover ' + entry.creatureName + ' da iniciativa'"
+                [disabled]="busy" (onClick)="removeCreature(entry.creatureId)" />
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <small>A ordem e os desempates vêm do servidor. Atualização automática a cada 15 segundos.
+      Remover da iniciativa não remove a criatura da cena.</small>
+  </ng-container>
+</p-panel>

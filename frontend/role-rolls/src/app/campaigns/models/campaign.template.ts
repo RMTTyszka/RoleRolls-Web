@@ -10,6 +10,8 @@ import { Property, Bonus } from '@app/models/bonuses/bonus';
 export class CampaignTemplate implements Entity {
   public id: string;
   public name: string;
+  // Keep the backend's existing spelling for JSON compatibility.
+  public iniciativePropertyId: string | null = null;
   public maxAttributePoints: number = 0;
   public totalAttributePoints: number = 0;
   public totalSkillsPoints: number = 0;

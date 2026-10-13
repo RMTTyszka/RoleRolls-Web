@@ -29,6 +29,10 @@
       </rr-scene-creatures>
     </div>
 
+    <rr-scene-initiative [campaign]="campaign" [scene]="selectedScene" [isMaster]="isMaster"
+      [readOnly]="notInvited && !isMaster">
+    </rr-scene-initiative>
+
     <div class="session-panel__content-row">
       <rr-scene-board
         class="session-panel__board"

@@ -23,6 +23,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Toolbar } from 'primeng/toolbar';
 import { SceneBoardComponent } from '@app/campaign-session/scene-board/scene-board.component';
+import { SceneInitiativeComponent } from '@app/campaign-session/scene-initiative/scene-initiative.component';
 
 @Component({
   selector: 'rr-campaign-session-panel',
@@ -36,7 +37,8 @@ import { SceneBoardComponent } from '@app/campaign-session/scene-board/scene-boa
     ButtonModule,
     InputText,
     Toolbar,
-    SceneBoardComponent
+    SceneBoardComponent,
+    SceneInitiativeComponent
   ],
   templateUrl: './campaign-session-panel.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

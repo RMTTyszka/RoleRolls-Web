@@ -14,6 +14,7 @@ import { InputText } from 'primeng/inputtext';
 import {ActivatedRoute} from '@angular/router';
 import {
   AttributeTemplate,
+  CampaignTemplate,
   CreatureCondition,
   DefenseTemplate,
   VitalityTemplate,
@@ -79,12 +80,35 @@ export class CampaignTemplateComponent {
   public selectedSkillSpecificSkills: FormGroup[] = [];
   public disabled: boolean = false;
   public defaultTemplates: RROption<string>[] = [];
+  public initiativeSaving = false;
+  public initiativeSaved = false;
+  public initiativeError = '';
+  private initiativeOptionsSignature = '';
+  private initiativeOptionsCampaign: Campaign | null = null;
+  private initiativeContextVersion = 0;
   private formulaAutoSaveTimers = new WeakMap<FormGroup, ReturnType<typeof setTimeout>>();
   public get default() {
     return this.campaign.campaignTemplate.default;
   }
   public get attributes(): FormArray<FormGroup> {
     return this.form?.get('campaignTemplate.attributes') as FormArray<FormGroup>;
+  }
+
+  public get initiativeCampaign(): Campaign {
+    const template = this.form.get('campaignTemplate')?.getRawValue() as CampaignTemplate;
+    if (!template) return this.campaign;
+    const selectorTemplate = { ...template, skills: (template.skills ?? []).map(skill => ({
+      ...skill,
+      // Minor-skill CRUD uses this separate editor array rather than the nested raw form.
+      specificSkillTemplates: (this.minorsSkillBySkill.get(skill.id)?.getRawValue() as SpecificSkillsTemplate[] | undefined)
+        ?? skill.specificSkillTemplates ?? []
+    })) };
+    const signature = JSON.stringify([this.campaign.id, selectorTemplate]);
+    if (signature !== this.initiativeOptionsSignature) {
+      this.initiativeOptionsSignature = signature;
+      this.initiativeOptionsCampaign = { ...this.campaign, campaignTemplate: selectorTemplate };
+    }
+    return this.initiativeOptionsCampaign;
   }
 
   public get vitalities(): FormArray<FormGroup> {
@@ -130,6 +154,11 @@ export class CampaignTemplateComponent {
     });
   }
   init() {
+    this.initiativeContextVersion++;
+    this.initiativeSaving = false;
+    this.initiativeSaved = false;
+    this.initiativeError = '';
+    this.campaign.campaignTemplate.iniciativePropertyId ??= null;
     this.campaign.campaignTemplate.defenses = (this.campaign.campaignTemplate.defenses ?? []).map(defense => ({
       ...defense,
       formulaTokens: defense.formulaTokens ?? []
@@ -668,6 +697,32 @@ export class CampaignTemplateComponent {
       .map((vitalityControl, index) => this.getVitalityTabValue(vitalityControl as FormGroup, index));
     if (!availableValues.includes(this.activeVitalityTab)) {
       this.activeVitalityTab = this.getVitalityTabValue(firstVitality, 0);
+    }
+  }
+
+  public async saveInitiativeProperty(): Promise<void> {
+    if (this.disabled || this.initiativeSaving) return;
+    const campaign = this.campaign;
+    const contextVersion = this.initiativeContextVersion;
+    const template = this.form.get('campaignTemplate').getRawValue() as CampaignTemplate;
+    this.initiativeSaved = false;
+    this.initiativeError = '';
+    if (!template.iniciativePropertyId || template.iniciativePropertyId === '00000000-0000-0000-0000-000000000000') {
+      this.initiativeError = 'Selecione a propriedade usada para iniciativa.';
+      return;
+    }
+    this.initiativeSaving = true;
+    try {
+      // Updating a campaign only renames it; initiative belongs to the template API.
+      await firstValueFrom(this.service.updateInitiativeProperty(template.id, template.iniciativePropertyId));
+      campaign.campaignTemplate.iniciativePropertyId = template.iniciativePropertyId;
+      if (contextVersion === this.initiativeContextVersion) this.initiativeSaved = true;
+    } catch {
+      if (contextVersion === this.initiativeContextVersion) {
+        this.initiativeError = 'Não foi possível salvar a propriedade de iniciativa. Tente novamente.';
+      }
+    } finally {
+      if (contextVersion === this.initiativeContextVersion) this.initiativeSaving = false;
     }
   }
 

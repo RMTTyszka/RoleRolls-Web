@@ -6,6 +6,20 @@
     </div>
   </p-fieldset>
 
+  <p-fieldset class="initiative-settings" legend="Iniciativa" formGroupName="campaignTemplate">
+    <p>Propriedade usada pelo servidor para rolar a iniciativa da cena.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <rr-property-by-id-selector formControlName="iniciativePropertyId" [campaign]="initiativeCampaign"
+        [propertyType]="[PropertyType.All]" placeholder="Propriedade de iniciativa">
+      </rr-property-by-id-selector>
+      <p-button *ngIf="!disabled" type="button" label="Salvar iniciativa" icon="pi pi-save"
+        [disabled]="initiativeSaving" [loading]="initiativeSaving" (onClick)="saveInitiativeProperty()" />
+    </div>
+    <p *ngIf="disabled">Configuração somente para leitura neste template.</p>
+    <p *ngIf="initiativeSaved" role="status">Propriedade de iniciativa salva.</p>
+    <p *ngIf="initiativeError" role="alert">{{ initiativeError }}</p>
+  </p-fieldset>
+
   <p-tabs [(value)]="activeTemplateTab">
     <p-tablist>
       <p-tab value="attributes">Attributes</p-tab>

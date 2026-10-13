@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
@@ -104,7 +105,8 @@ namespace RoleRollsPocketEdition.Infrastructure
                 }
 
                 var stringProperties = entityType.ClrType.GetProperties()
-                    .Where(p => p.PropertyType == typeof(string));
+                    .Where(p => p.PropertyType == typeof(string) &&
+                                !p.IsDefined(typeof(NotMappedAttribute), inherit: true));
 
                 foreach (var property in stringProperties)
                 {
@@ -201,6 +203,8 @@ namespace RoleRollsPocketEdition.Infrastructure
 
             modelBuilder.Entity<SceneInitiativeEntry>(entity =>
             {
+                entity.Property(entry => entry.DiceResults)
+                    .IsRequired();
                 entity.HasOne(entry => entry.Scene)
                     .WithMany(scene => scene.Initiative)
                     .HasForeignKey(entry => entry.SceneId)

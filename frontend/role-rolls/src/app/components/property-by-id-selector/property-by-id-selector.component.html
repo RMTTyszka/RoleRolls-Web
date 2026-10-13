@@ -7,5 +7,6 @@
   [placeholder]="placeholder()"
   dataKey="idProperty"
   [(ngModel)]="value"
+  [ngModelOptions]="{standalone: true}"
   (onChange)="onInput($event.value)"
 ></p-select>

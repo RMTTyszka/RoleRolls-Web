@@ -133,12 +133,10 @@ export class PropertyByIdSelectorComponent implements ControlValueAccessor {
 
   onInput(value: string): void {
     this.value = value;
-    this.onChange(value);
-    this.onTouched();
   }
 
   writeValue(value: string | null): void {
-    this.value = value;
+    this._value = value;
   }
 
   registerOnChange(fn: (value: string | null) => void): void {

@@ -86,6 +86,13 @@ export class CampaignsService {
   update(entity: Campaign): Observable<never> {
     return this.http.put<never>( RR_API.backendUrl + this.path() + `/${entity.id}`, entity);
   }
+  public updateInitiativeProperty(templateId: string, propertyId: string): Observable<void> {
+    const path = `${RR_API.backendUrl}campaign-templates/${templateId}`;
+    // The template PUT replaces nested collections. Never send the editor's stale arrays.
+    return this.http.get<CampaignTemplate>(path).pipe(
+      switchMap(template => this.http.put<void>(path, { ...template, iniciativePropertyId: propertyId }))
+    );
+  }
   delete(id: string): Observable<never> {
     return this.http.delete<never>(RR_API.backendUrl + this.path() + `/${id}`);
   }
