@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using RoleRollsPocketEdition.Core.Abstractions;
+using RoleRollsPocketEdition.Core.Authentication;
 using RoleRollsPocketEdition.Core.Authentication.Application.Services;
 using RoleRollsPocketEdition.Core.Authentication.Dtos;
+using RoleRollsPocketEdition.Core.Authorization;
 using RoleRollsPocketEdition.Core.Configuration;
 using RoleRollsPocketEdition.Core.MIddlewares;
 using RoleRollsPocketEdition.Core.NotificationUpdate;
@@ -35,6 +37,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers(op =>
     {
         op.SuppressAsyncSuffixInActionNames = false;
+        // Every endpoint needs a logged user unless it is explicitly [AllowAnonymous].
+        op.Filters.Add(new AuthorizeAttribute());
+        op.Filters.Add<CampaignAuthorizationFilter>();
     })
     .AddNewtonsoftJson(options =>
     {
@@ -112,8 +117,18 @@ app.UseHttpsRedirection();
 app.UseMiddleware<JwtMiddleware>();
 app.UseMiddleware<SerilogBadRequestLoggingMiddleware>();
 app.UseCors(RoleRollsPolicyOrigins);
-app.MapHub<SceneHub>("/sceneHub")
-    .RequireCors(RoleRollsPolicyOrigins)
-    .AllowAnonymous();
+// MVC filters do not run for hubs. This comes after CORS so that the browser can read the 401.
+app.UseWhen(context => context.Request.Path.StartsWithSegments(SceneHub.Path), hub => hub.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated != true)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return;
+    }
+
+    await next();
+}));
+app.MapHub<SceneHub>(SceneHub.Path)
+    .RequireCors(RoleRollsPolicyOrigins);
 app.MapControllers();
 app.Run();

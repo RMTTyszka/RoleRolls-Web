@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Scenes.Models;
 using RoleRollsPocketEdition.Scenes.Services;
 
@@ -27,18 +28,21 @@ namespace RoleRollsPocketEdition.Scenes.Controllers
             var scene = await _scenesService.GetAsync(sceneId);
             return scene;
         }    
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPost("")]
 
         public async Task CreateAsync([FromRoute] Guid campaignId, [FromBody] SceneModel sceneModel)
         {
             await _scenesService.Create(campaignId, sceneModel);
         }      
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPut("{sceneId}")]
 
         public async Task UpdateAsync([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromBody] SceneModel sceneModel)
         {
             await _scenesService.Update(campaignId, sceneId, sceneModel);
         }   
+        [RequirePermission(CampaignPermission.Master)]
         [HttpDelete("{sceneId}")]
 
         public async Task UpdateAsync([FromRoute] Guid campaignId, [FromRoute] Guid sceneId)

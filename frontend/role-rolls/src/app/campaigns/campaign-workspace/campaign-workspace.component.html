@@ -8,7 +8,9 @@
     <p-tab value="creature-types">Creature Types</p-tab>
     <p-tab value="archetypes">Archetypes</p-tab>
     <p-tab value="enemies">Enemies</p-tab>
-    <p-tab value="encounters">Encounters</p-tab>
+    @if (isMaster) {
+      <p-tab value="encounters">Encounters</p-tab>
+    }
     <p-tab value="itens">Itens</p-tab>
     <p-tab value="item-configuration">Item Configuration</p-tab>
     <p-tab value="creature-conditions">Creature Conditions</p-tab>

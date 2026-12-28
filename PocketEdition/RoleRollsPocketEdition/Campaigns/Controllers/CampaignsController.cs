@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authentication.Application.Services;
+using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Campaigns.Dtos;
 using RoleRollsPocketEdition.Campaigns.Models;
@@ -14,10 +16,15 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
     {
 
         private readonly ICampaignsService _campaignsService;
+        private readonly ICampaignAccessService _accessService;
+        private readonly ICurrentUser _currentUser;
 
-        public CampaignsController(ICampaignsService campaignsService)
+        public CampaignsController(ICampaignsService campaignsService, ICampaignAccessService accessService,
+            ICurrentUser currentUser)
         {
             _campaignsService = campaignsService;
+            _accessService = accessService;
+            _currentUser = currentUser;
         }
 
 
@@ -32,10 +39,23 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             return await _campaignsService.GetListAsync(input);
         }
         [HttpPost("")]
-        public Task Create([FromBody] CampaignCreateInput template)
+        public async Task<IActionResult> Create([FromBody] CampaignCreateInput template)
         {
-            return _campaignsService.CreateAsync(template);
+            template.MasterId = _currentUser.User.Id;
+            if (template.CampaignTemplateId.HasValue)
+            {
+                var access = await _accessService.GetTemplateAccessAsync(template.CampaignTemplateId.Value,
+                    _currentUser.User.Id);
+                if (access is null)
+                    return NotFound();
+                if (!access.CanAttach)
+                    return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            await _campaignsService.CreateAsync(template);
+            return Ok();
         }
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPut("{campaignId}")]
         public async Task<IActionResult> Update([FromRoute] Guid campaignId, [FromBody] CampaignUpdateInput campaignModel)
         {
@@ -43,6 +63,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             await _campaignsService.UpdateAsync(campaignId, campaignModel);
             return Ok();
         }
+        [RequirePermission(CampaignPermission.Master)]
         [HttpDelete("{campaignId}")]
         public async Task<IActionResult> Delete([FromRoute] Guid campaignId)
         {

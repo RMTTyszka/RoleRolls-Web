@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Scenes.Models;
 using RoleRollsPocketEdition.Scenes.Services;
@@ -97,6 +98,7 @@ public class SceneBoardController : ControllerBase
         return operation is null ? NotFound() : Ok(operation);
     }
 
+    [RequirePermission(CampaignPermission.Master)]
     [HttpPost("clear")]
     public async Task<ActionResult<BoardOperationEnvelope>> ClearAsync(
         [FromRoute] Guid campaignId,

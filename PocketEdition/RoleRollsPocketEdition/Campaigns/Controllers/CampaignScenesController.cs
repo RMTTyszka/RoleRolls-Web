@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Core.Authentication;
 using RoleRollsPocketEdition.Core.Dtos;
@@ -49,6 +50,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             }
             return Ok(result);
         }
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPost("{sceneId}/rolls")]
         public async Task<IActionResult> RollDice([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromBody] RollInput input)
         {
@@ -57,6 +59,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             Response.Headers.AccessControlExposeHeaders = "Location";
             return CreatedAtAction(nameof(GetRoll), new { campaignId, id = result.Id, sceneId }, result);
         }    
+        [RequirePermission(CampaignPermission.CreatureControl)]
         [HttpPost("{sceneId}/creatures/{creatureId}/rolls")]
         public async Task<IActionResult> RollDiceForCreature([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] RollInput input)
         {
@@ -65,18 +68,21 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             Response.Headers.AccessControlExposeHeaders = "Location";
             return CreatedAtAction(nameof(GetRoll), new { campaignId, rollId = result.Id , sceneId }, result);
         }        
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPost("{sceneId}/creatures/{creatureId}/roll-simulations")]
         public async Task<IActionResult> SimulateCd([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] SimulateCdInput input)
         {
             var result = await _creatureService.SimulateCd(campaignId, sceneId, creatureId, input);
             return Ok(result);
         }       
+        [RequirePermission(CampaignPermission.CreatureControl)]
         [HttpPost("{sceneId}/creatures/{creatureId}/damage")]
         public async Task<IActionResult> TakeDamage([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] UpdateVitalityInput input)
         {
             await _creatureActionsService.TakeDamage(campaignId, sceneId, creatureId, input);
             return Ok();
         }      
+        [RequirePermission(CampaignPermission.CreatureControl)]
         [HttpPost("{sceneId}/creatures/{creatureId}/heal")]
         public async Task<IActionResult> Heal([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] UpdateVitalityInput input)
         {

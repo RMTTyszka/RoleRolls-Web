@@ -1,4 +1,5 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import {
   CampaignItemConfigurationComponent
@@ -45,8 +46,11 @@ import {
 export class CampaignWorkspaceComponent {
   public readonly showSessionTab = input(false);
   public activeTab = 'template';
+  public isMaster = false;
+  private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {
+    this.isMaster = Boolean(this.route.snapshot.data['campaign']?.isMaster);
     if (this.showSessionTab()) {
       this.activeTab = 'session';
     }

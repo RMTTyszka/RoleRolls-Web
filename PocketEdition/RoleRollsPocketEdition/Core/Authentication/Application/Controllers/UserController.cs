@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Core.Authentication.Application.Services;
 using RoleRollsPocketEdition.Core.Authentication.Users;
 
 namespace RoleRollsPocketEdition.Core.Authentication.Application.Controllers
 {
+    [AllowAnonymous]
     [ApiController]
     [Route("users")]
     public class UserController : ControllerBase

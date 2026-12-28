@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Core.Authentication;
@@ -7,6 +8,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers;
 
 [Authorize]
 [ApiController]
+[RequirePermission(CampaignPermission.EditTemplate)]
 [Route("campaigns/{campaignId}/creature-conditions")]
 public class CampaignCreatureConditionsController : ControllerBase
 {

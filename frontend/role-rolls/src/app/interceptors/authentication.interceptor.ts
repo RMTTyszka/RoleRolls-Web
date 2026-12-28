@@ -27,7 +27,12 @@ export class AuthenticationInterceptor implements HttpInterceptor {
     }
   }
   private handleAuthError(err: HttpErrorResponse): Observable<any> {
-    if (err.status === 401 || err.status === 403) {
+    // 403 means a logged user without permission: warn, but keep the session.
+    if (err.status === 403) {
+      this.service.notifyForbidden();
+      return throwError(() => err);
+    }
+    if (err.status === 401) {
       this.service.onUserUnauthorized.next(err.message);
       return of(err.message); // or EMPTY may be appropriate here
     }

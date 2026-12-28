@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.Templates.Dtos;
 using RoleRollsPocketEdition.Templates.Services;
@@ -17,10 +18,10 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             _creatureTemplateService = creatureTemplateService;
         }
 
-        [HttpGet("{id}")]
-        public async Task<CampaignTemplateModel> GetAsync(Guid id) 
+        [HttpGet("{templateId}")]
+        public async Task<CampaignTemplateModel> GetAsync(Guid templateId) 
         {
-            return await _creatureTemplateService.Get(id);
+            return await _creatureTemplateService.Get(templateId);
         }      
         [HttpGet("defaults")]
         public async Task<List<CampaignTemplateModel>> GetDefault(PagedRequestInput input) 
@@ -37,10 +38,11 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             }
             return Ok();
         }      
-        [HttpPut("{id}")]
-        public async Task<IActionResult>Update([FromRoute] Guid id, [FromBody] CampaignTemplateModel template) 
+        [RequirePermission(CampaignPermission.EditTemplate)]
+        [HttpPut("{templateId}")]
+        public async Task<IActionResult>Update([FromRoute] Guid templateId, [FromBody] CampaignTemplateModel template) 
         {
-            var result = await _creatureTemplateService.UpdateAsync(id, template);
+            var result = await _creatureTemplateService.UpdateAsync(templateId, template);
             if (result != CreatureTemplateValidationResult.Ok)
             {
                 return new UnprocessableEntityObjectResult(result);

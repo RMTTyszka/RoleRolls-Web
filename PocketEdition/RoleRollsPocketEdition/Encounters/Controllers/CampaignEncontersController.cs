@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.Creatures.Models;
@@ -6,6 +7,7 @@ using RoleRollsPocketEdition.Encounters.Services;
 
 namespace RoleRollsPocketEdition.Encounters.Controllers;
 
+[RequirePermission(CampaignPermission.Master)]
 [Route("campaigns/{campaignId}/encounters")]
 public class EncounterController : ControllerBase
 {
@@ -23,10 +25,10 @@ public class EncounterController : ControllerBase
         return Ok(encounters);
     }
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> Get(Guid campaignId, Guid id)
+    [HttpGet("{encounterId}")]
+    public async Task<IActionResult> Get(Guid campaignId, Guid encounterId)
     {
-        var encounter = await _encounterService.GetAsync(campaignId, id);
+        var encounter = await _encounterService.GetAsync(campaignId, encounterId);
         
         if (encounter == null)
             return NotFound();
@@ -38,23 +40,23 @@ public class EncounterController : ControllerBase
     public async Task<IActionResult> Create(Guid campaignId, [FromBody] EnconterModel encounter)
     {
         await _encounterService.CreateAsync(campaignId, encounter);
-        return CreatedAtAction(nameof(Get), new { campaignId, id = encounter.Id }, encounter);
+        return CreatedAtAction(nameof(Get), new { campaignId, encounterId = encounter.Id }, encounter);
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid campaignId, Guid id, [FromBody] EnconterModel encounter)
+    [HttpPut("{encounterId}")]
+    public async Task<IActionResult> Update(Guid campaignId, Guid encounterId, [FromBody] EnconterModel encounter)
     {
-        if (id != encounter.Id)
+        if (encounterId != encounter.Id)
             return BadRequest("ID no caminho não corresponde ao ID do modelo");
             
         await _encounterService.UpdateAsync(campaignId, encounter);
         return NoContent();
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(Guid id)
+    [HttpDelete("{encounterId}")]
+    public async Task<IActionResult> Delete(Guid encounterId)
     {
-        var result = await _encounterService.DeleteAsync(id);
+        var result = await _encounterService.DeleteAsync(encounterId);
 
         if (!result.Success)
             return UnprocessableEntity();
@@ -75,7 +77,7 @@ public class EncounterController : ControllerBase
         if (!result.Success)
             return UnprocessableEntity();
             
-        return CreatedAtAction(nameof(Get), new { campaignId, id = encounterId }, null);
+        return CreatedAtAction(nameof(Get), new { campaignId, encounterId }, null);
     }
 
     [HttpDelete("{encounterId}/creatures/{creatureId}")]

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Bonuses.Models;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.CreatureTypes.Models;
@@ -29,11 +30,13 @@ namespace RoleRollsPocketEdition.Templates.Controllers
         {
             return await _creatureTemplateService.GetListAsync(templateId, input);
         }
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpPost("")]
         public Task Create([FromRoute] Guid templateId, [FromBody] CreatureTypeModel template) 
         {
             return _creatureTemplateService.CreateAsync(templateId, template);
         }      
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpPut("{id}")]
         public async Task<IActionResult>Update([FromRoute] Guid templateId, [FromRoute] Guid id, [FromBody] CreatureTypeModel template) 
         {
@@ -44,6 +47,7 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             }
             return Ok();
         }      
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpDelete("{id}")]
         public async Task<IActionResult>Delete([FromRoute] Guid templateId, [FromRoute] Guid id) 
         {
@@ -54,6 +58,7 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             }
             return Ok();
         }
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpPost("{creatureTypeId}/bonuses")]
         public async Task<IActionResult> AddBonus([FromRoute] Guid templateId, [FromRoute] Guid creatureTypeId, [FromBody] BonusModel bonus)
         {
@@ -65,6 +70,7 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             return Ok();
         }
 
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpPut("{creatureTypeId}/bonuses/{bonusId}")]
         public async Task<IActionResult> UpdateBonus([FromRoute] Guid templateId, [FromRoute] Guid creatureTypeId, [FromRoute] Guid bonusId, [FromBody] BonusModel bonus)
         {
@@ -76,6 +82,7 @@ namespace RoleRollsPocketEdition.Templates.Controllers
             return Ok();
         }
 
+        [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpDelete("{creatureTypeId}/bonuses/{bonusId}")]
         public async Task<IActionResult> RemoveBonus([FromRoute] Guid templateId, [FromRoute] Guid creatureTypeId, [FromRoute] Guid bonusId)
         {

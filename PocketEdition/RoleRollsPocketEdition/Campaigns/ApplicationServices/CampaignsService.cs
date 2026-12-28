@@ -405,7 +405,8 @@ namespace RoleRollsPocketEdition.Campaigns.ApplicationServices
         {
             var invitationResult = new ValidationResult<InvitationResult>();
             var campaignPlayer = await _dbContext.CampaignPlayers.FirstOrDefaultAsync(campaignPlayer => campaignPlayer.InvidationCode == invitationCode);
-            if (campaignPlayer is not null)
+            // An accepted code belongs to that player; reusing it would take the seat from them.
+            if (campaignPlayer is not null && (campaignPlayer.PlayerId is null || campaignPlayer.PlayerId == playerId))
             {
                 campaignPlayer.PlayerId = playerId;
                 _dbContext.CampaignPlayers.Update(campaignPlayer);
