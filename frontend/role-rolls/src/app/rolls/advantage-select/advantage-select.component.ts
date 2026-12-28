@@ -1,4 +1,4 @@
-import { Component, forwardRef, model, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, forwardRef, input, model, ChangeDetectionStrategy } from '@angular/core';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { Property } from '@app/models/bonuses/bonus';
@@ -21,6 +21,9 @@ import { RROption } from '@app/models/RROption';
 export class AdvantageSelectComponent implements ControlValueAccessor {
   public _value: Property | null = null;
   public disabled: boolean = false;
+  /** Turn off where the rules do not use disadvantage. */
+  public allowNegative = input(true);
+  public visibleOptions = computed(() => this.allowNegative() ? this.options : this.options.filter(o => o.value >= 0));
   public options = [
     {
       label: '- V',

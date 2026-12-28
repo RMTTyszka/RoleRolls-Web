@@ -18,6 +18,7 @@ import { CampaignPlayer } from '../models/CampaignPlayer.model';
 import { AcceptInvitationInput } from '../models/accept-invitation-input';
 import { PagedOutput } from '../../models/PagedOutput';
 import { AttackInput } from '../models/TakeDamangeInput';
+import { EvadeInput, EvadeResult, SpecialAttackInput, SpecialAttackResult } from '../models/combat-actions';
 import { TemplateImportInput } from '../models/TemplateImportInput';
 import { safeCast } from '../../tokens/utils.funcs';
 import { ItemConfigurationModel } from '../models/item-configuration-model';
@@ -261,6 +262,14 @@ export class CampaignsService {
 
   public attack(campaignId: string, sceneId: string, creatureId: string, input: AttackInput) {
     return this.http.post<never>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${creatureId}/attacks`, input);
+  }
+
+  public evade(campaignId: string, sceneId: string, defenderId: string, input: EvadeInput) {
+    return this.http.post<EvadeResult>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${defenderId}/evades`, input);
+  }
+
+  public specialAttack(campaignId: string, sceneId: string, creatureId: string, input: SpecialAttackInput) {
+    return this.http.post<SpecialAttackResult>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${creatureId}/special-attacks`, input);
   }
 
   importTemplate(template: TemplateImportInput) {

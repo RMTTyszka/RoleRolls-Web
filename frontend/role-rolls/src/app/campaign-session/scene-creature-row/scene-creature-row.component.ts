@@ -29,6 +29,8 @@ import { Tooltip } from 'primeng/tooltip';
 import { RollDiceComponent } from '@app/campaign-session/scene-rolls/roll-dice/roll-dice.component';
 import { SimulateCdComponent } from '@app/campaign-session/scene-rolls/simulate-cd/simulate-cd.component';
 import { AttackComponent } from '@app/campaign-session/creature-actions/attack/attack.component';
+import { EvadeComponent } from '@app/campaign-session/creature-actions/evade/evade.component';
+import { SpecialAttackComponent } from '@app/campaign-session/creature-actions/special-attack/special-attack.component';
 import {
   VitalityManagerComponent
 } from '@app/campaign-session/creature-actions/vitality-manager/vitality-manager.component';
@@ -48,6 +50,8 @@ import { PropertyType } from '@app/campaigns/models/propertyType';
     RollDiceComponent,
     SimulateCdComponent,
     AttackComponent,
+    EvadeComponent,
+    SpecialAttackComponent,
     VitalityManagerComponent,
     NgForOf,
     DrawerModule,
@@ -74,6 +78,9 @@ export class SceneCreatureRowComponent {
   public rollResultEmitter = new Subject<boolean>();
   public simulateCdResultEmitter = new Subject<boolean>();
   public displayAttackSidebar = signal<boolean>(false);
+  public displayEvadeSidebar = signal<boolean>(false);
+  public displaySpecialAttackSidebar = signal<boolean>(false);
+  protected readonly CreatureCategory = CreatureCategory;
   public takeDamageInputEmitter = new Subject<TakeDamageInput>();
   public campaign: Campaign;
   private selectedCreatureForRoll: Creature;
