@@ -52,9 +52,11 @@ public class SceneCreaturesController : ControllerBase
     }       
 
     [HttpDelete("{creatureId}")]
-    public async Task RemoveCreature([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId)
+    public async Task<IActionResult> RemoveCreature([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId)
     {
-        await _scenesService.RemoveCreature(campaignId, sceneId, creatureId);
+        return await _scenesService.RemoveCreature(campaignId, sceneId, creatureId)
+            ? NoContent()
+            : NotFound();
     }
 
     [HttpPost("{creatureId}/basic-attacks")]

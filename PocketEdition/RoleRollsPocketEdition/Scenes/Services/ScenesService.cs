@@ -125,11 +125,17 @@ namespace RoleRollsPocketEdition.Scenes.Services
             await _roleRollsDbContext.SaveChangesAsync();
         }
 
-        public async Task RemoveCreature(Guid campaignId, Guid sceneId, Guid creatureId)
+        public async Task<bool> RemoveCreature(Guid campaignId, Guid sceneId, Guid creatureId)
         {
-            var sceneCreature = await _roleRollsDbContext.SceneCreatures.FirstAsync(creature => creature.CreatureId == creatureId);
-            _roleRollsDbContext.SceneCreatures.Remove(sceneCreature);
+            var scene = await _roleRollsDbContext.CampaignScenes
+                .Include(scene => scene.Creatures.Where(creature => creature.CreatureId == creatureId))
+                .Include(scene => scene.Initiative)
+                .SingleOrDefaultAsync(scene => scene.Id == sceneId && scene.CampaignId == campaignId);
+            if (scene is null || !scene.RemoveCreature(creatureId))
+                return false;
+
             await _roleRollsDbContext.SaveChangesAsync();
+            return true;
         }
 
         public async Task ProcessBasicAttackAction(Guid sceneId, BasicAttackResult attackResult)
