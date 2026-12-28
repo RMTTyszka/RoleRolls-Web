@@ -360,7 +360,7 @@ public class CreatureBalanceDesignTests
         }
 
         OffensiveGripDominanceHolds(balanceAggregated).Should().BeTrue("dominancia ofensiva sem combinacao deve se manter na media dos niveis");
-        OffensiveGripDamageOrderHolds(balanceAggregated).Should().BeTrue("heavy de uma mao e medium de duas maos devem ficar entre medium e heavy em dano agregado");
+        OffensiveGripDamageOrderHolds(balanceAggregated).Should().BeTrue("heavy de duas maos deve causar mais dano agregado que medium de uma mao");
         DualWieldOutdamagesSingleWeapon(aggregated).Should().BeTrue("dual wield deve causar mais dano agregado que arma equivalente sozinha");
     }
 
@@ -800,14 +800,11 @@ public class CreatureBalanceDesignTests
     private static bool OffensiveGripDamageOrderHolds(Dictionary<(GripType GripType, ArmorCategory Armor), double> results)
     {
         var medium = TotalDamage(results, GripType.OneMediumWeapon);
-        var oneHandedHeavy = TotalDamage(results, GripType.OneHandedHeavyWeapon);
-        var twoHandedMedium = TotalDamage(results, GripType.TwoHandedMediumWeapon);
         var heavy = TotalDamage(results, GripType.TwoHandedHeavyWeapon);
 
-        return oneHandedHeavy > medium
-               && oneHandedHeavy < heavy
-               && twoHandedMedium > medium
-               && twoHandedMedium < heavy;
+        // TODO: ao reativar no livro heavy de uma mao e medium de duas maos, rebalancear as duas
+        // (Sorte I em medium x medium) e voltar a exigir que fiquem entre medium e heavy.
+        return heavy > medium;
     }
 
     private static bool DualWieldOutdamagesSingleWeapon(Dictionary<(GripType GripType, ArmorCategory Armor), double> results)

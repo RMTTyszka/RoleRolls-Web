@@ -321,6 +321,8 @@ desarmado conta como arma média de uma mão, sem bônus de nível de arma.
 <!--
 GripTypes ocultos temporariamente na apresentação do livro. Preserve estes
 valores para reativação; o enum, os cálculos e os itens existentes não mudam.
+Antes de reativar, rebalanceie arma pesada de uma mão e média de duas mãos: com
+Sorte I em média × média, elas saíram da faixa entre média e pesada.
 Cada categoria de escudo usa a empunhadura equivalente.
 
 | Empunhadura efetiva | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
