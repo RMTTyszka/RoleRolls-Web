@@ -5,5 +5,5 @@ namespace RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates
 public static class LandOfHeroesExpansions
 {
     // Add one ExpansionDefinition per expansion here; the loader creates and updates it on startup.
-    public static List<ExpansionDefinition> All => [];
+    public static List<ExpansionDefinition> All => [OfLordsAndLaborsExpansion.Definition];
 }
