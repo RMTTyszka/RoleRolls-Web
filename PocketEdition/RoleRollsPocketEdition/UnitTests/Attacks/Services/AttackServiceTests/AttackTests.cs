@@ -264,6 +264,21 @@ public class AttackTests
         result.TotalDamage.Should().BeGreaterThan(0);
     }
 
+    [Theory(DisplayName = "Sorte do ataque por peso de arma e armadura")]
+    [InlineData(WeaponCategory.Light, ArmorCategory.Light, 1)]
+    [InlineData(WeaponCategory.Light, ArmorCategory.Medium, 0)]
+    [InlineData(WeaponCategory.Light, ArmorCategory.Heavy, -1)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Light, 0)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Medium, 1)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Heavy, 0)]
+    [InlineData(WeaponCategory.Heavy, ArmorCategory.Light, -1)]
+    [InlineData(WeaponCategory.Heavy, ArmorCategory.Medium, 0)]
+    [InlineData(WeaponCategory.Heavy, ArmorCategory.Heavy, 1)]
+    public void AttackLuckFollowsWeaponAndArmorWeight(WeaponCategory weapon, ArmorCategory armor, int expectedLuck)
+    {
+        PerformBasicAttack(weapon, armor, Guid.Empty).Luck.Should().Be(expectedLuck);
+    }
+
     private BasicAttackResult PerformBasicAttack(WeaponCategory weaponCategory, ArmorCategory armorCategory,
         Guid hitPropertyId)
     {

@@ -148,6 +148,12 @@ public partial class Creature
 
                 break;
             case WeaponCategory.Medium:
+                if (armorCategory is ArmorCategory.Medium)
+                {
+                    return 1;
+                }
+
+                break;
             case WeaponCategory.LightShield:
             case WeaponCategory.MediumShield:
             case WeaponCategory.HeavyShield:

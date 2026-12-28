@@ -11,6 +11,9 @@ namespace RoleRollsPocketEdition.UnitTests.Attacks.Services.AttackServiceTests;
 
 public class EvadeTests
 {
+    // Anula o Azar do defensor em média × média, para o teste isolar outra regra.
+    private const int NeutralLuck = 1;
+
     [Fact]
     public void EvadeUsesAttackersHitValueForBaseDiceAndDifficulty()
     {
@@ -50,7 +53,8 @@ public class EvadeTests
         var command = new EvadeCommand
         {
             WeaponSlot = EquipableSlot.MainHand,
-            ItemConfiguration = template.ItemConfiguration
+            ItemConfiguration = template.ItemConfiguration,
+            Luck = NeutralLuck
         };
         var moral = defender.Vitalities.Single(vitality =>
             vitality.VitalityTemplateId == LandOfHeroesTemplate.VitalityIds[LandOfHeroesVitality.Moral]);
@@ -86,7 +90,8 @@ public class EvadeTests
         var result = defender.Evade(attacker, new EvadeCommand
         {
             WeaponSlot = EquipableSlot.MainHand,
-            ItemConfiguration = template.ItemConfiguration
+            ItemConfiguration = template.ItemConfiguration,
+            Luck = NeutralLuck
         }, diceRoller);
 
         result.Difficulty.Should().Be(14);
@@ -103,6 +108,9 @@ public class EvadeTests
     [InlineData(WeaponCategory.Light, ArmorCategory.Heavy, 1)]
     [InlineData(WeaponCategory.Heavy, ArmorCategory.Light, 1)]
     [InlineData(WeaponCategory.Heavy, ArmorCategory.Heavy, -1)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Light, 0)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Medium, -1)]
+    [InlineData(WeaponCategory.Medium, ArmorCategory.Heavy, 0)]
     public void EvadeInvertsTheAttackersWeaponArmorLuck(
         WeaponCategory weaponCategory,
         ArmorCategory armorCategory,
@@ -161,7 +169,8 @@ public class EvadeTests
         {
             WeaponSlot = EquipableSlot.MainHand,
             ItemConfiguration = template.ItemConfiguration,
-            Advantage = 2
+            Advantage = 2,
+            Luck = NeutralLuck
         };
         var diceRoller = Substitute.For<IDiceRoller>();
         diceRoller.Roll(20).Returns(20, 1, 2, 3, 4, 5);
@@ -189,13 +198,13 @@ public class EvadeTests
         {
             WeaponSlot = EquipableSlot.MainHand,
             ItemConfiguration = template.ItemConfiguration,
-            Luck = 1
+            Luck = NeutralLuck + 1
         }, positiveLuckDice);
         var negativeLuckResult = negativeLuckDefender.Evade(attacker, new EvadeCommand
         {
             WeaponSlot = EquipableSlot.MainHand,
             ItemConfiguration = template.ItemConfiguration,
-            Luck = -1
+            Luck = NeutralLuck - 1
         }, negativeLuckDice);
 
         positiveLuckResult.KeptResults.Should().Equal(24, 16, 15, 14);

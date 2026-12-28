@@ -385,12 +385,14 @@ bloqueio = bloqueio-base
 Durante o ataque básico e a Esquiva, a categoria da arma do atacante pode
 alterar a Sorte da rolagem conforme a armadura do defensor. A matriz usa a
 categoria da arma, não a empunhadura. Todas as combinações ausentes são
-neutras; armas médias, escudos e armas sem categoria não alteram a Sorte.
+neutras. Toda arma tem Sorte I contra a armadura do mesmo peso. A arma média
+não tem Azar contra nenhuma armadura; escudos e armas sem categoria não alteram
+a Sorte.
 
 | Arma | Armadura leve | Armadura média | Armadura pesada | Sem armadura |
 |---|---|---|---|---|
 | Leve | Sorte I | Neutro | Azar I | Neutro |
-| Média | Neutro | Neutro | Neutro | Neutro |
+| Média | Neutro | Sorte I | Neutro | Neutro |
 | Pesada | Azar I | Neutro | Sorte I | Neutro |
 | Escudo | Neutro | Neutro | Neutro | Neutro |
 
