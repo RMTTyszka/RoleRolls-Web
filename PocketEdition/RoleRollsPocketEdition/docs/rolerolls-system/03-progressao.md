@@ -9,7 +9,8 @@ Registrar como a progressao funciona de fato hoje e como os testes usam uma prog
 - A ficha inicial real parte do nivel `1`.
 - Cada atributo comeca em `1`.
 - Cada especializacao comeca em `0`.
-- O sistema atual sobe nivel, mas nao distribui automaticamente os pontos da mesma forma que os testes de balance distribuem.
+- A criatura sobe um nivel por vez (`POST campaigns/{campaignId}/creatures/{creatureId}/level-up`, botao "Level up" na ficha), ate o nivel 20. O valor atual de cada vitalidade sobe junto com o maximo.
+- Subir de nivel nao distribui pontos automaticamente como os testes de balance distribuem; os limites aumentam e o jogador distribui na ficha.
 - Existem limites de pontos por nivel, entao a progressao real hoje e mais uma progressao de teto do que uma progressao automatica de ganho.
 
 ## Assumido por testes/balance

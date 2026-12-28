@@ -84,6 +84,18 @@ namespace RoleRollsPocketEdition.Creatures.Services
             return result;
         }
 
+        public async Task<CreatureUpdateValidationResult> LevelUpAsync(Guid creatureId)
+        {
+            var creature = await _creatureRepository.GetFullCreature(creatureId);
+            var result = creature.LevelUp();
+            if (result.Validation == CreatureUpdateValidation.Ok)
+            {
+                await _dbContext.SaveChangesAsync();
+                result.Creature = creature;
+            }
+            return result;
+        }
+
         public async Task<CreatureModel> InstantiateFromTemplate(Guid campaignId, CreatureCategory creatureCategory,
             bool isTemplate)
         {

@@ -16,8 +16,9 @@ import { Creature } from '@app/campaigns/models/creature';
 import { SubscriptionManager } from '@app/tokens/subscription-manager';
 import { getAsForm, ultraPatchValue } from '@app/tokens/EditorExtension';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { MessageService, ToastMessageOptions } from 'primeng/api';
-import { firstValueFrom } from 'rxjs';
+import { ConfirmationService, MessageService, ToastMessageOptions } from 'primeng/api';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { finalize, firstValueFrom } from 'rxjs';
 import { CampaignsService } from '@app/campaigns/services/campaigns.service';
 import { CreatureDetailsService } from '@app/creatures/creature-details.service';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -52,6 +53,8 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
     Tooltip,
     NgIf,
     InputGroupAddonModule,
+    ButtonModule,
+    ConfirmDialog,
   ],
   templateUrl: './creature-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -82,6 +85,7 @@ export class CreatureEditorComponent {
     public detectChanges: ChangeDetectorRef,
     public messageService: MessageService,
     public creatureDetailsService: CreatureDetailsService,
+    private confirmationService: ConfirmationService,
   ) {
     this.campaign = config.data.campaign;
     this.editorAction = config.data.action;
@@ -102,6 +106,8 @@ export class CreatureEditorComponent {
   public creatureId: string;
   public creatureCategory: CreatureCategory;
   public readOnly: boolean;
+
+  public levelingUp = false;
 
   private subscriptionManager = new SubscriptionManager();
 
@@ -142,6 +148,21 @@ export class CreatureEditorComponent {
     return ((skill.get('specificSkills') as FormArray)?.controls ?? [])
       .map((c: AbstractControl) => Number(c.get('points')?.value) || 0)
       .reduce((prev: number, cur: number) => prev + cur, 0);
+  }
+
+  public get canLevelUp(): boolean {
+    return this.editorAction === EditorAction.update && !this.readOnly && this.creature.level < maxLevel;
+  }
+
+  public confirmLevelUp(): void {
+    this.confirmationService.confirm({
+      key: 'level-up',
+      header: 'Level up',
+      message: `Go to level ${this.creature.level + 1}? This cannot be undone.`,
+      acceptLabel: 'Level up',
+      rejectLabel: 'Cancel',
+      accept: () => this.levelUp()
+    });
   }
 
   public getAttributeMax(attribute: AbstractControl): number {
@@ -243,6 +264,43 @@ export class CreatureEditorComponent {
     });
   }
 
+  private levelUp(): void {
+    this.levelingUp = true;
+    this.campaignService.levelUpCreature(this.campaign.id, this.creatureId)
+      .pipe(finalize(() => this.levelingUp = false))
+      .subscribe({
+        next: creature => {
+          this.applyLevel(creature);
+          this.messageService.add({ severity: 'success', summary: `Level ${creature.level}` });
+        },
+        error: () => this.messageService.add({ severity: 'error', summary: 'Could not level up' })
+      });
+  }
+
+  // Only what the level changes is replaced, so unsaved edits stay on the sheet.
+  private applyLevel(creature: Creature): void {
+    this.creature = creature;
+    this.form.patchValue({
+      level: creature.level,
+      maxAttributePoints: creature.maxAttributePoints,
+      maxPointsPerSpecificSkill: creature.maxPointsPerSpecificSkill,
+      totalSkillsPoints: creature.totalSkillsPoints
+    });
+    this.skills.controls.forEach((skill: FormGroup) => {
+      const updated = creature.skills.find(s => s.skillTemplateId === skill.get('skillTemplateId').value);
+      skill.get('pointsLimit').setValue(updated.pointsLimit);
+      this.setRemainingPoints(skill);
+    });
+    this.vitalities.controls.forEach((vitality: FormGroup) => {
+      const updated = creature.vitalities.find(v => v.id === vitality.get('id').value);
+      vitality.patchValue({ value: updated.value, maxValue: updated.maxValue });
+    });
+    this.defenses.controls.forEach((defense: FormGroup) => {
+      const updated = creature.defenses.find(d => d.id === defense.get('id').value);
+      defense.patchValue({ value: updated.value });
+    });
+  }
+
   private setRemainingPoints(skill: FormGroup): void {
     // Global remaining points across all skills
     const allSkills = (this.form.get('skills') as FormArray<FormGroup>).controls;
@@ -302,6 +360,7 @@ export class CreatureEditorComponent {
     ctrl?.setValue(proposed);
   }  protected readonly PropertyType = PropertyType;
 }
+const maxLevel = 20;
 const validateSkillValue: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   // Validation now handled at creature-level server-side. Always valid here.
   return null;

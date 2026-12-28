@@ -196,6 +196,9 @@ export class CampaignsService {
   public updateCreature(campaignId: string, creature: Creature) {
     return this.http.put<never>(`${this.completePath}/${campaignId}/creatures/${creature.id}`, creature);
   }
+  public levelUpCreature(campaignId: string, creatureId: string): Observable<Creature> {
+    return this.http.post<Creature>(`${this.completePath}/${campaignId}/creatures/${creatureId}/level-up`, {});
+  }
   public takeDamage(campaignId: string, sceneId: string, creatureId: string, input: TakeDamageApiInput) {
     return this.http.post<never>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${creatureId}/damage`, input);
   }

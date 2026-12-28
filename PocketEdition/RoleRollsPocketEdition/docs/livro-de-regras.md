@@ -117,6 +117,9 @@ No Land of Heroes:
 
 ## 3. Progressão
 
+A criatura sobe um nível por vez, até o nível 20. Os pontos atuais de cada
+vitalidade sobem junto com o máximo, e o dano já sofrido continua.
+
 ### Grau, crescimento e arredondamento
 
 Grau e Crescimento são valores que vêm do nível; o jogador não distribui pontos

@@ -6,4 +6,5 @@ public enum CreatureUpdateValidation
     AttributePointsGreaterThanAllowed = 1,
     SkillPointsGreaterThanAllowed = 2,
     InvalidModel = 3,
+    LevelGreaterThanAllowed = 4,
 }

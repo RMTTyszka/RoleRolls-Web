@@ -43,6 +43,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         [NotMapped]
         public int MaxAttributePoints => 3 + Level / 6;
         public int MaxPointsPerSpecificSkill => 3 + Level - 1;
+        public const int MaxLevel = 20;
         public int MinPointsPerSpecificSkill => 0;
 
         public CreatureCategory Category { get; set; }
@@ -696,9 +697,24 @@ namespace RoleRollsPocketEdition.Creatures.Entities
 
         public List<Bonus> Bonuses { get; set; } = [];
 
-        public void LevelUp()
+        public CreatureUpdateValidationResult LevelUp()
         {
+            if (Level >= MaxLevel)
+            {
+                return new CreatureUpdateValidationResult(CreatureUpdateValidation.LevelGreaterThanAllowed, "Level");
+            }
+
+            var previousMaximums = Vitalities.ToDictionary(vitality => vitality, vitality => vitality.CalculateMaxValue(this));
             Level += 1;
+
+            // Damage already taken stays: the current value rises by as much as the maximum does.
+            foreach (var (vitality, previousMaximum) in previousMaximums)
+            {
+                var gained = vitality.CalculateMaxValue(this) - previousMaximum;
+                vitality.Value = Math.Max(vitality.Value + gained, 0);
+            }
+
+            return new CreatureUpdateValidationResult(CreatureUpdateValidation.Ok, null);
         }
 
         public void AddPointToAttribute(Guid attributeId)

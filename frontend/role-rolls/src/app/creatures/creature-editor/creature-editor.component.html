@@ -6,6 +6,10 @@
       </p-inputgroup-addon>
       <input pInputText formControlName="name">
     </div>
+    <div class="flex items-center gap-3 py-2">
+      <span class="text-lg font-semibold">Level {{ creature.level }}</span>
+      <p-button *ngIf="canLevelUp" label="Level up" size="small" [loading]="levelingUp" (click)="confirmLevelUp()"></p-button>
+    </div>
     <p-tabs value="general">
       <p-tablist>
         <p-tab value="general">General</p-tab>
@@ -122,5 +126,6 @@
   <button class="p-button p-component" style="display: flex; flex: initial" (click)="save()" [disabled]="!canSave()">Save</button>
 </div>
 <p-message></p-message>
+<p-confirmdialog key="level-up"></p-confirmdialog>
 
 
