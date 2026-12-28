@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Scenes.Models;
 using RoleRollsPocketEdition.Scenes.Services;
@@ -23,6 +24,7 @@ public class SceneInitiativeController : ControllerBase
         return initiative is null ? NotFound() : Ok(initiative);
     }
 
+    [RequirePermission(CampaignPermission.Master)]
     [HttpPost("roll-all")]
     public async Task<ActionResult<List<SceneInitiativeEntryModel>>> RollAllAsync(
         [FromRoute] Guid campaignId,
@@ -32,6 +34,7 @@ public class SceneInitiativeController : ControllerBase
         return initiative is null ? NotFound() : Ok(initiative);
     }
 
+    [RequirePermission(CampaignPermission.CreatureControl)]
     [HttpPost("{creatureId}/roll")]
     public async Task<ActionResult<SceneInitiativeEntryModel>> RollCreatureAsync(
         [FromRoute] Guid campaignId,
@@ -42,6 +45,7 @@ public class SceneInitiativeController : ControllerBase
         return initiative is null ? NotFound() : Ok(initiative);
     }
 
+    [RequirePermission(CampaignPermission.Master)]
     [HttpDelete("{creatureId}")]
     public async Task<IActionResult> RemoveCreatureAsync(
         [FromRoute] Guid campaignId,

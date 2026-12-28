@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Attacks.Models;
 using RoleRollsPocketEdition.Attacks.Services;
@@ -36,6 +37,7 @@ public class SceneCreaturesController : ControllerBase
     {
         return await _scenesService.GetCreatures(campaignId, sceneId, creatureCategory);
     }        
+    [RequirePermission(CampaignPermission.Master)]
     [HttpPost]
 
     public async Task AddHeroes([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromBody] List<SceneCreatureModel> creatureModels)
@@ -51,12 +53,14 @@ public class SceneCreaturesController : ControllerBase
 
     }       
 
+    [RequirePermission(CampaignPermission.Master)]
     [HttpDelete("{creatureId}")]
     public async Task RemoveCreature([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId)
     {
         await _scenesService.RemoveCreature(campaignId, sceneId, creatureId);
     }
 
+    [RequirePermission(CampaignPermission.CreatureControl)]
     [HttpPost("{creatureId}/basic-attacks")]
     public async Task<BasicAttackResponse> BasicAttack(
         [FromRoute] Guid campaignId,
@@ -67,6 +71,7 @@ public class SceneCreaturesController : ControllerBase
         return await _basicAttackService.Attack(campaignId, sceneId, creatureId, input);
     }
 
+    [RequirePermission(CampaignPermission.CreatureControl)]
     [HttpPost("{creatureId}/special-attacks")]
     public async Task<SpecialAttackResponse> SpecialAttack(
         [FromRoute] Guid campaignId,
@@ -77,6 +82,7 @@ public class SceneCreaturesController : ControllerBase
         return await _specialAttackService.Attack(campaignId, sceneId, creatureId, input);
     }
 
+    [RequirePermission(CampaignPermission.CreatureControl)]
     [HttpPost("{defenderId}/evades")]
     public async Task<EvadeResponse> Evade(
         [FromRoute] Guid campaignId,
@@ -87,6 +93,7 @@ public class SceneCreaturesController : ControllerBase
         return await _evadeService.Evade(campaignId, sceneId, defenderId, input);
     }
 
+    [RequirePermission(CampaignPermission.CreatureControl)]
     [HttpPost("{creatureId}/attacks")]
     public async Task<BasicAttackResponse> Attack(
         [FromRoute] Guid campaignId,

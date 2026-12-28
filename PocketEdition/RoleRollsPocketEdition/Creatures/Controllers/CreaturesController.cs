@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authentication.Application.Services;
+using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.Creatures.Dtos;
 using RoleRollsPocketEdition.Creatures.Entities;
@@ -13,12 +15,18 @@ namespace RoleRollsPocketEdition.Creatures.Controllers
     {
 
         private readonly ICreatureService _creatureService;
+        private readonly ICampaignAccessService _accessService;
+        private readonly ICurrentUser _currentUser;
 
-        public CreaturesController(ICreatureService creatureService)
+        public CreaturesController(ICreatureService creatureService, ICampaignAccessService accessService,
+            ICurrentUser currentUser)
         {
             _creatureService = creatureService;
+            _accessService = accessService;
+            _currentUser = currentUser;
         }
 
+        [RequirePermission(CampaignPermission.CreatureControl)]
         [HttpGet("{creatureId}")]
         public async Task<ActionResult<CreatureModel>> GetAsync([FromRoute] Guid campaignId, [FromRoute] Guid creatureId)
         {
@@ -45,6 +53,13 @@ namespace RoleRollsPocketEdition.Creatures.Controllers
         [HttpPost("")]
         public async Task<IActionResult> CreateAsync([FromRoute] Guid campaignId, [FromBody] CreatureModel creatureModel)
         {
+            var isPlayerHero = creatureModel.Category == CreatureCategory.Hero && !creatureModel.IsTemplate;
+            if (!isPlayerHero &&
+                await _accessService.GetRoleAsync(campaignId, _currentUser.User.Id) != CampaignRole.Master)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
             var result = await _creatureService.CreateAsync(campaignId, creatureModel);
             if (result.Validation == CreatureUpdateValidation.Ok)
             {
@@ -56,6 +71,7 @@ namespace RoleRollsPocketEdition.Creatures.Controllers
             return new UnprocessableEntityObjectResult(result);
 
         }      
+        [RequirePermission(CampaignPermission.CreatureControl)]
         [HttpPut("{creatureId}")]
         public async Task<IActionResult> UpdateAsync([FromRoute] Guid campaignId, [FromRoute] Guid creatureId, [FromBody] CreatureModel creatureModel)
         {

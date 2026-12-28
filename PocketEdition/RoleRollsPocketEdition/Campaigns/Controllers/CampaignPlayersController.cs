@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Campaigns.Models;
 using RoleRollsPocketEdition.Core.Authentication.Application.Services;
@@ -23,6 +24,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             var players = await _campaignsService.GetPlayersAsync(campaignId);
             return players;
         }      
+        [RequirePermission(CampaignPermission.Master)]
         [HttpPost]
         public async Task<Guid> InviteAsync([FromRoute] Guid campaignId)
         {

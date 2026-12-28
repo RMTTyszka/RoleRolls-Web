@@ -82,6 +82,12 @@ export class AuthenticationService {
     this.storageService.removeItem(AuthUserName);
   }
 
+  public notifyForbidden() {
+    this.messageService.add(<ToastMessageOptions>{
+      severity: 'error',
+      summary: 'You do not have permission to do this',
+    });
+  }
 
   private  notifyUserAboutUnauthorizedAccess(message: string) {
     this.messageService.add(<ToastMessageOptions>{

@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Creatures.Dtos;
 using RoleRollsPocketEdition.Creatures.Services;
@@ -5,7 +6,8 @@ using RoleRollsPocketEdition.Itens;
 
 namespace RoleRollsPocketEdition.Creatures.Controllers;
 
-[Route("campaigns/{campaingId}/creatures/{creatureId}/equipments")]
+[RequirePermission(CampaignPermission.CreatureControl)]
+[Route("campaigns/{campaignId}/creatures/{creatureId}/equipments")]
 public class CreatureEquipmentController : ControllerBase
 {
     private readonly ICreatureEquipmentService _itemService;

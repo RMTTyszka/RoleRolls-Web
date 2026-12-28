@@ -1,8 +1,10 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RoleRollsPocketEdition.Core.Authentication.Dtos;
+using RoleRollsPocketEdition.Core.NotificationUpdate;
 
 namespace RoleRollsPocketEdition.Core.Authentication.Application.Services
 {
@@ -21,7 +23,11 @@ namespace RoleRollsPocketEdition.Core.Authentication.Application.Services
         {
             var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
 
-            if (token != null)
+            // Browsers cannot set headers on WebSockets, so SignalR sends the token in the query string.
+            if (string.IsNullOrEmpty(token) && context.Request.Path.StartsWithSegments(SceneHub.Path))
+                token = context.Request.Query["access_token"].FirstOrDefault();
+
+            if (!string.IsNullOrEmpty(token))
                 await attachUserToContext(context, userService, token, currentUser);
 
             await _next(context);
@@ -50,6 +56,8 @@ namespace RoleRollsPocketEdition.Core.Authentication.Application.Services
                 var user = await userService.Get(userId);
                 // attach user to context on successful jwt validation
                 context.Items["User"] = user;
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(
+                    [new Claim(ClaimTypes.NameIdentifier, userId.ToString())], "Jwt"));
                 currentUser.User = new UserModel
                 {
                     Id = userId,

@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.Itens.Dtos.Templates;
@@ -6,6 +7,7 @@ using RoleRollsPocketEdition.Itens.Templates.Services;
 
 namespace RoleRollsPocketEdition.Itens.Templates.Controllers;
 
+[TypeFilter(typeof(ItemTemplateAuthorizationFilter))]
 public class BaseItemTemplateController<T, TEntity> : ControllerBase where T : ItemTemplateModel, new()
 where TEntity : ItemTemplate
 {

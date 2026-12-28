@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using RoleRollsPocketEdition.Core.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Core.Authentication;
 using RoleRollsPocketEdition.Templates.Dtos;
@@ -7,6 +8,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
 {
         [Authorize]
     [ApiController]
+    [RequirePermission(CampaignPermission.EditTemplate)]
     [Route("campaigns/{campaignId}/defenses")]
     public class CampaignDefencesController : ControllerBase
     {

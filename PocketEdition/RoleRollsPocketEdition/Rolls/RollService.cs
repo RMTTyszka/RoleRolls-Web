@@ -122,7 +122,7 @@ namespace RoleRollsPocketEdition.Rolls
         public async Task<RollModel?> GetAsync(Guid campaignId, Guid sceneId, Guid id)
         {
             var roll = await _roleRollsDbContext.Rolls.FindAsync(id);
-            if (roll is null) 
+            if (roll is null || roll.SceneId != sceneId)
             {
                 return null;
             }

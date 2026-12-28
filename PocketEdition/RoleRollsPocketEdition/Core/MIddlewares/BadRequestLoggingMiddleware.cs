@@ -31,7 +31,8 @@ public class SerilogBadRequestLoggingMiddleware
                 Log.Warning(
                     "BadRequest detected: Path={Path}, Query={Query}, User={User}, Response={ResponseBody}",
                     context.Request.Path,
-                    context.Request.QueryString,
+                    // The hub receives the access token in the query string.
+                    context.Request.Query.ContainsKey("access_token") ? "[redacted]" : context.Request.QueryString,
                     context.User.Identity?.Name ?? "Anonymous",
                     responseBody);
             }

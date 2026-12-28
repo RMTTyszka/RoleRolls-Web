@@ -28,7 +28,7 @@ public class CreatureItemService : ICreatureItemService, ITransientDependency
     }
     public async Task<ItemModel?> Instantiate(Guid campaignId, Guid creatureId, ItemInstantiateInput input)
     {
-        var template = await _context.ItemTemplates.SingleAsync(x => x.Id == input.TemplateId);
+        var template = await _context.ItemTemplates.SingleAsync(x => x.Id == input.TemplateId && x.CampaignId == campaignId);
         var creature = await _context.Creatures
             .Include(creature => creature.Inventory)
             .ThenInclude(inventory => inventory.Items)
@@ -52,11 +52,11 @@ public class CreatureItemService : ICreatureItemService, ITransientDependency
     }   
     public async Task Destroy(Guid campaignId, Guid creatureId, Guid id)
     {
-        var item = await _context.ItemInstances.SingleAsync(x => x.Id == id);
         var creature = await _context.Creatures
             .Include(creature => creature.Inventory)
             .ThenInclude(inventory => inventory.Items)     
             .SingleAsync(x => x.Id == creatureId);
+        var item = creature.Inventory.Items.Single(x => x.Id == id);
         creature.Destroy(item);
         using var transaction = _unitOfWork.Begin();
         _context.ItemInstances.Remove(item);

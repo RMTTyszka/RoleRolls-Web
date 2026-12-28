@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace RoleRollsPocketEdition.Core.Authentication
@@ -8,6 +9,11 @@ namespace RoleRollsPocketEdition.Core.Authentication
     {
         public void OnAuthorization(AuthorizationFilterContext context)
         {
+            if (context.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any())
+            {
+                return;
+            }
+
             var user = context.HttpContext.Items["User"];
             if (user == null)
             {

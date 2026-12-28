@@ -21,10 +21,9 @@ export class SceneNotificationService {
   constructor(
     private readonly service: AuthenticationService
   ) {
-    const token = this.service.getToken()
     this.connection = new signalR.HubConnectionBuilder()
       .withUrl(RR_API.backendUrl + 'sceneHub', {
-        accessTokenFactory: () => token // Use o token capturado do interceptor
+        accessTokenFactory: () => this.service.getToken() ?? '' // Lido a cada conexão: o token muda no login
       })
       .configureLogging(LogLevel.Information)
       .withAutomaticReconnect()
@@ -51,6 +50,10 @@ export class SceneNotificationService {
       return this.connection.invoke("JoinGroup", groupName);
     } else {
       this.groupsToJoin.add(groupName);
+      // The first start fails without a login, so try again now that a scene is open.
+      if (this.connection.state === HubConnectionState.Disconnected) {
+        return this.start();
+      }
     }
   }
 
