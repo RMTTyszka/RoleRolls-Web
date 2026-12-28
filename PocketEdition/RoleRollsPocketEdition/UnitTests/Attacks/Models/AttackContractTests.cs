@@ -14,7 +14,10 @@ public class AttackContractTests
             "WeaponSlot",
             "VitalityId",
             "Luck",
-            "Advantage");
+            "Advantage",
+            // The maneuver the master announces for the attacking creature.
+            "ManeuverId",
+            "ManeuverAllyId");
 
         typeof(EvadeResponse).GetProperty(nameof(EvadeResponse.VitalityDamage)).Should().NotBeNull();
     }

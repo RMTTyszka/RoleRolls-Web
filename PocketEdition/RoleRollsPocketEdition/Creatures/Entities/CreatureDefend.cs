@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Services;
 using RoleRollsPocketEdition.Bonuses;
 using RoleRollsPocketEdition.Core.Entities;
@@ -24,9 +25,9 @@ public partial class Creature
         var isRanged = weaponTemplate?.IsRanged ?? false;
         var gripStats = GripTypeDefinition.Stats[attacker.Equipment.GetAttackGripType(weapon)];
         var hitValue = attacker.GetHitValue(input.ItemConfiguration, weaponCategory, isRanged);
-        var baseDice = Math.Max(0, hitValue.Total);
-        var offensiveBonus = hitValue.Total + gripStats.Hit +
-                             attacker.GetTotalBonus(BonusApplication.Hit, BonusType.Buff, null) +
+        var hitModifiers = attacker.GetRollModifiers(BonusApplication.Hit).Combine(input.AttackerHitModifiers);
+        var baseDice = Math.Max(0, hitValue.Total + hitModifiers.Dice);
+        var offensiveBonus = hitValue.Total + gripStats.Hit + hitModifiers.Value +
                              attacker.GetLevelDifferenceBonusAgainst(this) + weapon.LevelBonus;
         var difficulty = 10 + offensiveBonus;
 
@@ -37,16 +38,19 @@ public partial class Creature
         var armorCategory = Equipment.ArmorCategory;
         var armorEvasionBonus = chestArmor?.GetDefenseBonus1() ?? ArmorDefinition.DefenseBonus1(armorCategory);
         var armorLevelBonus = chestArmor?.LevelBonus ?? 0;
-        var evadeBonus = evadeValue.Total + armorEvasionBonus + armorLevelBonus +
-                          GetTotalBonus(BonusApplication.Evasion, BonusType.Buff, null) - EvasionPenalty;
-        var advantage = Math.Max(input.Advantage, GetTotalBonus(BonusApplication.Evasion, BonusType.Advantage, null));
-        advantage = Math.Max(0, advantage);
+        var evasionModifiers = GetRollModifiers(BonusApplication.Evasion)
+            .Combine(input.EvasionModifiers)
+            .Combine(RollModifiers.FromDice(input.Advantage));
+        var evadeBonus = evadeValue.Total + armorEvasionBonus + armorLevelBonus + evasionModifiers.Value -
+                         EvasionPenalty;
         var luck = input.Luck - attacker.ResolveWeaponVsArmorLuck(weapon, armorCategory);
 
-        var rawRolls = RollDefensiveDice(baseDice + advantage, luck, diceRoller);
+        // Extra evasion dice: an advantage keeps the best results, a disadvantage keeps the worst.
+        var rawRolls = RollDefensiveDice(baseDice + Math.Abs(evasionModifiers.Dice), luck, diceRoller);
         var allResults = rawRolls.Select(roll => roll + evadeBonus).ToList();
-        var keptResults = allResults
-            .OrderByDescending(result => result)
+        var keptResults = (evasionModifiers.Dice < 0
+                ? allResults.OrderBy(result => result)
+                : allResults.OrderByDescending(result => result))
             .Take(baseDice)
             .ToList();
         var excesses = keptResults
@@ -86,7 +90,7 @@ public partial class Creature
             Difficulty = difficulty,
             EvadeBonus = evadeBonus,
             Luck = luck,
-            Advantage = advantage,
+            Advantage = evasionModifiers.Dice,
             RolledDices = JsonSerializer.Serialize(allResults),
             KeptResults = keptResults,
             Excesses = excesses,

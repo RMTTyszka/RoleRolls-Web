@@ -19,5 +19,6 @@ namespace RoleRollsPocketEdition.Scenes.Services
         Task ProcessBasicAttackAction(Guid sceneId, BasicAttackResult attackResult);
         Task ProcessSpecialAttackAction(Guid sceneId, SpecialAttackResult attackResult);
         Task ProcessEvadeAction(Guid sceneId, EvadeResult evadeResult);
+        Task ProcessManeuverAction(Guid sceneId, Guid creatureId, string maneuverName);
     }
 }

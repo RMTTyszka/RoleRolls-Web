@@ -1,4 +1,6 @@
 <div class="p-4 w-full">
+  <rr-maneuver-stances [creature]="defender()" [maneuvers]="maneuvers()" [creatures]="creatures()"
+                       [canEnd]="true" (ended)="endManeuver()"></rr-maneuver-stances>
   <rr-form-field-wrapper>
     <ng-template fieldTitle="Attacker">
       <p-select inputId="evade-attacker" [options]="attackers()" optionLabel="name" placeholder="Who is attacking?"
@@ -11,15 +13,32 @@
                 [ngModel]="weaponSlot()" (ngModelChange)="weaponSlot.set($event)">
       </p-select>
     </ng-template>
+    <ng-template fieldTitle="Attacker's maneuver">
+      <div class="flex flex-col gap-1 w-full">
+        <p-select inputId="evade-maneuver" [options]="attackManeuvers()" optionLabel="name" optionValue="id"
+                  placeholder="None" [showClear]="true" appendTo="body" class="w-full"
+                  [ngModel]="maneuverId()" (ngModelChange)="maneuverId.set($event)">
+        </p-select>
+        @if (maneuver(); as selected) {
+          <small data-testid="maneuver-effect">{{ describeManeuver(selected) }}</small>
+        }
+        @if (maneuver()?.needsAlly) {
+          <p-select inputId="evade-ally" [options]="allies()" optionLabel="name" optionValue="id"
+                    placeholder="Who is covered?" appendTo="body" class="w-full"
+                    [ngModel]="allyId()" (ngModelChange)="allyId.set($event)">
+          </p-select>
+        }
+      </div>
+    </ng-template>
     <ng-template fieldTitle="Advantage">
-      <rr-advantage-select [allowNegative]="false" [(ngModel)]="advantage"></rr-advantage-select>
+      <rr-advantage-select [(ngModel)]="advantage"></rr-advantage-select>
     </ng-template>
     <ng-template fieldTitle="Luck">
       <rr-luck-select [(ngModel)]="luck"></rr-luck-select>
     </ng-template>
   </rr-form-field-wrapper>
 
-  <p-button (click)="evade()" label="Roll evade" styleClass="w-full" [disabled]="!attacker() || rolling()"></p-button>
+  <p-button (click)="evade()" label="Roll evade" styleClass="w-full" [disabled]="!attacker() || rolling() || (!!maneuver()?.needsAlly && !allyId())"></p-button>
 
   @if (result(); as result) {
     <section class="mt-6" aria-live="polite">

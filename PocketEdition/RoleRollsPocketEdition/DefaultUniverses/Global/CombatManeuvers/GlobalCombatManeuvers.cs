@@ -76,7 +76,7 @@ namespace RoleRollsPocketEdition.DefaultUniverses.Global.CombatManeuvers
                     Active = false,
                     Property = null,
                     Name = "Full Attack Evasion Disadvantage",
-                    Application = BonusApplication.Hit,
+                    Application = BonusApplication.Evasion,
                     Origin = BonusOrigin.Innate,
                     Type = BonusType.Disadvantage
                 },
@@ -88,7 +88,7 @@ namespace RoleRollsPocketEdition.DefaultUniverses.Global.CombatManeuvers
                     Active = false,
                     Property = null,
                     Name = "Full Attack Evasion Debuff",
-                    Application = BonusApplication.Hit,
+                    Application = BonusApplication.Evasion,
                     Origin = BonusOrigin.Innate,
                     Type = BonusType.Debuff
                 },

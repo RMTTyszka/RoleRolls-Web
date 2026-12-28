@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Models;
 using RoleRollsPocketEdition.Campaigns.Repositories;
 using RoleRollsPocketEdition.Core.Abstractions;
@@ -17,15 +18,18 @@ public class SpecialAttackService : ISpecialAttackService, ITransientDependency
     private readonly ICreatureRepository _creatureRepository;
     private readonly IScenesService _scenesService;
     private readonly IDiceRoller _diceRoller;
+    private readonly ICombatManeuverService _maneuvers;
 
     public SpecialAttackService(
         ICreatureRepository creatureRepository,
         IScenesService scenesService,
-        IDiceRoller diceRoller)
+        IDiceRoller diceRoller,
+        ICombatManeuverService maneuvers)
     {
         _creatureRepository = creatureRepository;
         _scenesService = scenesService;
         _diceRoller = diceRoller;
+        _maneuvers = maneuvers;
     }
 
     public async Task<SpecialAttackResponse> Attack(
@@ -45,6 +49,8 @@ public class SpecialAttackService : ISpecialAttackService, ITransientDependency
         };
 
         var attackResult = attacker.SpecialAttack(target, command, _diceRoller);
+        // A new action ends the previous maneuver.
+        await _maneuvers.SetStance(sceneId, attackerId, null, null);
         await _scenesService.ProcessSpecialAttackAction(sceneId, attackResult);
         return SpecialAttackResponse.From(attackResult);
     }
