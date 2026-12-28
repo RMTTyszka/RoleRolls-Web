@@ -190,16 +190,27 @@ export class SceneCreatureRowComponent {
     });
   }
   private populateSimulateCdOptions() {
-    this.simluateCdOptions = this.buildAttributeMenus((propertyType, propertyId) => {
-      this.simulateCd(this.selectedCreatureForSimulateCd, propertyType, propertyId);
+    this.simluateCdOptions = this.buildAttributeMenus((propertyType, propertyId, attributeId) => {
+      this.simulateCd(this.selectedCreatureForSimulateCd, propertyType, propertyId, attributeId);
     });
   }
   private buildAttributeMenus(
     commandFactory: (propertyType: PropertyType, propertyId: string, attributeId?: string | null) => void
   ): MenuItem[] {
-    return this.creatureTemplate.attributes
+    const attributeMenus = this.creatureTemplate.attributes
       .map(attribute => this.buildAttributeMenu(attribute, commandFactory))
       .filter((menu): menu is MenuItem => menu !== null);
+    // A skill without linked attribute can be tested too: the attribute is picked here.
+    const openSkillMenus = this.creatureTemplate.skills
+      .filter(skill => !skill.attributeId)
+      .map(skill => ({
+        label: `Roll ${skill.name}`,
+        items: this.creatureTemplate.attributes.map(attribute => ({
+          label: `with ${attribute.name}`,
+          command: () => commandFactory(PropertyType.Skill, skill.id, attribute.id)
+        }))
+      }));
+    return [...attributeMenus, ...openSkillMenus];
   }
 
   private buildAttributeMenu(
@@ -243,12 +254,13 @@ export class SceneCreatureRowComponent {
       return null;
     }
 
-    const items: MenuItem[] = [{
+    // Only the linked attribute tests the skill itself; unlinked skills have their own menu.
+    const items: MenuItem[] = skill.attributeId === attributeId ? [{
       label: `Roll ${skill.name}`,
       command: () => {
         commandFactory(PropertyType.Skill, skill.id, attributeId);
       }
-    }];
+    }] : [];
 
     for (const specificSkill of specificSkills) {
       items.push({
@@ -303,7 +315,8 @@ export class SceneCreatureRowComponent {
     this.displayRollSidebar = true;
     this.rollInputEmitter.next(input);
   }
-  private simulateCd(creature: Creature, propertyType: PropertyType, propertyId: string) {
+  private simulateCd(creature: Creature, propertyType: PropertyType, propertyId: string,
+                     attributeId: string | null = null) {
     const input = {
       property: {
         id: propertyId,
@@ -317,6 +330,9 @@ export class SceneCreatureRowComponent {
     } else if (propertyType === PropertyType.Skill) {
       const skill = creature.skills.find(s => s.skillTemplateId === propertyId);
       input.property.id = skill.skillTemplateId;
+      if (attributeId) {
+        input.attribute = { type: PropertyType.Attribute, id: attributeId } as Property;
+      }
     } else if (propertyType === PropertyType.SpecificSkill) {
       const skill = creature.skills.find(s => s.specificSkills.some(m => m.specificSkillTemplateId === propertyId));
       const specificSkills = skill.specificSkills.find(m => m.specificSkillTemplateId === propertyId);

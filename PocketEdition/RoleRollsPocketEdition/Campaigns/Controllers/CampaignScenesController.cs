@@ -1,5 +1,6 @@
 ﻿using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RoleRollsPocketEdition.Creatures.Entities;
 using RoleRollsPocketEdition.Campaigns.ApplicationServices;
 using RoleRollsPocketEdition.Core.Authentication;
 using RoleRollsPocketEdition.Core.Dtos;
@@ -60,6 +61,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             return CreatedAtAction(nameof(GetRoll), new { campaignId, id = result.Id, sceneId }, result);
         }    
         [RequirePermission(CampaignPermission.CreatureControl)]
+        [SkillAttributeRequiredExceptionFilter]
         [HttpPost("{sceneId}/creatures/{creatureId}/rolls")]
         public async Task<IActionResult> RollDiceForCreature([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] RollInput input)
         {
@@ -69,6 +71,7 @@ namespace RoleRollsPocketEdition.Campaigns.Controllers
             return CreatedAtAction(nameof(GetRoll), new { campaignId, rollId = result.Id , sceneId }, result);
         }        
         [RequirePermission(CampaignPermission.Master)]
+        [SkillAttributeRequiredExceptionFilter]
         [HttpPost("{sceneId}/creatures/{creatureId}/roll-simulations")]
         public async Task<IActionResult> SimulateCd([FromRoute] Guid campaignId, [FromRoute] Guid sceneId, [FromRoute] Guid creatureId, [FromBody] SimulateCdInput input)
         {

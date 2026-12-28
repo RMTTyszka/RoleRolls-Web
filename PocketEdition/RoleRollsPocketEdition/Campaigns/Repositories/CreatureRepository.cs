@@ -72,6 +72,8 @@ public class CreatureRepository : ICreatureRepository, ITransientDependency
             .ThenInclude(item => item.Template)
             .Include(creature => creature.Skills)
             .ThenInclude(skill => skill.SpecificSkills)
+            .Include(creature => creature.Skills)
+            .ThenInclude(skill => skill.SkillTemplate)
             .Where(creature => ids.Contains(creature.Id))
             .ToListAsync();
         return creatures;
@@ -86,6 +88,8 @@ public class CreatureRepository : ICreatureRepository, ITransientDependency
             .Include(creature => creature.Archetype)
             .Include(creature => creature.Skills)
             .ThenInclude(skill => skill.SpecificSkills)
+            .Include(creature => creature.Skills)
+            .ThenInclude(skill => skill.SkillTemplate)
             .Include(creature => creature.Attributes)
             .Include(creature => creature.Vitalities)
             .ThenInclude(v => v.VitalityTemplate)

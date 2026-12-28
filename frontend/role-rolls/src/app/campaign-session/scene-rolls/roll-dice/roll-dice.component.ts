@@ -97,6 +97,7 @@ export class RollDiceComponent {
   private syncAttributeControl() {
     const attributeControl = this.form.get('attribute');
     attributeControl.clearValidators();
+    attributeControl.enable({ emitEvent: false });
 
     if (!this.rollInput?.property || this.rollInput.property.type === PropertyType.Attribute) {
       attributeControl.setValue(null);
@@ -105,6 +106,14 @@ export class RollDiceComponent {
     }
 
     if (this.rollInput.property.type === PropertyType.Skill) {
+      const linkedAttributeId = this.campaign.campaignTemplate.skills
+        .find(skill => skill.id === this.rollInput.property.id)?.attributeId;
+      if (linkedAttributeId) {
+        // A linked skill is always tested with its attribute.
+        attributeControl.setValue({ type: PropertyType.Attribute, id: linkedAttributeId } as Property);
+        attributeControl.disable({ emitEvent: false });
+        return;
+      }
       attributeControl.addValidators(Validators.required);
       attributeControl.updateValueAndValidity({ emitEvent: false });
       return;

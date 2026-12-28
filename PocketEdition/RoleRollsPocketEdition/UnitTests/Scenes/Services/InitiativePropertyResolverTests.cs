@@ -27,10 +27,12 @@ public class InitiativePropertyResolverTests
     {
         var creature = new BaseCreature(LandOfHeroesTemplate.Template, "Scout").Creature;
         var skillId = LandOfHeroesSkills.SkillIds[LandOfHeroesSkill.Nimbleness];
-        creature.Skills.Single(skill => skill.SkillTemplateId == skillId).Points = 4;
+        var agilityId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Agility];
+        creature.Attributes.Single(attribute => attribute.AttributeTemplateId == agilityId).Points = 4;
 
         var result = InitiativePropertyResolver.GetValue(creature, skillId);
 
+        // Nimbleness is linked to Agility.
         result.Should().Be(4);
     }
 

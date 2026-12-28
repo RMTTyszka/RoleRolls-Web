@@ -72,6 +72,14 @@ ligado.
 Uma personagem com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
 de bônus de equipamento e condições.
 
+### Teste direto de perícia
+
+Você também pode testar a perícia em si, sem especialidade. A rolagem usa só o
+atributo e os bônus:
+
+- se a perícia tem um atributo ligado, use esse atributo;
+- se não tem, escolha o atributo na hora do teste.
+
 ### Bônus de raça e de arquétipo
 
 Os bônus de raça e de arquétipo valem só no teste direto do atributo ou da

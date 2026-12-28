@@ -16,6 +16,8 @@ namespace RoleRollsPocketEdition.UnitTests.Creatures.Entities;
 public class RaceAndClassBonusTests
 {
     private static readonly Guid Agility = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Agility];
+    private static readonly Guid Strength = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
+    private static readonly Guid Nimbleness = LandOfHeroesSkills.SkillIds[LandOfHeroesSkill.Nimbleness];
     private static readonly Guid Combat = LandOfHeroesSkills.SkillIds[LandOfHeroesSkill.Combat];
 
     private static readonly Guid Evasion =
@@ -28,7 +30,8 @@ public class RaceAndClassBonusTests
         var creature = WithRaceAndClass(Build());
 
         Test(creature, Agility, PropertyType.Attribute).Should().Be(Test(plain, Agility, PropertyType.Attribute) + 2);
-        Test(creature, Combat, PropertyType.Skill).Should().Be(Test(plain, Combat, PropertyType.Skill) + 1);
+        var strength = new Property(Strength, PropertyType.Attribute);
+        SkillTest(creature, Combat, strength).Should().Be(SkillTest(plain, Combat, strength) + 1);
         InitiativePropertyResolver.GetValue(creature, Agility)
             .Should().Be(InitiativePropertyResolver.GetValue(plain, Agility) + 2);
     }
@@ -44,6 +47,34 @@ public class RaceAndClassBonusTests
         var agility = new PropertyInput(new Property(Agility, PropertyType.Attribute));
         creature.GetPropertyValue(agility).Total.Should().Be(plain.GetPropertyValue(agility).Total);
     }
+
+    [Fact]
+    public void Skill_test_uses_the_linked_attribute_even_if_another_is_asked()
+    {
+        var creature = WithRaceAndClass(Build());
+        creature.Attributes.First(attribute => attribute.AttributeTemplateId == Agility).Points = 2;
+        var strength = new Property(Strength, PropertyType.Attribute);
+
+        // Nimbleness is linked to Agility: 2 points plus the race bonus.
+        SkillTest(creature, Nimbleness, strength).Should().Be(4);
+        SkillTest(creature, Nimbleness, null).Should().Be(4);
+    }
+
+    [Fact]
+    public void Skill_without_linked_attribute_needs_a_chosen_one()
+    {
+        var creature = WithRaceAndClass(Build());
+
+        var roll = () => creature.EnsureSkillHasAttribute(new Property(Combat, PropertyType.Skill), null);
+
+        roll.Should().Throw<SkillAttributeRequiredException>();
+        // 3 points of Agility, its race bonus and the class bonus of the skill.
+        SkillTest(creature, Combat, new Property(Agility, PropertyType.Attribute)).Should().Be(3 + 2 + 1);
+    }
+
+    private static int SkillTest(Creature creature, Guid skillId, Property? chosen) =>
+        creature.GetPropertyValue(new PropertyInput(new Property(skillId, PropertyType.Skill), chosen, IsTest: true))
+            .Total;
 
     private static int Test(Creature creature, Guid id, PropertyType type) =>
         creature.GetPropertyValue(new PropertyInput(new Property(id, type), IsTest: true)).Total;

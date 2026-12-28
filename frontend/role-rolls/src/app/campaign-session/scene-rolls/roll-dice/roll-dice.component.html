@@ -40,5 +40,5 @@
       </ng-template>
     </rr-form-field-wrapper>
   </form>
-  <p-button label="Roll" (click)="roll()"></p-button>
+  <p-button label="Roll" (click)="roll()" [disabled]="form.invalid"></p-button>
 </div>

@@ -308,6 +308,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
             bool hidden = false,
             string? description = null)
         {
+            EnsureSkillHasAttribute(property, overrideAttribute);
             var propertyValue = GetPropertyValue(new PropertyInput(property, overrideAttribute, IsTest: true));
             return ExecuteRollWithValue(
                 propertyValue.Total,

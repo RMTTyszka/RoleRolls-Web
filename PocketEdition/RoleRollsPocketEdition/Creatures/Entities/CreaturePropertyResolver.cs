@@ -26,6 +26,10 @@ public partial class Creature
                 result.Value = GetAttributeValue(property.Id, input);
                 break;
 
+            case PropertyType.Skill when input.IsTest:
+                ProcessSkillTest(property.Id, result, input);
+                break;
+
             case PropertyType.Skill:
                 ProcessSkillProperty(property.Id, result, input);
                 break;
@@ -79,11 +83,42 @@ public partial class Creature
 
     private void ProcessSkillProperty(Guid skillId, PropertyValue result, PropertyInput input)
     {
-        var skill = Skills.First(sk => sk.Id == skillId || sk.SkillTemplateId == skillId);
+        var skill = FindSkill(skillId);
 
         result.Value = skill.Points;
         
         result.Bonus = 0;
+    }
+
+    // A skill is tested with its linked attribute. Without one, whoever rolls picks the attribute.
+    private void ProcessSkillTest(Guid skillId, PropertyValue result, PropertyInput input)
+    {
+        var skill = FindSkill(skillId);
+        var attributeId = TestAttributeId(skill, input.OverriderAttribute);
+        if (attributeId is null)
+        {
+            // Only automatic rolls get here (initiative): there is nobody to pick an attribute.
+            result.Value = skill.Points;
+            return;
+        }
+
+        result.Value = FindAttribute(attributeId.Value).Points;
+        ApplyBonuses(result, new Property(attributeId.Value, PropertyType.Attribute), isTest: true);
+    }
+
+    private static Guid? TestAttributeId(Skill skill, Property? chosenAttribute) =>
+        skill.SkillTemplate?.AttributeTemplateId ?? chosenAttribute?.Id;
+
+    private Skill FindSkill(Guid skillId) => Skills.First(sk => sk.Id == skillId || sk.SkillTemplateId == skillId);
+
+    /// <summary>Refuses a skill test that has neither a linked nor a chosen attribute.</summary>
+    public void EnsureSkillHasAttribute(Property? property, Property? chosenAttribute)
+    {
+        if (property?.Type == PropertyType.Skill &&
+            TestAttributeId(FindSkill(property.Id), chosenAttribute) is null)
+        {
+            throw new SkillAttributeRequiredException();
+        }
     }
 
     private void ProcessMinorSkillProperty(Guid minorSkillId, PropertyValue result, PropertyInput input)

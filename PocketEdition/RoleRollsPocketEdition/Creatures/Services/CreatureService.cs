@@ -118,8 +118,10 @@ namespace RoleRollsPocketEdition.Creatures.Services
             SimulateCdInput input)
         {
             var creature = await _creatureRepository.GetFullCreature(creatureId);
+            creature.EnsureSkillHasAttribute(input.Property, input.Attribute);
             var propertyValue = creature.GetPropertyValue(new PropertyInput(
                 input.Property,
+                input.Attribute,
                 IsTest: true
             ));            var simulation = _simulationService.GetDc(propertyValue.Total, 0,
                 input.ExpectedChance, _diceRoller);
