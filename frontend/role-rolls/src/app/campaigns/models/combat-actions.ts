@@ -3,6 +3,8 @@ import { EquipableSlot } from '@app/models/itens/equipable-slot';
 export interface EvadeInput {
   attackerId: string;
   weaponSlot: EquipableSlot;
+  maneuverId: string | null;
+  maneuverAllyId: string | null;
   luck: number;
   advantage: number;
 }

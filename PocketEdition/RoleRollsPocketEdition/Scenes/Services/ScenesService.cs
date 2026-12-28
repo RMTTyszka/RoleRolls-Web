@@ -158,6 +158,15 @@ namespace RoleRollsPocketEdition.Scenes.Services
             await PersistSceneAction(sceneId, evadeResult.Defender.Id, description);
         }
 
+        public async Task ProcessManeuverAction(Guid sceneId, Guid creatureId, string maneuverName)
+        {
+            var name = await _roleRollsDbContext.Creatures
+                .Where(creature => creature.Id == creatureId)
+                .Select(creature => creature.Name)
+                .FirstAsync();
+            await PersistSceneAction(sceneId, creatureId, $"{name} used {maneuverName}");
+        }
+
         private async Task PersistSceneAction(Guid sceneId, Guid actorId, string description)
         {
             var action = new SceneAction

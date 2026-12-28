@@ -1,9 +1,30 @@
 <div *ngIf="form() as attackForm" class="p-4 w-full">
+  <rr-maneuver-stances [creature]="attacker()" [maneuvers]="maneuvers()" [creatures]="targets"
+                       [canEnd]="true" (ended)="endManeuver()"></rr-maneuver-stances>
+  <rr-maneuver-stances [creature]="target()" [maneuvers]="maneuvers()" [creatures]="targets.concat(attacker())">
+  </rr-maneuver-stances>
   <form [formGroup]="attackForm" class="w-full">
     <rr-form-field-wrapper>
       <ng-template fieldTitle="Slot">
         <p-select id="slot-input" formControlName="slot" [options]="slotOptions" optionLabel="label" optionValue="value" class="w-full">
         </p-select>
+      </ng-template>
+
+      <ng-template fieldTitle="Maneuver">
+        <div class="flex flex-col gap-1 w-full">
+          <p-select inputId="attack-maneuver" formControlName="maneuverId" [options]="maneuvers().maneuvers"
+                    optionLabel="name" optionValue="id" placeholder="None" [showClear]="true" appendTo="body"
+                    class="w-full">
+          </p-select>
+          @if (maneuver; as selected) {
+            <small data-testid="maneuver-effect">{{ describeManeuver(selected) }}</small>
+          }
+          @if (maneuver?.needsAlly) {
+            <p-select inputId="attack-ally" formControlName="maneuverAllyId" [options]="allies" optionLabel="name"
+                      optionValue="id" placeholder="Who do you cover?" appendTo="body" class="w-full">
+            </p-select>
+          }
+        </div>
       </ng-template>
 
       <ng-template fieldTitle="Target">
@@ -62,6 +83,7 @@
   </form>
 
   <div class="mt-6 w-full">
-    <p-button (click)="attack()" label="Attack" styleClass="w-full danger-color" [disabled]="!attackForm.valid"></p-button>
+    <p-button (click)="attack()" [label]="maneuver?.isFullAction ? 'Use ' + maneuver.name : 'Attack'"
+              styleClass="w-full danger-color" [disabled]="!canAct"></p-button>
   </div>
 </div>

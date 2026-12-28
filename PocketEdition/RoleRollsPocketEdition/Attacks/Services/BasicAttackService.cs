@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Models;
 using RoleRollsPocketEdition.Campaigns.Repositories;
 using RoleRollsPocketEdition.Core.Abstractions;
@@ -23,17 +24,20 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
     private readonly ICreatureRepository _creatureRepository;
     private readonly IScenesService _scenesService;
     private readonly IDiceRoller _diceRoller;
+    private readonly ICombatManeuverService _maneuvers;
 
     public BasicAttackService(
         RoleRollsDbContext context,
         ICreatureRepository creatureRepository,
         IScenesService scenesService,
-        IDiceRoller diceRoller)
+        IDiceRoller diceRoller,
+        ICombatManeuverService maneuvers)
     {
         _context = context;
         _creatureRepository = creatureRepository;
         _scenesService = scenesService;
         _diceRoller = diceRoller;
+        _maneuvers = maneuvers;
     }
 
     public async Task<BasicAttackResponse> Attack(Guid campaignId, Guid sceneId, Guid attackerId, BasicAttackInput input)
@@ -41,8 +45,14 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
         var attacker = await LoadCreature(attackerId);
         var target = await LoadCreature(input.TargetId);
         var itemConfiguration = await LoadItemConfiguration(campaignId);
+        var maneuver = await _maneuvers.ForAttack(campaignId, sceneId, attackerId, input.ManeuverId,
+            input.ManeuverAllyId);
         var command = BuildCommand(itemConfiguration, input);
+        command.HitModifiers = maneuver.Hit();
+        command.TargetEvasionModifiers = await _maneuvers.EvasionModifiers(campaignId, sceneId, input.TargetId);
         var attackResult = attacker.BasicAttack(target, command, _diceRoller);
+        attackResult.ManeuverName = maneuver?.Name;
+        await _maneuvers.SetStance(sceneId, attackerId, maneuver, input.ManeuverAllyId);
 
         await _scenesService.ProcessBasicAttackAction(sceneId, attackResult);
         return BasicAttackResponse.From(attackResult);
@@ -78,7 +88,6 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
             ItemConfiguration = itemConfiguration,
             DefenseId = input.DefenseId,
             VitalityId = input.VitalityId,
-            CombatManeuverIds = input.CombatManeuverIds,
             Luck = input.Luck,
             Advantage = input.Advantage
         };
@@ -91,7 +100,8 @@ public class BasicAttackCommand
     public ItemConfiguration ItemConfiguration { get; set; } = null!;
     public Guid? DefenseId { get; set; }
     public Property? VitalityId { get; set; }
-    public List<Guid> CombatManeuverIds { get; set; } = [];
+    public RollModifiers HitModifiers { get; set; }
+    public RollModifiers TargetEvasionModifiers { get; set; }
     public int Luck { get; set; }
     public int Advantage { get; set; }
 
@@ -119,4 +129,5 @@ public class BasicAttackResult
     public int TotalDamage { get; set; }
     public int Block { get; set; }
     public int DamageBonus { get; set; }
+    public string? ManeuverName { get; set; }
 }

@@ -10,6 +10,7 @@ using RoleRollsPocketEdition.Damages.Entities;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Spells;
 using RoleRollsPocketEdition.Infrastructure;
+using RoleRollsPocketEdition.Powers.Entities;
 using RoleRollsPocketEdition.Itens.Configurations;
 using RoleRollsPocketEdition.Spells.Entities;
 using RoleRollsPocketEdition.Templates.Dtos;
@@ -131,6 +132,8 @@ public class LandOfHeroesLoader : IStartupTask
             await SynchronizeArchetypes(templateFromDb, templateFromCode.Archetypes, templateFromDb.Archetypes,
                 _dbContext);
             await SynchronizeAllArchetypeSpells(templateFromDb, _dbContext);
+            await SynchronizeCombatManeuvers(templateFromDb, templateFromCode.CombatManeuvers,
+                cancellationToken);
         }
 
         try
@@ -141,6 +144,43 @@ public class LandOfHeroesLoader : IStartupTask
         {
             Debugger.Break();
             throw;
+        }
+    }
+
+    private async Task SynchronizeCombatManeuvers(CampaignTemplate templateFromDb,
+        ICollection<PowerTemplate> fromCode, CancellationToken cancellationToken)
+    {
+        var fromDb = await _dbContext.PowerTemplates
+            .Include(maneuver => maneuver.Bonuses)
+            .Where(maneuver => maneuver.CampaignTemplateId == templateFromDb.Id)
+            .ToDictionaryAsync(maneuver => maneuver.Id, cancellationToken);
+
+        foreach (var codeManeuver in fromCode)
+        {
+            if (!fromDb.TryGetValue(codeManeuver.Id, out var dbManeuver))
+            {
+                codeManeuver.CampaignTemplateId = templateFromDb.Id;
+                await _dbContext.PowerTemplates.AddAsync(codeManeuver, cancellationToken);
+                continue;
+            }
+
+            dbManeuver.Name = codeManeuver.Name;
+            dbManeuver.ActionType = codeManeuver.ActionType;
+            foreach (var codeBonus in codeManeuver.Bonuses)
+            {
+                var dbBonus = dbManeuver.Bonuses.FirstOrDefault(bonus => bonus.Id == codeBonus.Id);
+                if (dbBonus is null)
+                {
+                    dbManeuver.Bonuses.Add(codeBonus);
+                    await _dbContext.Bonus.AddAsync(codeBonus, cancellationToken);
+                    continue;
+                }
+
+                dbBonus.Value = codeBonus.Value;
+                dbBonus.Application = codeBonus.Application;
+                dbBonus.Type = codeBonus.Type;
+                dbBonus.Target = codeBonus.Target;
+            }
         }
     }
 

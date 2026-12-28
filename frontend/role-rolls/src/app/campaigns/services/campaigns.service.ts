@@ -18,6 +18,7 @@ import { CampaignPlayer } from '../models/CampaignPlayer.model';
 import { AcceptInvitationInput } from '../models/accept-invitation-input';
 import { PagedOutput } from '../../models/PagedOutput';
 import { AttackInput } from '../models/TakeDamangeInput';
+import { CombatManeuverInput, CombatManeuvers } from '../models/combat-maneuvers';
 import { EvadeInput, EvadeResult, SpecialAttackInput, SpecialAttackResult } from '../models/combat-actions';
 import { TemplateImportInput } from '../models/TemplateImportInput';
 import { safeCast } from '../../tokens/utils.funcs';
@@ -265,6 +266,15 @@ export class CampaignsService {
 
   public attack(campaignId: string, sceneId: string, creatureId: string, input: AttackInput) {
     return this.http.post<never>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${creatureId}/attacks`, input);
+  }
+
+  public getManeuvers(campaignId: string, sceneId: string) {
+    return this.http.get<CombatManeuvers>(`${this.completePath}/${campaignId}/scenes/${sceneId}/maneuvers`);
+  }
+
+  /** Takes a full action maneuver, or ends the current one when no maneuver is given. */
+  public useManeuver(campaignId: string, sceneId: string, creatureId: string, input: CombatManeuverInput) {
+    return this.http.put<void>(`${this.completePath}/${campaignId}/scenes/${sceneId}/creatures/${creatureId}/maneuver`, input);
   }
 
   public evade(campaignId: string, sceneId: string, defenderId: string, input: EvadeInput) {

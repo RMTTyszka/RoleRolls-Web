@@ -19,6 +19,8 @@ import { ItemConfigurationModel } from '@app/campaigns/models/item-configuration
 import { ItemModel } from '@app/campaigns/models/item-model';
 import { PropertyType } from '@app/campaigns/models/propertyType';
 import { AttackInput } from '@app/campaigns/models/TakeDamangeInput';
+import { CombatManeuver, CombatManeuvers, describeManeuver } from '@app/campaigns/models/combat-maneuvers';
+import { ManeuverStancesComponent } from '@app/campaign-session/creature-actions/maneuver/maneuver-stances.component';
 import { CampaignsService } from '@app/campaigns/services/campaigns.service';
 import { RROption } from '@app/models/RROption';
 import { EquipableSlot } from '@app/models/itens/equipable-slot';
@@ -41,7 +43,8 @@ import { getAsForm } from '@app/tokens/EditorExtension';
     FormFieldWrapperComponent,
     FieldTitleDirective,
     AdvantageSelectComponent,
-    LuckSelectComponent
+    LuckSelectComponent,
+    ManeuverStancesComponent
   ],
   templateUrl: './attack.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -56,6 +59,10 @@ export class AttackComponent {
   public slotOptions: RROption<EquipableSlot>[] = [];
   public propertyType = PropertyType;
   public form = signal<FormGroup | null>(null);
+  public maneuvers = signal<CombatManeuvers>({ maneuvers: [], stances: [] });
+  public target = signal<Creature | null>(null);
+  public sending = signal(false);
+  protected readonly describeManeuver = describeManeuver;
 
   private formSubscriptions = new Subscription();
 
@@ -77,6 +84,8 @@ export class AttackComponent {
       this.slotOptions = this.buildSlotOptions(attacker);
       this.resolveTargets();
       this.initializeForm(attacker, campaign);
+      this.target.set(null);
+      void this.loadManeuvers();
     });
   }
 
@@ -86,16 +95,75 @@ export class AttackComponent {
 
   targetSelected(creature: Creature) {
     this.form()?.get('targetId')?.setValue(creature?.id ?? null);
+    this.target.set(creature ?? null);
+  }
+
+  /** Read on each change detection: the selection lives in the form. */
+  get maneuver(): CombatManeuver | null {
+    const id = this.form()?.get('maneuverId')?.value;
+    return this.maneuvers().maneuvers.find(maneuver => maneuver.id === id) ?? null;
+  }
+
+  get allies(): Creature[] {
+    return this.targets.filter(creature => creature.id !== this.attacker().id);
+  }
+
+  get canAct(): boolean {
+    const form = this.form();
+    const maneuver = this.maneuver;
+    if (!form || this.sending()) {
+      return false;
+    }
+
+    if (maneuver?.needsAlly && !form.get('maneuverAllyId')?.value) {
+      return false;
+    }
+
+    return !!maneuver?.isFullAction || form.valid;
+  }
+
+  async endManeuver() {
+    await firstValueFrom(this.campaignService.useManeuver(
+      this.campaign().id, this.scene().id, this.attacker().id, { maneuverId: null, allyId: null }));
+    await this.loadManeuvers();
+  }
+
+  private async loadManeuvers() {
+    this.maneuvers.set(await firstValueFrom(
+      this.campaignService.getManeuvers(this.campaign().id, this.scene().id)));
   }
 
   async attack() {
     const form = this.form();
-    if (!form) {
+    if (!form || !this.canAct) {
       return;
     }
 
     const input = form.getRawValue() as AttackInput;
-    await firstValueFrom(this.campaignService.attack(this.campaign().id, this.scene().id, this.attacker().id, input));
+    const maneuver = this.maneuver;
+    const allyId = maneuver?.needsAlly ? input.maneuverAllyId : null;
+    this.sending.set(true);
+    try {
+      if (maneuver?.isFullAction) {
+        await firstValueFrom(this.campaignService.useManeuver(
+          this.campaign().id, this.scene().id, this.attacker().id, { maneuverId: maneuver.id, allyId }));
+      } else {
+        await firstValueFrom(this.campaignService.attack(this.campaign().id, this.scene().id, this.attacker().id, {
+          ...input,
+          maneuverAllyId: allyId,
+          // The names the API reads.
+          weaponSlot: input.slot,
+          defenseId: input.defense,
+          vitalityId: input.vitality
+        } as AttackInput));
+      }
+
+      // A maneuver is worth one action.
+      form.patchValue({ maneuverId: null, maneuverAllyId: null });
+      await this.loadManeuvers();
+    } finally {
+      this.sending.set(false);
+    }
   }
 
   private initializeForm(attacker: Creature, campaign: Campaign) {
@@ -113,7 +181,9 @@ export class AttackComponent {
       damageAttribute: null,
       targetId: null,
       advantage: 0,
-      luck: 0
+      luck: 0,
+      maneuverId: null,
+      maneuverAllyId: null
     } as AttackInput, {
       requiredFields: ['targetId', 'slot']
     });

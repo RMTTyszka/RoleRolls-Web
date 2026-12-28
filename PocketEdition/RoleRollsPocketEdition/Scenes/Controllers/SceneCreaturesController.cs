@@ -1,5 +1,6 @@
 using RoleRollsPocketEdition.Core.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Models;
 using RoleRollsPocketEdition.Attacks.Services;
 using RoleRollsPocketEdition.Creatures.Entities;
@@ -10,6 +11,7 @@ using RoleRollsPocketEdition.Scenes.Services;
 namespace RoleRollsPocketEdition.Scenes.Controllers;
 
 [Route("campaigns/{campaignId}/scenes/{sceneId}/creatures")]
+[CombatManeuverExceptionFilter]
 public class SceneCreaturesController : ControllerBase
 {
     private readonly ILogger<SceneCreaturesController> _logger;
@@ -17,19 +19,22 @@ public class SceneCreaturesController : ControllerBase
     private readonly ISpecialAttackService _specialAttackService;
     private readonly IEvadeService _evadeService;
     private readonly IScenesService _scenesService;
+    private readonly ICombatManeuverService _maneuvers;
 
     public SceneCreaturesController(
         ILogger<SceneCreaturesController> logger,
         IBasicAttackService basicAttackService,
         ISpecialAttackService specialAttackService,
         IEvadeService evadeService,
-        IScenesService scenesService)
+        IScenesService scenesService,
+        ICombatManeuverService maneuvers)
     {
         _logger = logger;
         _basicAttackService = basicAttackService;
         _specialAttackService = specialAttackService;
         _evadeService = evadeService;
         _scenesService = scenesService;
+        _maneuvers = maneuvers;
     }
     [HttpGet]
 
@@ -93,6 +98,30 @@ public class SceneCreaturesController : ControllerBase
         [FromBody] EvadeInput input)
     {
         return await _evadeService.Evade(campaignId, sceneId, defenderId, input);
+    }
+
+    [HttpGet("~/campaigns/{campaignId}/scenes/{sceneId}/maneuvers")]
+    public async Task<CombatManeuversModel> GetManeuvers([FromRoute] Guid campaignId, [FromRoute] Guid sceneId)
+    {
+        return await _maneuvers.Get(campaignId, sceneId);
+    }
+
+    /// <summary>Takes a full action maneuver, or drops the current maneuver when the body has none.</summary>
+    [RequirePermission(CampaignPermission.CreatureControl)]
+    [HttpPut("{creatureId}/maneuver")]
+    public async Task<IActionResult> UseManeuver(
+        [FromRoute] Guid campaignId,
+        [FromRoute] Guid sceneId,
+        [FromRoute] Guid creatureId,
+        [FromBody] CombatManeuverInput input)
+    {
+        var name = await _maneuvers.Use(campaignId, sceneId, creatureId, input);
+        if (name is not null)
+        {
+            await _scenesService.ProcessManeuverAction(sceneId, creatureId, name);
+        }
+
+        return NoContent();
     }
 
     [RequirePermission(CampaignPermission.CreatureControl)]
