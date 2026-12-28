@@ -56,9 +56,9 @@ namespace RoleRollsPocketEdition.Creatures.Entities
             set => _startingAttributePoints = value;
         }
 
-        // Null when the total is free: monsters, and campaigns without a budget.
+        // Null when the campaign sets no budget. Heroes and monsters follow the same rule.
         [NotMapped]
-        public int? AttributePointsLimit => Category == CreatureCategory.Hero && StartingAttributePoints > 0
+        public int? AttributePointsLimit => StartingAttributePoints > 0
             ? StartingAttributePoints + AttributePointsPerGain * AttributePointLevels.Count(level => Level >= level)
             : null;
         public int MinPointsPerSpecificSkill => 0;
@@ -128,6 +128,24 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         }
 
         // Removed AttributelessSkills; use Skills where Skill.AttributeId may be null
+
+        /// <summary>Takes over what the source already has, so that limits only stop raising it.</summary>
+        public void CopyProgression(CreatureModel source)
+        {
+            Level = source.Level;
+            foreach (var attribute in Attributes)
+            {
+                attribute.Points = source.Attributes
+                    .First(attr => attr.AttributeTemplateId == attribute.AttributeTemplateId).Value;
+            }
+
+            var specificSkills = source.Skills.SelectMany(skill => skill.SpecificSkills).ToList();
+            foreach (var specific in SpecificSkills)
+            {
+                specific.Points = specificSkills
+                    .First(s => s.SpecificSkillTemplateId == specific.SpecificSkillTemplateId).Points;
+            }
+        }
 
         public CreatureUpdateValidationResult Update(CreatureModel creatureModel)
         {

@@ -10,7 +10,7 @@ Registrar como a progressao funciona de fato hoje e como os testes usam uma prog
 - Cada atributo comeca em `1`.
 - Cada especializacao comeca em `0`.
 - A criatura sobe um nivel por vez (`POST campaigns/{campaignId}/creatures/{creatureId}/level-up`, botao "Level up" na ficha), ate o nivel 20. O valor atual de cada vitalidade sobe junto com o maximo.
-- Heroi tem orcamento de atributo: total do nivel 1 da campanha (`TotalAttributePoints`, 12 no LoH) + 2 nos niveis 6, 12 e 18. Monstro e campanha sem total nao tem orcamento. A simulacao de balance ainda sobe todos os atributos.
+- Toda criatura (heroi ou monstro) tem orcamento de atributo: total do nivel 1 da campanha (`TotalAttributePoints`, 12 no LoH) + 2 nos niveis 6, 12 e 18. Campanha sem total nao tem orcamento. A simulacao de balance ainda sobe todos os atributos.
 - Subir de nivel nao distribui pontos automaticamente como os testes de balance distribuem; os limites aumentam e o jogador distribui na ficha.
 - Existem limites de pontos por nivel, entao a progressao real hoje e mais uma progressao de teto do que uma progressao automatica de ganho.
 

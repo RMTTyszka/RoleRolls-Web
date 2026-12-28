@@ -119,7 +119,7 @@ public class CreatureLevelLimitsTests
     [InlineData(6, 14)]
     [InlineData(12, 16)]
     [InlineData(18, 18)]
-    public void HeroesGainTwoAttributePointsAtSixTwelveAndEighteen(int level, int limit)
+    public void CreaturesGainTwoAttributePointsAtSixTwelveAndEighteen(int level, int limit)
     {
         var creature = NewCreature();
         creature.Level = level;
@@ -128,18 +128,18 @@ public class CreatureLevelLimitsTests
     }
 
     [Fact]
-    public void MonstersHaveNoAttributeBudget()
+    public void MonstersFollowTheSameAttributeBudget()
     {
         var creature = NewCreature();
         creature.Category = CreatureCategory.Monster;
 
-        creature.AttributePointsLimit.Should().BeNull();
+        creature.AttributePointsLimit.Should().Be(12);
     }
 
     [Theory]
     [InlineData(2, CreatureUpdateValidation.Ok)]
     [InlineData(3, CreatureUpdateValidation.AttributePointsGreaterThanAllowed)]
-    public void UpdateHoldsTheHeroToTheAttributeBudget(int raised, CreatureUpdateValidation expected)
+    public void UpdateHoldsTheCreatureToTheAttributeBudget(int raised, CreatureUpdateValidation expected)
     {
         var creature = NewCreature();
         creature.Level = 6;
@@ -165,6 +165,25 @@ public class CreatureLevelLimitsTests
         model.Attributes[0].Value = 2;
 
         creature.Update(model).Validation.Should().Be(CreatureUpdateValidation.Ok);
+    }
+
+    [Fact]
+    public void ACopyKeepsLevelAndPointsAboveTheLimits()
+    {
+        var source = NewCreature();
+        source.Level = 6;
+        foreach (var attribute in source.Attributes)
+        {
+            attribute.Points = 4;
+        }
+
+        var model = new CreatureModel(source);
+        var copy = NewCreature();
+        copy.CopyProgression(model);
+
+        copy.Update(model).Validation.Should().Be(CreatureUpdateValidation.Ok);
+        copy.Level.Should().Be(6);
+        copy.Attributes.Should().OnlyContain(attribute => attribute.Points == 4);
     }
 
     private static Creature NewCreature()

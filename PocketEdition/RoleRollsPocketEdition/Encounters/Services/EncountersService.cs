@@ -75,7 +75,7 @@ public class EncounterService : IEncounterService, ITransientDependency
         var campaign = await _context.Campaigns
             .FirstAsync(e => e.Id == campaignId);
         var newEncounter = new Encounter(encounter);
-        var creatures = await _creatureBuilderService.BuildCreatures(campaignId, encounter.Creatures);
+        var creatures = await _creatureBuilderService.BuildCopies(campaignId, encounter.Creatures);
         foreach (var creature in creatures)
         {
             creature.Creature.Id = Guid.NewGuid();
@@ -137,7 +137,7 @@ public class EncounterService : IEncounterService, ITransientDependency
             return EncounterValidationResult.NotFound();
         creatureModel.IsTemplate = false;
         creatureModel.Id = Guid.NewGuid();
-        var result = await _creatureBuilderService.BuildCreature(campaignId, creatureModel);
+        var result = (await _creatureBuilderService.BuildCopies(campaignId, [creatureModel])).Single();
 
         using var transaction = _unitOfWork.Begin();
         await _context.Creatures.AddAsync(result.Creature);
