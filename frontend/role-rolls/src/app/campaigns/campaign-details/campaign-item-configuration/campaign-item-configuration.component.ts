@@ -87,15 +87,9 @@ export class CampaignItemConfigurationComponent {
       { controlName: 'meleeLightWeaponHitPropertyTitle', defaultValue: 'Melee Light Weapon Hit Property' },
       { controlName: 'meleeMediumWeaponHitPropertyTitle', defaultValue: 'Melee Medium Weapon Hit Property' },
       { controlName: 'meleeHeavyWeaponHitPropertyTitle', defaultValue: 'Melee Heavy Weapon Hit Property' },
-      { controlName: 'meleeLightWeaponDamagePropertyTitle', defaultValue: 'Melee Light Weapon Damage Property' },
-      { controlName: 'meleeMediumWeaponDamagePropertyTitle', defaultValue: 'Melee Medium Weapon Damage Property' },
-      { controlName: 'meleeHeavyWeaponDamagePropertyTitle', defaultValue: 'Melee Heavy Weapon Damage Property' },
       { controlName: 'rangedLightWeaponHitPropertyTitle', defaultValue: 'Ranged Light Weapon Hit Property' },
       { controlName: 'rangedMediumWeaponHitPropertyTitle', defaultValue: 'Ranged Medium Weapon Hit Property' },
-      { controlName: 'rangedHeavyWeaponHitPropertyTitle', defaultValue: 'Ranged Heavy Weapon Hit Property' },
-      { controlName: 'rangedLightWeaponDamagePropertyTitle', defaultValue: 'Ranged Light Weapon Damage Property' },
-      { controlName: 'rangedMediumWeaponDamagePropertyTitle', defaultValue: 'Ranged Medium Weapon Damage Property' },
-      { controlName: 'rangedHeavyWeaponDamagePropertyTitle', defaultValue: 'Ranged Heavy Weapon Damage Property' }
+      { controlName: 'rangedHeavyWeaponHitPropertyTitle', defaultValue: 'Ranged Heavy Weapon Hit Property' }
     ];
 
     readonlyTitleControls.forEach(({ controlName, defaultValue }) => {

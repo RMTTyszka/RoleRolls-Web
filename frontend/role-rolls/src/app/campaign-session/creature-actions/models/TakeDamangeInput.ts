@@ -8,7 +8,6 @@ export class AttackInput {
     public slot: EquipableSlot;
     public defenseId: string;
     public hitPropertyId: string;
-    public damagePropertyId: string;
     public vitalityId: string;
     public targetId: string;
 }

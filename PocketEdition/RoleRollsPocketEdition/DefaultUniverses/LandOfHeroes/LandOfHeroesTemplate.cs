@@ -299,7 +299,6 @@ public class LandOfHeroesTemplate
             ArmorDefense1 = DefenseIds[LandOfHeroesDefense.Evasion],
             BlockProperty = new Property(LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Vigor]),
             EvadeProperty = new Property(MinorSkillIds[LandOfHeroesMinorSkill.Evasion], PropertyType.MinorSkill),
-            // Sem propriedades de dano: a fórmula do livro escala o dano só por empunhadura e nível.
             MeleeLightWeaponHitProperty = new Property(MinorSkillIds[LandOfHeroesMinorSkill.MeleeLightWeapon],
                 PropertyType.MinorSkill),
             MeleeMediumWeaponHitProperty = new Property(MinorSkillIds[LandOfHeroesMinorSkill.MeleeMediumWeapon],

@@ -289,8 +289,11 @@ A empunhadura depende das armas nas mãos principal e secundária. Se a arma
 indicar uma empunhadura, vale a dela. Caso contrário, arma leve e arma média são
 usadas com uma mão, e arma pesada com duas.
 
-Sem arma na mão principal, vale a empunhadura da arma usada no ataque. Ataque
-desarmado conta como arma média de uma mão, sem bônus de nível de arma.
+Se você tem arma em apenas uma das mãos, essa mão é a principal.
+
+Desarmado, escolha a cada ataque se luta como arma leve, média ou pesada. A
+escolha define a empunhadura, a especialidade usada para acertar e a Sorte ou o
+Azar contra a armadura do alvo.
 
 | Empunhadura | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
 |---|---:|---:|---:|---:|
@@ -324,11 +327,7 @@ O bônus de dano por acerto é:
 ```text
 bônus de dano por acerto = bônus fixo da empunhadura
   + (bônus da empunhadura por nível × nível do atacante)
-  + característica de dano da campanha
 ```
-
-Cada campanha diz se soma alguma característica ao dano. Land of Heroes não soma
-nenhuma.
 
 Para cada acerto:
 

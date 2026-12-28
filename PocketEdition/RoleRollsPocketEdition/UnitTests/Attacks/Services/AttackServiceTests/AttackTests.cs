@@ -30,7 +30,6 @@ public class AttackTests
         var campaignTemplate = LandOfHeroesTemplate.Template;
         var hitPropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
         var defensePropertyId = LandOfHeroesTemplate.DefenseIds[LandOfHeroesDefense.Evasion];
-        var damagePropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
 
         var attacker = new BaseCreature(campaignTemplate, "").Creature;
         var defender = new BaseCreature(campaignTemplate, "").Creature;
@@ -66,7 +65,6 @@ public class AttackTests
         // Arrange
         var campaignTemplate = LandOfHeroesTemplate.Template;
         var hitPropertyId = LandOfHeroesTemplate.MinorSkillIds[LandOfHeroesMinorSkill.MeleeMediumWeapon];
-        var damagePropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
         var config = campaignTemplate.ItemConfiguration;
 
         var attacker = new BaseCreature(campaignTemplate, "").Creature;
@@ -123,7 +121,6 @@ public class AttackTests
             .BasicAttackOrder = 3;
 
         var hitPropertyId = LandOfHeroesTemplate.MinorSkillIds[LandOfHeroesMinorSkill.MeleeMediumWeapon];
-        var damagePropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
 
         var attacker = new BaseCreature(campaignTemplate, "").Creature;
         var defender = new BaseCreature(campaignTemplate, "").Creature;
@@ -283,7 +280,6 @@ public class AttackTests
         Guid hitPropertyId)
     {
         var campaignTemplate = LandOfHeroesTemplate.Template;
-        var damagePropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength];
         var config = campaignTemplate.ItemConfiguration;
 
         var attacker = new BaseCreature(campaignTemplate, $"{weaponCategory} Weapon")

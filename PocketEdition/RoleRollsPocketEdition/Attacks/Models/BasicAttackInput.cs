@@ -10,6 +10,8 @@ public class BasicAttackInput : ICreatureReference
     public Guid? DefenseId { get; set; }
     public Property? VitalityId { get; set; }
     public EquipableSlot WeaponSlot { get; set; }
+    /// <summary>Light, medium or heavy: how the attacker fights when no hand holds a weapon.</summary>
+    public WeaponCategory? UnarmedCategory { get; set; }
     public Guid? ManeuverId { get; set; }
     public Guid? ManeuverAllyId { get; set; }
     public int Luck { get; set; }

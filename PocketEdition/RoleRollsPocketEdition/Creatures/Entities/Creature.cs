@@ -701,30 +701,6 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         }
 
 
-        private DamageRollResult RollDamage(ItemInstance weapon, PropertyValue damageProperty,
-            GripTypeStats gripTypeDetails, IDiceRoller diceRoller)
-        {
-            var result = new DamageRollResult();
-            var maxValue = gripTypeDetails.Damage;
-            var flatBonus = gripTypeDetails.BaseBonusDamage;
-            var attributeModifier = gripTypeDetails.AttributeModifier;
-            var magicModifier = gripTypeDetails.MagicBonusModifier;
-            var damage = diceRoller.Roll(maxValue);
-            result.DiceValue = damage;
-            result.BonusModifier = attributeModifier;
-            result.FlatBonus = flatBonus;
-            result.MagicBonus = (weapon.GetBonus) * magicModifier;
-            result.AttributeBonus = 0 * attributeModifier;
-            damage += flatBonus;
-            damage += (weapon.GetBonus) * magicModifier;
-            damage += damageProperty.GetValue * attributeModifier;
-            Console.WriteLine($"LEVEL: {Level}. DAMAGE: {damage - result.DiceValue}");
-            result.TotalDamage = damage;
-            result.ReducedDamage = damage;
-            // TODO any extra damage * levelModifier;
-            return result;
-        }
-
         public int GetTotalBonus(BonusApplication bonusApplication, BonusType type, Property? property)
         {
             var bonuses = this.GetBonus(bonusApplication, type, property);

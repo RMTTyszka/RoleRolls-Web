@@ -17,6 +17,7 @@ public class AttackContractTests
             "Advantage",
             // The maneuver the master announces for the attacking creature.
             "ManeuverId",
+            "UnarmedCategory",
             "ManeuverAllyId");
 
         typeof(EvadeResponse).GetProperty(nameof(EvadeResponse.VitalityDamage)).Should().NotBeNull();

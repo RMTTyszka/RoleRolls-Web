@@ -94,7 +94,7 @@ Se a mudança mexer em `o que uma campanha pode definir`, o ponto de partida qua
 - `Attacks/Services/SpecialAttackService.cs`
   Contratos e orquestração do `special attack`.
 - `Itens/Configurations/ItemConfiguration.cs`
-  Mapeamento genérico entre categorias de arma, propriedades de hit, propriedades de dano, defesa da armadura, block e Evasion.
+  Mapeamento genérico entre categorias de arma, propriedades de hit, defesa da armadura, block e Evasion.
 - `Bonuses/Bonus.cs`
   Modelo genérico de bônus.
 - `Bonuses/IHaveBonuses.cs`
@@ -330,7 +330,7 @@ Se a mudança afetar ataque sem arma, o ponto de entrada é `CreatureSpecialAtta
 - `Itens/GripType.cs`
   Estatísticas operacionais por grip: hit, dano base, dificuldade, bônus defensivo de escudo.
 - `Itens/Configurations/ItemConfiguration.cs`
-  Mapeia cada categoria para propriedade de hit e dano.
+  Mapeia cada categoria para propriedade de hit.
 
 ### Observação de refatoração
 

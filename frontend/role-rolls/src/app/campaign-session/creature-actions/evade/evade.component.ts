@@ -8,16 +8,16 @@ import { CampaignSessionService } from '@app/campaign-session/campaign-session.s
 import { CampaignScene } from '@app/campaigns/models/campaign-scene-model';
 import { Campaign } from '@app/campaigns/models/campaign';
 import { EvadeResult } from '@app/campaigns/models/combat-actions';
+import { attackWeapon, unarmedOptions } from '@app/campaign-session/creature-actions/models/attack-weapon';
 import { CombatManeuvers, describeManeuver } from '@app/campaigns/models/combat-maneuvers';
 import { ManeuverStancesComponent } from '@app/campaign-session/creature-actions/maneuver/maneuver-stances.component';
 import { Creature } from '@app/campaigns/models/creature';
-import { ItemModel } from '@app/campaigns/models/item-model';
 import { CampaignsService } from '@app/campaigns/services/campaigns.service';
 import { FieldTitleDirective } from '@app/components/form-field-wrapper/field-title.directive';
 import { FormFieldWrapperComponent } from '@app/components/form-field-wrapper/form-field-wrapper.component';
 import { RROption } from '@app/models/RROption';
 import { EquipableSlot } from '@app/models/itens/equipable-slot';
-import { ItemType, WeaponTemplateModel } from '@app/models/itens/ItemTemplateModel';
+import { WeaponCategory, WeaponTemplateModel } from '@app/models/itens/ItemTemplateModel';
 import { AdvantageSelectComponent } from '@app/rolls/advantage-select/advantage-select.component';
 import { LuckSelectComponent } from '@app/rolls/luck-select/luck-select.component';
 
@@ -51,11 +51,17 @@ export class EvadeComponent {
   public attacker = signal<Creature | null>(null);
   public weapons = computed(() => this.buildWeaponOptions(this.attacker()));
   public weaponSlot = linkedSignal<EquipableSlot>(() => this.weapons()[0].value);
+  public isUnarmed = computed(() => !!this.attacker() && !attackWeapon(this.attacker(), EquipableSlot.MainHand));
+  public unarmedCategory = linkedSignal<Creature | null, WeaponCategory | null>({
+    source: this.attacker,
+    computation: () => null
+  });
+  public missingGrip = computed(() => this.isUnarmed() && !this.unarmedCategory());
+  protected readonly unarmedOptions = unarmedOptions;
   public maneuvers = signal<CombatManeuvers>({ maneuvers: [], stances: [] });
   /** Maneuvers the attacker can use together with the attack. */
   public attackManeuvers = computed(() => {
-    const equipment = this.attacker()?.equipment;
-    const weapon = this.weaponSlot() === EquipableSlot.OffHand ? equipment?.offHand : equipment?.mainHand;
+    const weapon = attackWeapon(this.attacker(), this.weaponSlot());
     const ranged = !!(weapon?.template as WeaponTemplateModel | undefined)?.isRanged;
     return this.maneuvers().maneuvers
       .filter(maneuver => !maneuver.isFullAction && (!maneuver.requiresRangedWeapon || ranged));
@@ -93,7 +99,7 @@ export class EvadeComponent {
   public async evade() {
     const attacker = this.attacker();
     const maneuver = this.maneuver();
-    if (!attacker || this.rolling() || (maneuver?.needsAlly && !this.allyId())) {
+    if (!attacker || this.rolling() || this.missingGrip() || (maneuver?.needsAlly && !this.allyId())) {
       return;
     }
 
@@ -104,6 +110,7 @@ export class EvadeComponent {
         this.campaignsService.evade(this.campaign().id, this.scene().id, this.defender().id, {
           attackerId: attacker.id,
           weaponSlot: this.weaponSlot(),
+          unarmedCategory: this.isUnarmed() ? this.unarmedCategory() : null,
           maneuverId: maneuver?.id ?? null,
           maneuverAllyId: maneuver?.needsAlly ? this.allyId() : null,
           advantage: this.advantage,
@@ -127,19 +134,18 @@ export class EvadeComponent {
   private buildWeaponOptions(attacker: Creature | null): RROption<EquipableSlot>[] {
     const mainHand = attacker?.equipment?.mainHand;
     const offHand = attacker?.equipment?.offHand;
-    const options = [{
-      label: this.isWeapon(mainHand) ? mainHand.name : 'Unarmed',
-      value: EquipableSlot.MainHand
-    } as RROption<EquipableSlot>];
+    const options: RROption<EquipableSlot>[] = [];
+    if (mainHand || !offHand) {
+      options.push({ label: mainHand?.name ?? 'Unarmed', value: EquipableSlot.MainHand } as RROption<EquipableSlot>);
+    }
 
-    if (this.isWeapon(offHand)) {
-      options.push({ label: `${offHand.name} (off hand)`, value: EquipableSlot.OffHand } as RROption<EquipableSlot>);
+    if (offHand) {
+      options.push({
+        label: mainHand ? `${offHand.name} (off hand)` : offHand.name,
+        value: EquipableSlot.OffHand
+      } as RROption<EquipableSlot>);
     }
 
     return options;
-  }
-
-  private isWeapon(item: ItemModel | null | undefined): boolean {
-    return item?.template?.type === ItemType.Weapon;
   }
 }

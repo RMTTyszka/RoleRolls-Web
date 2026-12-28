@@ -51,6 +51,7 @@ public class EvadeService : IEvadeService, ITransientDependency
         var command = new EvadeCommand
         {
             WeaponSlot = input.WeaponSlot,
+            UnarmedCategory = input.UnarmedCategory,
             ItemConfiguration = itemConfiguration,
             VitalityId = input.VitalityId,
             Luck = input.Luck,
@@ -92,6 +93,8 @@ public class EvadeService : IEvadeService, ITransientDependency
 public class EvadeCommand
 {
     public EquipableSlot WeaponSlot { get; set; }
+    /// <summary>Light, medium or heavy: how the attacker fights when no hand holds a weapon.</summary>
+    public WeaponCategory? UnarmedCategory { get; set; }
     public ItemConfiguration ItemConfiguration { get; set; } = null!;
     public Property? VitalityId { get; set; }
     public int Luck { get; set; }

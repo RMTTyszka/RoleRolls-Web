@@ -16,9 +16,9 @@ import { CampaignScene } from '@app/campaigns/models/campaign-scene-model';
 import { CreatureCategory } from '@app/campaigns/models/CreatureCategory';
 import { Creature } from '@app/campaigns/models/creature';
 import { ItemConfigurationModel } from '@app/campaigns/models/item-configuration-model';
-import { ItemModel } from '@app/campaigns/models/item-model';
 import { PropertyType } from '@app/campaigns/models/propertyType';
 import { AttackInput } from '@app/campaigns/models/TakeDamangeInput';
+import { attackWeapon, unarmedOptions } from '@app/campaign-session/creature-actions/models/attack-weapon';
 import { CombatManeuver, CombatManeuvers, describeManeuver } from '@app/campaigns/models/combat-maneuvers';
 import { ManeuverStancesComponent } from '@app/campaign-session/creature-actions/maneuver/maneuver-stances.component';
 import { CampaignsService } from '@app/campaigns/services/campaigns.service';
@@ -66,6 +66,7 @@ export class AttackComponent {
     .filter(maneuver => !maneuver.requiresRangedWeapon || this.rangedWeapon()));
   public sending = signal(false);
   protected readonly describeManeuver = describeManeuver;
+  protected readonly unarmedOptions = unarmedOptions;
 
   private formSubscriptions = new Subscription();
 
@@ -111,6 +112,10 @@ export class AttackComponent {
     return this.targets.filter(creature => creature.id !== this.attacker().id);
   }
 
+  get isUnarmed(): boolean {
+    return !attackWeapon(this.attacker(), EquipableSlot.MainHand);
+  }
+
   get canAct(): boolean {
     const form = this.form();
     const maneuver = this.maneuver;
@@ -122,7 +127,8 @@ export class AttackComponent {
       return false;
     }
 
-    return !!maneuver?.isFullAction || form.valid;
+    const missingGrip = this.isUnarmed && !form.get('unarmedCategory')?.value;
+    return !!maneuver?.isFullAction || (form.valid && !missingGrip);
   }
 
   async endManeuver() {
@@ -174,14 +180,14 @@ export class AttackComponent {
     this.formSubscriptions = new Subscription();
     const itemConfiguration = campaign.campaignTemplate.itemConfiguration;
 
-    const initialSlot = EquipableSlot.MainHand;
+    const initialSlot = this.slotOptions[0].value;
     const form = getAsForm({
       slot: initialSlot,
+      unarmedCategory: null,
       vitality: this.resolveDefaultVitality(campaign),
       defense: itemConfiguration.armorDefense1 ?? null,
       hitProperty: null,
       hitAttribute: null,
-      damageAttribute: null,
       targetId: null,
       advantage: 0,
       luck: 0,
@@ -192,7 +198,7 @@ export class AttackComponent {
     });
 
     this.form.set(form);
-    this.syncDerivedFields(form, attacker, itemConfiguration);
+    this.syncDerivedFields(form, attacker, itemConfiguration, initialSlot);
 
     const slotControl = form.get('slot') as FormControl;
     const hitPropertyControl = form.get('hitProperty') as FormControl;
@@ -201,6 +207,11 @@ export class AttackComponent {
       slotControl.valueChanges.subscribe((slot: EquipableSlot | null) => {
         this.syncDerivedFields(form, attacker, itemConfiguration, slot ?? EquipableSlot.MainHand);
       })
+    );
+
+    this.formSubscriptions.add(
+      form.get('unarmedCategory')!.valueChanges.subscribe(() =>
+        this.syncDerivedFields(form, attacker, itemConfiguration, slotControl.value))
     );
 
     this.formSubscriptions.add(
@@ -221,10 +232,10 @@ export class AttackComponent {
     itemConfiguration: ItemConfigurationModel,
     slot: EquipableSlot = EquipableSlot.MainHand
   ) {
-    const weapon = this.resolveWeapon(attacker, slot);
-    const hitProperty = this.resolveHitProperty(weapon, itemConfiguration);
-    const damageProperty = this.resolveDamageProperty(weapon, itemConfiguration);
-    const ranged = !!(weapon?.template as WeaponTemplateModel | undefined)?.isRanged;
+    const weapon = attackWeapon(attacker, slot)?.template as WeaponTemplateModel | undefined;
+    const category = weapon?.category ?? form.get('unarmedCategory')?.value ?? null;
+    const ranged = !!weapon?.isRanged;
+    const hitProperty = this.resolveHitProperty(category, ranged, itemConfiguration);
     this.rangedWeapon.set(ranged);
     if (!ranged && this.maneuvers().maneuvers
       .some(item => item.requiresRangedWeapon && item.id === form.get('maneuverId')?.value)) {
@@ -238,12 +249,6 @@ export class AttackComponent {
     this.syncAttributeControl(
       form.get('hitAttribute') as FormControl,
       hitProperty,
-      attacker,
-      true
-    );
-    this.syncAttributeControl(
-      form.get('damageAttribute') as FormControl,
-      damageProperty,
       attacker,
       true
     );
@@ -283,16 +288,12 @@ export class AttackComponent {
   }
 
   private buildSlotOptions(attacker: Creature): RROption<EquipableSlot>[] {
-    const options = [{
-      label: EquipableSlot[EquipableSlot.MainHand].toString(),
-      value: EquipableSlot.MainHand,
-    } as RROption<EquipableSlot>];
-
-    if (attacker.equipment?.offHand) {
-      options.push({
-        label: EquipableSlot[EquipableSlot.OffHand].toString(),
-        value: EquipableSlot.OffHand,
-      } as RROption<EquipableSlot>);
+    const option = (value: EquipableSlot) =>
+      ({ label: EquipableSlot[value].toString(), value } as RROption<EquipableSlot>);
+    const { mainHand, offHand } = attacker.equipment ?? {};
+    const options = mainHand || !offHand ? [option(EquipableSlot.MainHand)] : [];
+    if (offHand) {
+      options.push(option(EquipableSlot.OffHand));
     }
 
     return options;
@@ -305,52 +306,25 @@ export class AttackComponent {
     this.targets = targets;
   }
 
-  private resolveWeapon(attacker: Creature, slot: EquipableSlot): ItemModel | null {
-    switch (slot) {
-      case EquipableSlot.OffHand:
-        return attacker.equipment?.offHand ?? null;
-      case EquipableSlot.MainHand:
+  private resolveHitProperty(
+    category: WeaponCategory | null,
+    ranged: boolean,
+    itemConfiguration: ItemConfigurationModel
+  ): Property | null {
+    switch (category) {
+      case WeaponCategory.Light:
+      case WeaponCategory.None:
+      case WeaponCategory.LightShield:
+        return (ranged ? itemConfiguration.rangedLightWeaponHitProperty : null) ?? itemConfiguration.meleeLightWeaponHitProperty ?? null;
+      case WeaponCategory.Medium:
+      case WeaponCategory.MediumShield:
+        return (ranged ? itemConfiguration.rangedMediumWeaponHitProperty : null) ?? itemConfiguration.meleeMediumWeaponHitProperty ?? null;
+      case WeaponCategory.Heavy:
+      case WeaponCategory.HeavyShield:
+        return (ranged ? itemConfiguration.rangedHeavyWeaponHitProperty : null) ?? itemConfiguration.meleeHeavyWeaponHitProperty ?? null;
       default:
-        return attacker.equipment?.mainHand ?? null;
+        return null;
     }
-  }
-
-  private resolveHitProperty(weapon: ItemModel | null, itemConfiguration: ItemConfigurationModel): Property | null {
-    if (weapon) {
-      const weaponTemplate = weapon.template as WeaponTemplateModel;
-      switch (weaponTemplate.category) {
-        case WeaponCategory.Light:
-          return itemConfiguration.meleeLightWeaponHitProperty ?? null;
-        case WeaponCategory.Medium:
-          return itemConfiguration.meleeMediumWeaponHitProperty ?? null;
-        case WeaponCategory.Heavy:
-          return itemConfiguration.meleeHeavyWeaponHitProperty ?? null;
-        case WeaponCategory.LightShield:
-          return itemConfiguration.meleeLightWeaponHitProperty ?? null;
-        case WeaponCategory.MediumShield:
-          return itemConfiguration.meleeMediumWeaponHitProperty ?? null;
-        case WeaponCategory.HeavyShield:
-          return itemConfiguration.meleeHeavyWeaponHitProperty ?? null;
-      }
-    }
-
-    return itemConfiguration.meleeLightWeaponHitProperty ?? null;
-  }
-
-  private resolveDamageProperty(weapon: ItemModel | null, itemConfiguration: ItemConfigurationModel): Property | null {
-    if (weapon) {
-      const weaponTemplate = weapon.template as WeaponTemplateModel;
-      switch (weaponTemplate.category) {
-        case WeaponCategory.Light:
-          return itemConfiguration.meleeLightWeaponDamageProperty ?? null;
-        case WeaponCategory.Medium:
-          return itemConfiguration.meleeMediumWeaponDamageProperty ?? null;
-        case WeaponCategory.Heavy:
-          return itemConfiguration.meleeHeavyWeaponDamageProperty ?? null;
-      }
-    }
-
-    return itemConfiguration.meleeLightWeaponDamageProperty ?? null;
   }
 
   private resolveDefaultVitality(campaign: Campaign): Property | null {
