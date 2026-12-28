@@ -95,6 +95,9 @@ public partial class Creature
         return result;
     }
 
+    public bool UsesRangedWeapon(EquipableSlot slot) =>
+        GetWeaponOrDefault(slot).Template is WeaponTemplate { IsRanged: true };
+
     private ItemInstance GetWeaponOrDefault(EquipableSlot slot)
     {
         var weapon = Equipment.GetItem(slot);

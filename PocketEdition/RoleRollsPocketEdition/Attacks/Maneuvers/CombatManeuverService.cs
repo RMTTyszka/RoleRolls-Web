@@ -11,7 +11,8 @@ public interface ICombatManeuverService
     Task<CombatManeuversModel> Get(Guid campaignId, Guid sceneId);
 
     /// <summary>The maneuver chosen for an attack, already checked. Null when none was chosen.</summary>
-    Task<PowerTemplate?> ForAttack(Guid campaignId, Guid sceneId, Guid attackerId, Guid? maneuverId, Guid? allyId);
+    Task<PowerTemplate?> ForAttack(Guid campaignId, Guid sceneId, Guid attackerId, Guid? maneuverId, Guid? allyId,
+        bool rangedWeapon);
 
     /// <summary>What the maneuvers in the scene change in the evasion of a creature.</summary>
     Task<RollModifiers> EvasionModifiers(Guid campaignId, Guid sceneId, Guid creatureId);
@@ -55,6 +56,7 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
                     Name = maneuver.Name,
                     IsFullAction = maneuver.IsFullAction(),
                     NeedsAlly = maneuver.NeedsAlly(),
+                    RequiresRangedWeapon = maneuver.RequiresRangedWeapon(),
                     Hit = maneuver.Hit(),
                     Evasion = maneuver.OwnEvasion(),
                     AllyEvasion = maneuver.AllyEvasion()
@@ -66,7 +68,7 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
     }
 
     public async Task<PowerTemplate?> ForAttack(Guid campaignId, Guid sceneId, Guid attackerId, Guid? maneuverId,
-        Guid? allyId)
+        Guid? allyId, bool rangedWeapon)
     {
         if (maneuverId is null)
         {
@@ -77,6 +79,11 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
         if (maneuver.IsFullAction())
         {
             throw new CombatManeuverException($"{maneuver.Name} takes a full action: it cannot be used with an attack.");
+        }
+
+        if (maneuver.RequiresRangedWeapon() && !rangedWeapon)
+        {
+            throw new CombatManeuverException($"{maneuver.Name} needs a ranged weapon.");
         }
 
         await CheckAlly(sceneId, attackerId, maneuver, allyId);

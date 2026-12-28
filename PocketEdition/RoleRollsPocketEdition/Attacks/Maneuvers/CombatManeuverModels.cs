@@ -6,6 +6,7 @@ public class CombatManeuverModel
     public string Name { get; set; } = string.Empty;
     public bool IsFullAction { get; set; }
     public bool NeedsAlly { get; set; }
+    public bool RequiresRangedWeapon { get; set; }
     public RollModifiers Hit { get; set; }
     public RollModifiers Evasion { get; set; }
     public RollModifiers AllyEvasion { get; set; }

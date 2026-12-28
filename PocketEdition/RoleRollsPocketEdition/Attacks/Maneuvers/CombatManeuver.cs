@@ -1,4 +1,5 @@
 using RoleRollsPocketEdition.Bonuses;
+using RoleRollsPocketEdition.DefaultUniverses.Global.CombatManeuvers;
 using RoleRollsPocketEdition.Powers.Entities;
 
 namespace RoleRollsPocketEdition.Attacks.Maneuvers;
@@ -20,6 +21,12 @@ public static class CombatManeuver
 
     /// <summary>A full action maneuver takes the place of the attack.</summary>
     public static bool IsFullAction(this PowerTemplate maneuver) => maneuver.ActionType == PowerActionType.FullAction;
+
+    /// <summary>
+    /// Open Shot costs nothing, so the rulebook keeps it to ranged weapons: melee weapons would use it in every attack.
+    /// </summary>
+    public static bool RequiresRangedWeapon(this PowerTemplate maneuver) =>
+        maneuver.Id == GlobalCombatManeuvers.OpenShot.Id;
 
     private static RollModifiers Modifiers(PowerTemplate? maneuver, TargetType target, BonusApplication application) =>
         maneuver is null

@@ -47,7 +47,7 @@ public class EvadeService : IEvadeService, ITransientDependency
         var attacker = await LoadCreature(input.AttackerId);
         var itemConfiguration = await LoadItemConfiguration(campaignId);
         var maneuver = await _maneuvers.ForAttack(campaignId, sceneId, input.AttackerId, input.ManeuverId,
-            input.ManeuverAllyId);
+            input.ManeuverAllyId, attacker.UsesRangedWeapon(input.WeaponSlot));
         var command = new EvadeCommand
         {
             WeaponSlot = input.WeaponSlot,

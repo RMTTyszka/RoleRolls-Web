@@ -46,7 +46,7 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
         var target = await LoadCreature(input.TargetId);
         var itemConfiguration = await LoadItemConfiguration(campaignId);
         var maneuver = await _maneuvers.ForAttack(campaignId, sceneId, attackerId, input.ManeuverId,
-            input.ManeuverAllyId);
+            input.ManeuverAllyId, attacker.UsesRangedWeapon(input.WeaponSlot));
         var command = BuildCommand(itemConfiguration, input);
         command.HitModifiers = maneuver.Hit();
         command.TargetEvasionModifiers = await _maneuvers.EvasionModifiers(campaignId, sceneId, input.TargetId);

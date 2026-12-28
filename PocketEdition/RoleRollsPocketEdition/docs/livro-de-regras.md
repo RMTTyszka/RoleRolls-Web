@@ -400,8 +400,8 @@ Manobras são escolhas de combate. Uma manobra **instantânea** modifica o
 próximo ataque básico dentro da Ação de Ataque. Uma manobra de **Ação Completa**
 consome essa ação. Os modificadores seguem a seção anterior.
 
-Use no máximo uma manobra por ação. O que a manobra muda na Esquiva vale até o
-seu próximo turno.
+Use no máximo uma manobra por ação. O que a manobra muda na Esquiva vale até a
+sua próxima ação.
 
 Quem ataca uma criatura sob esses efeitos faz assim:
 
@@ -413,7 +413,7 @@ Quem ataca uma criatura sob esses efeitos faz assim:
 
 | Manobra | Ação e duração | Efeito |
 | --- | --- | --- |
-| Tiro Livre | Ação de Ataque; instantânea | Vantagem de Acerto II. |
+| Tiro Livre | Ação de Ataque; instantânea | Só com arma à distância. Vantagem de Acerto II. |
 | Ataque Completo | Ação de Ataque; instantânea | Vantagem de Acerto I; Desvantagem de Esquiva I; Penalidade de Esquiva `-1`. |
 | Ataque Parcial | Ação de Ataque; instantânea | Desvantagem de Acerto I. |
 | Ataque Cauteloso | Ação de Ataque; instantânea | Desvantagem de Acerto I; Vantagem de Esquiva I. |

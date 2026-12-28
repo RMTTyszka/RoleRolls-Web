@@ -17,7 +17,7 @@ import { FieldTitleDirective } from '@app/components/form-field-wrapper/field-ti
 import { FormFieldWrapperComponent } from '@app/components/form-field-wrapper/form-field-wrapper.component';
 import { RROption } from '@app/models/RROption';
 import { EquipableSlot } from '@app/models/itens/equipable-slot';
-import { ItemType } from '@app/models/itens/ItemTemplateModel';
+import { ItemType, WeaponTemplateModel } from '@app/models/itens/ItemTemplateModel';
 import { AdvantageSelectComponent } from '@app/rolls/advantage-select/advantage-select.component';
 import { LuckSelectComponent } from '@app/rolls/luck-select/luck-select.component';
 
@@ -53,7 +53,13 @@ export class EvadeComponent {
   public weaponSlot = linkedSignal<EquipableSlot>(() => this.weapons()[0].value);
   public maneuvers = signal<CombatManeuvers>({ maneuvers: [], stances: [] });
   /** Maneuvers the attacker can use together with the attack. */
-  public attackManeuvers = computed(() => this.maneuvers().maneuvers.filter(maneuver => !maneuver.isFullAction));
+  public attackManeuvers = computed(() => {
+    const equipment = this.attacker()?.equipment;
+    const weapon = this.weaponSlot() === EquipableSlot.OffHand ? equipment?.offHand : equipment?.mainHand;
+    const ranged = !!(weapon?.template as WeaponTemplateModel | undefined)?.isRanged;
+    return this.maneuvers().maneuvers
+      .filter(maneuver => !maneuver.isFullAction && (!maneuver.requiresRangedWeapon || ranged));
+  });
   public maneuverId = signal<string | null>(null);
   public maneuver = computed(() => this.attackManeuvers().find(item => item.id === this.maneuverId()) ?? null);
   public allyId = signal<string | null>(null);
