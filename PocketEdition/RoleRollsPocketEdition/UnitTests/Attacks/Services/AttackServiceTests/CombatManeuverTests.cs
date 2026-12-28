@@ -41,6 +41,15 @@ public class CombatManeuverTests
     }
 
     [Fact]
+    public void OnlyOpenShotNeedsARangedWeapon()
+    {
+        Book.Select(row => (PowerTemplate)row[0])
+            .Where(maneuver => maneuver.RequiresRangedWeapon())
+            .Select(maneuver => maneuver.Id)
+            .Should().Equal(GlobalCombatManeuvers.OpenShot.Id);
+    }
+
+    [Fact]
     public void DiceGradesDoNotStackButBonusesDo()
     {
         var combined = new RollModifiers(Advantage: 1, Buff: 2).Combine(new RollModifiers(Advantage: 2, Buff: 1));

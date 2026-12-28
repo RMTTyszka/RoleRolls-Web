@@ -12,7 +12,7 @@
 
       <ng-template fieldTitle="Maneuver">
         <div class="flex flex-col gap-1 w-full">
-          <p-select inputId="attack-maneuver" formControlName="maneuverId" [options]="maneuvers().maneuvers"
+          <p-select inputId="attack-maneuver" formControlName="maneuverId" [options]="availableManeuvers()"
                     optionLabel="name" optionValue="id" placeholder="None" [showClear]="true" appendTo="body"
                     class="w-full">
           </p-select>

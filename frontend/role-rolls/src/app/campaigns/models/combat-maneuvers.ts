@@ -8,6 +8,7 @@ export interface CombatManeuver {
   name: string;
   isFullAction: boolean;
   needsAlly: boolean;
+  requiresRangedWeapon: boolean;
   hit: RollModifiers;
   evasion: RollModifiers;
   allyEvasion: RollModifiers;
@@ -53,6 +54,7 @@ export function describeManeuver(maneuver: CombatManeuver): string {
   const ally = describeModifiers(maneuver.allyEvasion, 'to evade');
   return [
     maneuver.isFullAction ? 'Takes the whole turn, no attack' : '',
+    maneuver.requiresRangedWeapon ? 'Ranged weapons only' : '',
     own.join(', '),
     ally.length ? `ally: ${ally.join(', ')}` : ''
   ].filter(part => part).join('. ');

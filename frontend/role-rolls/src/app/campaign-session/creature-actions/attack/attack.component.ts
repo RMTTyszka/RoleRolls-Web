@@ -1,4 +1,4 @@
-import { Component, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom, Subscription } from 'rxjs';
@@ -61,6 +61,9 @@ export class AttackComponent {
   public form = signal<FormGroup | null>(null);
   public maneuvers = signal<CombatManeuvers>({ maneuvers: [], stances: [] });
   public target = signal<Creature | null>(null);
+  private rangedWeapon = signal(false);
+  public availableManeuvers = computed(() => this.maneuvers().maneuvers
+    .filter(maneuver => !maneuver.requiresRangedWeapon || this.rangedWeapon()));
   public sending = signal(false);
   protected readonly describeManeuver = describeManeuver;
 
@@ -221,6 +224,12 @@ export class AttackComponent {
     const weapon = this.resolveWeapon(attacker, slot);
     const hitProperty = this.resolveHitProperty(weapon, itemConfiguration);
     const damageProperty = this.resolveDamageProperty(weapon, itemConfiguration);
+    const ranged = !!(weapon?.template as WeaponTemplateModel | undefined)?.isRanged;
+    this.rangedWeapon.set(ranged);
+    if (!ranged && this.maneuvers().maneuvers
+      .some(item => item.requiresRangedWeapon && item.id === form.get('maneuverId')?.value)) {
+      form.patchValue({ maneuverId: null }, { emitEvent: false });
+    }
 
     form.patchValue({
       hitProperty
