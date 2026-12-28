@@ -140,6 +140,13 @@ public class Equipment : Entity
     [NotMapped] public List<Bonus> Bonuses => new List<Bonus>();
     public ArmorCategory ArmorCategory => Chest?.Template is ArmorTemplate armorTemplate ? armorTemplate.Category : ArmorCategory.None;
 
+    // Sem arma na mão principal não há empunhadura equipada: vale a da arma usada no ataque.
+    public GripType GetAttackGripType(ItemInstance weapon)
+    {
+        var gripType = MainHand is null ? GetGripType(weapon) : GripType;
+        return gripType == GripType.None ? GripType.OneLightWeapon : gripType;
+    }
+
     private void RefreshGripType()
     {
         var mainGripType = GetGripType(MainHand);

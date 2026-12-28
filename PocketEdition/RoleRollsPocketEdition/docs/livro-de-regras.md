@@ -271,7 +271,8 @@ ficam registrados na cena.
 ### Procedimento
 
 1. escolha a arma e a Defesa do alvo;
-2. obtenha a especialidade ofensiva da categoria da arma;
+2. obtenha a especialidade ofensiva da categoria e do alcance da arma (corpo a
+   corpo ou à distância);
 3. role um d20 para cada ponto do total ofensivo;
 4. some o bônus ofensivo a cada dado;
 5. cada dado igual ou maior que a Defesa do alvo gera um sucesso;
@@ -306,6 +307,9 @@ arma média usa empunhadura média de uma mão, arma pesada usa empunhadura
 pesada de duas mãos. A tabela mostra as empunhaduras exibidas nesta versão do
 livro.
 
+Sem arma na mão principal, vale a empunhadura da arma usada no ataque. Ataque
+desarmado conta como arma média de uma mão, sem bônus de nível de arma.
+
 | Empunhadura efetiva | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
 |---|---:|---:|---:|---:|
 | Arma leve, uma mão | +1 | 0 | 3 | 1 |
@@ -338,7 +342,12 @@ O bônus de dano por acerto é:
 ```text
 bônus de dano por acerto = bônus fixo da empunhadura
   + (bônus da empunhadura por nível × nível do atacante)
+  + propriedade de dano da campanha, se configurada
 ```
+
+A campanha pode definir uma propriedade de dano para cada categoria de arma,
+corpo a corpo e à distância. Land of Heroes não define nenhuma: nela, o dano
+depende somente da empunhadura, do nível e dos excessos.
 
 Para cada acerto:
 

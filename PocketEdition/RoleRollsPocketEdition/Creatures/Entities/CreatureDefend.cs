@@ -17,9 +17,11 @@ public partial class Creature
     public EvadeResult Evade(Creature attacker, EvadeCommand input, IDiceRoller diceRoller)
     {
         var weapon = attacker.GetWeaponOrDefault(input.WeaponSlot);
-        var weaponCategory = ((WeaponTemplate?)weapon.Template)?.Category ?? WeaponCategory.Light;
-        var gripStats = GripTypeDefinition.Stats[attacker.Equipment.GripType];
-        var hitValue = attacker.GetHitValue(input.ItemConfiguration, weaponCategory);
+        var weaponTemplate = (WeaponTemplate?)weapon.Template;
+        var weaponCategory = weaponTemplate?.Category ?? WeaponCategory.Light;
+        var isRanged = weaponTemplate?.IsRanged ?? false;
+        var gripStats = GripTypeDefinition.Stats[attacker.Equipment.GetAttackGripType(weapon)];
+        var hitValue = attacker.GetHitValue(input.ItemConfiguration, weaponCategory, isRanged);
         var baseDice = Math.Max(0, hitValue.Total);
         var offensiveBonus = hitValue.Total + gripStats.Hit +
                              attacker.GetTotalBonus(BonusApplication.Hit, BonusType.Buff, null) +
@@ -56,7 +58,7 @@ public partial class Creature
             ? new PropertyValue()
             : GetPropertyValue(new PropertyInput(blockProperty));
         var block = ArmorDefinition.TotalBlock(armorCategory, Level) + blockPropertyValue.Total;
-        var damageBonus = gripStats.BaseBonusDamage * attacker.Level + gripStats.Damage;
+        var damageBonus = attacker.GetDamageBonusPerHit(input.ItemConfiguration, weaponCategory, isRanged, gripStats);
         var totalDamage = 0;
         var vitalityDamage = new List<CreatureTakeDamageResult>();
 

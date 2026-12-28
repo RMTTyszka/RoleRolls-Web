@@ -79,33 +79,32 @@ public class ItemConfiguration : Entity
         EvadeProperty = model.EvadeProperty;
     }
 
-    public Property? GetWeaponHitProperty(WeaponCategory weaponCategory)
+    // Sem propriedade à distância configurada, a de corpo a corpo da mesma categoria é usada.
+    public Property? GetWeaponHitProperty(WeaponCategory weaponCategory, bool isRanged = false)
     {
         return weaponCategory switch
         {
-            WeaponCategory.Light => MeleeLightWeaponHitProperty,
-            WeaponCategory.Medium => MeleeMediumWeaponHitProperty,
-            WeaponCategory.Heavy => MeleeHeavyWeaponHitProperty,
-            WeaponCategory.None => MeleeLightWeaponHitProperty,
-            WeaponCategory.LightShield => MeleeLightWeaponHitProperty,
-            WeaponCategory.MediumShield => MeleeMediumWeaponHitProperty,
-            WeaponCategory.HeavyShield => MeleeHeavyWeaponHitProperty,
+            WeaponCategory.Light or WeaponCategory.None or WeaponCategory.LightShield =>
+                isRanged ? RangedLightWeaponHitProperty ?? MeleeLightWeaponHitProperty : MeleeLightWeaponHitProperty,
+            WeaponCategory.Medium or WeaponCategory.MediumShield =>
+                isRanged ? RangedMediumWeaponHitProperty ?? MeleeMediumWeaponHitProperty : MeleeMediumWeaponHitProperty,
+            WeaponCategory.Heavy or WeaponCategory.HeavyShield =>
+                isRanged ? RangedHeavyWeaponHitProperty ?? MeleeHeavyWeaponHitProperty : MeleeHeavyWeaponHitProperty,
             _ => throw new ArgumentOutOfRangeException(nameof(weaponCategory), weaponCategory, null)
         };
     }
 
-    public Property? GetWeaponDamageProperty(WeaponCategory weaponCategory)
+    public Property? GetWeaponDamageProperty(WeaponCategory weaponCategory, bool isRanged = false)
     {
-        switch (weaponCategory)
+        return weaponCategory switch
         {
-            case WeaponCategory.Light:
-                return MeleeLightWeaponDamageProperty;
-            case WeaponCategory.Medium:
-                return MeleeMediumWeaponDamageProperty;
-            case WeaponCategory.Heavy:
-                return MeleeHeavyWeaponDamageProperty;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(weaponCategory), weaponCategory, null);
-        }
+            WeaponCategory.Light or WeaponCategory.None or WeaponCategory.LightShield =>
+                isRanged ? RangedLightWeaponDamageProperty : MeleeLightWeaponDamageProperty,
+            WeaponCategory.Medium or WeaponCategory.MediumShield =>
+                isRanged ? RangedMediumWeaponDamageProperty : MeleeMediumWeaponDamageProperty,
+            WeaponCategory.Heavy or WeaponCategory.HeavyShield =>
+                isRanged ? RangedHeavyWeaponDamageProperty : MeleeHeavyWeaponDamageProperty,
+            _ => throw new ArgumentOutOfRangeException(nameof(weaponCategory), weaponCategory, null)
+        };
     }
 }

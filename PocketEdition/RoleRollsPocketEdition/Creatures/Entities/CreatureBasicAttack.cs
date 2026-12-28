@@ -20,10 +20,11 @@ public partial class Creature
         var weapon = GetWeaponOrDefault(input.WeaponSlot);
         var weaponTemplate = (WeaponTemplate?)weapon.Template;
         var weaponCategory = weaponTemplate?.Category ?? WeaponCategory.Light;
-        var gripStats = GripTypeDefinition.Stats[Equipment.GripType];
+        var isRanged = weaponTemplate?.IsRanged ?? false;
+        var gripStats = GripTypeDefinition.Stats[Equipment.GetAttackGripType(weapon)];
         var weaponLevelBonus = weapon.LevelBonus;
 
-        var hitValue = GetHitValue(input.ItemConfiguration, weaponCategory);
+        var hitValue = GetHitValue(input.ItemConfiguration, weaponCategory, isRanged);
         var defenseId = input.ResolvedDefenseId;
         var defenseValue = GetDefenseValue(target, defenseId);
         var diceCount = Math.Max(0, hitValue.Total);
@@ -61,8 +62,7 @@ public partial class Creature
             .OrderByDescending(over => over)
             .ToList();
 
-        var tier = Level;
-        var damageBonusPerHit = gripStats.BaseBonusDamage * tier + gripStats.Damage;
+        var damageBonusPerHit = GetDamageBonusPerHit(input.ItemConfiguration, weaponCategory, isRanged, gripStats);
 
         var result = ResolveSuccessfulAttack(
             target,
@@ -99,10 +99,18 @@ public partial class Creature
         };
     }
 
-    private PropertyValue GetHitValue(ItemConfiguration itemConfiguration, WeaponCategory category)
+    private PropertyValue GetHitValue(ItemConfiguration itemConfiguration, WeaponCategory category, bool isRanged)
     {
-        var property = itemConfiguration.GetWeaponHitProperty(category);
+        var property = itemConfiguration.GetWeaponHitProperty(category, isRanged);
         return GetPropertyValue(new PropertyInput(property));
+    }
+
+    private int GetDamageBonusPerHit(ItemConfiguration itemConfiguration, WeaponCategory category, bool isRanged,
+        GripTypeStats gripStats)
+    {
+        var property = itemConfiguration.GetWeaponDamageProperty(category, isRanged);
+        return gripStats.BaseBonusDamage * Level + gripStats.Damage +
+               GetPropertyValue(new PropertyInput(property)).Total;
     }
 
     private int GetLevelDifferenceBonusAgainst(Creature target) => Level - target.Level;
