@@ -164,7 +164,7 @@ Mudanças no núcleo do motor quase sempre atravessam mais de um desses arquivos
 
 Uma expansão pertence a um template e adiciona raças/tipos, arquétipos, poderes e feitiços. O conteúdo dela só
 aparece nas campanhas que a ativaram (aba `Expansions`, só o mestre ativa). Não é possível desativar enquanto alguma ficha da campanha usar uma
-raça/tipo ou arquétipo da expansão.
+raça/tipo ou arquétipo da expansão, ou um arquétipo que recebeu dela poder ou feitiço.
 
 Em template padrão, cada expansão é um `ExpansionDefinition` em código, listado em
 `DefaultUniverses/LandOfHeroes/Expansions/LandOfHeroesExpansions.cs`, com Id fixo em cada entidade. Remover a

@@ -252,6 +252,13 @@ public class LandOfHeroesLoader : IStartupTask
                 dbCreature.ExpansionId = codeCreature.ExpansionId;
                 await templateFromDb.UpdateArchetypeAsync(new ArchetypeModel(codeCreature), dbContext);
 
+                // BonusModel does not carry the type, so a bonus added to a saved archetype would lose it.
+                var bonusTypes = codeCreature.Bonuses.ToDictionary(bonus => bonus.Id, bonus => bonus.Type);
+                foreach (var bonus in dbCreature.Bonuses.Where(bonus => bonusTypes.ContainsKey(bonus.Id)))
+                {
+                    bonus.Type = bonusTypes[bonus.Id];
+                }
+
                 var powerExpansions = codeCreature.PowerDescriptions
                     .ToDictionary(power => power.Id, power => power.ExpansionId);
                 foreach (var power in dbCreature.PowerDescriptions)

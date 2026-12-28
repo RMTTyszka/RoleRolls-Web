@@ -97,8 +97,12 @@ public class ExpansionService : IExpansionService, ITransientDependency
         if (!active)
         {
             var usedBy = await _dbContext.Creatures
+                // Also a base archetype that received powers or spells from the expansion, at any level.
                 .Where(creature => creature.CampaignId == campaignId &&
                                    (creature.Archetype!.ExpansionId == expansionId ||
+                                    creature.Archetype!.PowerDescriptions.Any(power =>
+                                        power.ExpansionId == expansionId) ||
+                                    creature.Archetype!.Spells.Any(spell => spell.ExpansionId == expansionId) ||
                                     creature.CreatureType!.ExpansionId == expansionId))
                 .Select(creature => creature.Name)
                 .OrderBy(name => name)
