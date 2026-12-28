@@ -15,4 +15,6 @@ export interface AttackInput {
     targetId: string;
     luck: number;
     advantage: number;
+    maneuverId: string | null;
+    maneuverAllyId: string | null;
 }

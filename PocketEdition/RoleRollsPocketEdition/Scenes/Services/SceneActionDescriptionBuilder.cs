@@ -9,8 +9,9 @@ public static class SceneActionDescriptionBuilder
         var weaponName = string.IsNullOrWhiteSpace(attackResult.Weapon?.Name)
             ? "weapon"
             : attackResult.Weapon.Name;
+        var maneuver = attackResult.ManeuverName is null ? string.Empty : $" using {attackResult.ManeuverName}";
         var baseDescription =
-            $"{attackResult.Attacker.Name} attacked {attackResult.Target.Name} with {weaponName} and caused {attackResult.TotalDamage} damage";
+            $"{attackResult.Attacker.Name} attacked {attackResult.Target.Name} with {weaponName}{maneuver} and caused {attackResult.TotalDamage} damage";
 
         return string.IsNullOrWhiteSpace(statusDescription)
             ? baseDescription
@@ -29,8 +30,9 @@ public static class SceneActionDescriptionBuilder
         var weaponName = string.IsNullOrWhiteSpace(evadeResult.Weapon?.Name)
             ? "weapon"
             : evadeResult.Weapon.Name;
+        var maneuver = evadeResult.ManeuverName is null ? string.Empty : $" using {evadeResult.ManeuverName}";
         var baseDescription =
-            $"{evadeResult.Defender.Name} resolved Evasion against {evadeResult.Attacker.Name} with {weaponName}: {evadeResult.NumberOfHits} hits and {evadeResult.TotalDamage} damage";
+            $"{evadeResult.Defender.Name} resolved Evasion against {evadeResult.Attacker.Name} with {weaponName}{maneuver}: {evadeResult.NumberOfHits} hits and {evadeResult.TotalDamage} damage";
 
         return string.IsNullOrWhiteSpace(statusDescription)
             ? baseDescription

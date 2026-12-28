@@ -46,6 +46,9 @@ Portanto, o teto é `3` nos níveis 1–5, `4` nos níveis 6–11, `5` nos níve
 atributo. A campanha, porém, define o total de pontos, o mínimo e outras regras
 de criação.
 
+Nos níveis 6, 12 e 18, a criatura ganha `2` pontos de atributo para distribuir,
+sem passar do teto.
+
 No Land of Heroes, por exemplo, a personagem distribui exatamente `12` pontos
 entre seis atributos, com mínimo `1` e máximo `3` no nível 1. Consulte o
 [Livro de Campanha do Land of Heroes](land-of-heroes/livro-de-regras.md) para
@@ -204,7 +207,8 @@ a qualidade da descoberta.
 Estados de rolagem usam um grau em algarismo romano: `I` corresponde a um,
 `II` a dois e assim por diante. Vantagem adiciona à rolagem a quantidade de
 dados indicada pelo grau, e Desvantagem retira essa quantidade. No ataque básico
-e na Esquiva, Vantagens de fontes diferentes não se somam: vale a maior.
+e na Esquiva, Vantagens de fontes diferentes não se somam: vale a maior. O mesmo
+vale para Desvantagens. Uma Vantagem e uma Desvantagem se descontam.
 
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
@@ -396,6 +400,17 @@ Manobras são escolhas de combate. Uma manobra **instantânea** modifica o
 próximo ataque básico dentro da Ação de Ataque. Uma manobra de **Ação Completa**
 consome essa ação. Os modificadores seguem a seção anterior.
 
+Use no máximo uma manobra por ação. O que a manobra muda na Esquiva vale até o
+seu próximo turno.
+
+Quem ataca uma criatura sob esses efeitos faz assim:
+
+- **Vantagem de Esquiva no alvo:** role um dado a mais por grau e descarte os
+  maiores.
+- **Desvantagem de Esquiva no alvo:** role um dado a mais por grau e descarte os
+  menores.
+- **Bônus ou Penalidade de Esquiva no alvo:** soma ou subtrai da Defesa dele.
+
 | Manobra | Ação e duração | Efeito |
 | --- | --- | --- |
 | Tiro Livre | Ação de Ataque; instantânea | Vantagem de Acerto II. |
@@ -456,7 +471,8 @@ excesso = Dificuldade de Esquiva − resultado de Esquiva
 ```
 
 Com Vantagem, o defensor rola os dados extras e fica só com os melhores, na
-quantidade original. Sorte e Azar seguem a regra geral, inclusive a tabela de
+quantidade original. Com Desvantagem, rola os dados extras e fica só com os
+piores. Sorte e Azar seguem a regra geral, inclusive a tabela de
 arma e armadura.
 
 ### Exemplo: Esquiva contra arma média

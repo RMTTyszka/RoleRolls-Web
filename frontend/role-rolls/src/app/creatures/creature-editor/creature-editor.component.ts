@@ -167,11 +167,25 @@ export class CreatureEditorComponent {
     });
   }
 
+  public get usedAttributePoints(): number {
+    return this.attributes.controls.reduce((total, attribute) => total + (Number(attribute.get('value').value) || 0), 0);
+  }
+
   public getAttributeMax(attribute: AbstractControl): number {
     // An attribute already saved above the cap keeps its value.
     const saved = this.creature.attributes
       .find(a => a.attributeTemplateId === attribute.get('attributeTemplateId')?.value);
-    return Math.max(this.creature.maxAttributePoints, Number(saved?.value ?? 0));
+    const cap = Math.max(this.creature.maxAttributePoints, Number(saved?.value ?? 0));
+    const limit = this.creature.attributePointsLimit;
+    if (limit == null) {
+      return cap;
+    }
+
+    // A creature already saved above the budget can move points around, not add them.
+    const savedTotal = this.creature.attributes.reduce((total, a) => total + Number(a.value), 0);
+    const remaining = Math.max(Math.max(limit, savedTotal) - this.usedAttributePoints, 0);
+    const current = Number(attribute.get('value').value) || 0;
+    return Math.max(current, Math.min(cap, current + remaining));
   }
 
   ngOnDestroy(): void {

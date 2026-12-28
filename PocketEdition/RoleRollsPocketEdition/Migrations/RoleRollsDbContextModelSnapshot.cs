@@ -1028,6 +1028,12 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Property<bool>("Hidden")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ManeuverAllyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ManeuverId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("SceneId")
                         .HasColumnType("uuid");
 

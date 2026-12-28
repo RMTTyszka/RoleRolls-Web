@@ -9,6 +9,9 @@ public class EvadeInput : ICreatureReference
     public Guid AttackerId { get; set; }
     public EquipableSlot WeaponSlot { get; set; }
     public Property? VitalityId { get; set; }
+    /// <summary>The maneuver the attacker uses in this attack.</summary>
+    public Guid? ManeuverId { get; set; }
+    public Guid? ManeuverAllyId { get; set; }
     public int Luck { get; set; }
     public int Advantage { get; set; }
 

@@ -8,6 +8,8 @@ import { CampaignSessionService } from '@app/campaign-session/campaign-session.s
 import { CampaignScene } from '@app/campaigns/models/campaign-scene-model';
 import { Campaign } from '@app/campaigns/models/campaign';
 import { EvadeResult } from '@app/campaigns/models/combat-actions';
+import { CombatManeuvers, describeManeuver } from '@app/campaigns/models/combat-maneuvers';
+import { ManeuverStancesComponent } from '@app/campaign-session/creature-actions/maneuver/maneuver-stances.component';
 import { Creature } from '@app/campaigns/models/creature';
 import { ItemModel } from '@app/campaigns/models/item-model';
 import { CampaignsService } from '@app/campaigns/services/campaigns.service';
@@ -29,7 +31,8 @@ import { LuckSelectComponent } from '@app/rolls/luck-select/luck-select.componen
     FormFieldWrapperComponent,
     FieldTitleDirective,
     AdvantageSelectComponent,
-    LuckSelectComponent
+    LuckSelectComponent,
+    ManeuverStancesComponent
   ],
   templateUrl: './evade.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
@@ -48,6 +51,17 @@ export class EvadeComponent {
   public attacker = signal<Creature | null>(null);
   public weapons = computed(() => this.buildWeaponOptions(this.attacker()));
   public weaponSlot = linkedSignal<EquipableSlot>(() => this.weapons()[0].value);
+  public maneuvers = signal<CombatManeuvers>({ maneuvers: [], stances: [] });
+  /** Maneuvers the attacker can use together with the attack. */
+  public attackManeuvers = computed(() => this.maneuvers().maneuvers.filter(maneuver => !maneuver.isFullAction));
+  public maneuverId = signal<string | null>(null);
+  public maneuver = computed(() => this.attackManeuvers().find(item => item.id === this.maneuverId()) ?? null);
+  public allyId = signal<string | null>(null);
+  public allies = computed(() => this.sessionService.monsters()
+    .concat(this.sessionService.heroes())
+    .filter(creature => creature.id !== this.attacker()?.id));
+  public creatures = computed(() => this.sessionService.monsters().concat(this.sessionService.heroes()));
+  protected readonly describeManeuver = describeManeuver;
   public advantage = 0;
   public luck = 0;
   public rolling = signal(false);
@@ -60,9 +74,20 @@ export class EvadeComponent {
     }
   }
 
+  ngOnInit() {
+    void this.loadManeuvers();
+  }
+
+  public async endManeuver() {
+    await firstValueFrom(this.campaignsService.useManeuver(
+      this.campaign().id, this.scene().id, this.defender().id, { maneuverId: null, allyId: null }));
+    await this.loadManeuvers();
+  }
+
   public async evade() {
     const attacker = this.attacker();
-    if (!attacker || this.rolling()) {
+    const maneuver = this.maneuver();
+    if (!attacker || this.rolling() || (maneuver?.needsAlly && !this.allyId())) {
       return;
     }
 
@@ -73,13 +98,24 @@ export class EvadeComponent {
         this.campaignsService.evade(this.campaign().id, this.scene().id, this.defender().id, {
           attackerId: attacker.id,
           weaponSlot: this.weaponSlot(),
+          maneuverId: maneuver?.id ?? null,
+          maneuverAllyId: maneuver?.needsAlly ? this.allyId() : null,
           advantage: this.advantage,
           luck: this.luck
         })));
       this.sessionService.heroTookDamage.next();
+      // A maneuver is worth one action.
+      this.maneuverId.set(null);
+      this.allyId.set(null);
+      await this.loadManeuvers();
     } finally {
       this.rolling.set(false);
     }
+  }
+
+  private async loadManeuvers() {
+    this.maneuvers.set(await firstValueFrom(
+      this.campaignsService.getManeuvers(this.campaign().id, this.scene().id)));
   }
 
   private buildWeaponOptions(attacker: Creature | null): RROption<EquipableSlot>[] {

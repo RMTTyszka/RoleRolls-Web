@@ -27,6 +27,9 @@ O teto por nível vem do RoleRolls:
 | 12–17 | 5 |
 | 18–20 | 6 |
 
+Com os 2 pontos ganhos nos níveis 6, 12 e 18, o total passa de 12 para 14, 16
+e 18.
+
 Os bônus de raça não gastam os 12 pontos distribuídos na criação.
 
 ### Atributos

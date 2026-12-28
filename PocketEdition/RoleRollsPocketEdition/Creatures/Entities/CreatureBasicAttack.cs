@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Services;
 using RoleRollsPocketEdition.Bonuses;
 using RoleRollsPocketEdition.Core.Entities;
@@ -27,24 +28,28 @@ public partial class Creature
         var hitValue = GetHitValue(input.ItemConfiguration, weaponCategory, isRanged);
         var defenseId = input.ResolvedDefenseId;
         var defenseValue = GetDefenseValue(target, defenseId);
-        var diceCount = Math.Max(0, hitValue.Total);
+        var hitModifiers = GetRollModifiers(BonusApplication.Hit)
+            .Combine(input.HitModifiers)
+            .Combine(RollModifiers.FromDice(input.Advantage));
+        // Maneuvers change evasion only, so they do not protect the other defenses.
+        var evasionModifiers = IsEvasionDefense(target, defenseId, input.ItemConfiguration)
+            ? target.GetRollModifiers(BonusApplication.Evasion).Combine(input.TargetEvasionModifiers)
+            : default;
+        var diceCount = Math.Max(0, hitValue.Total + hitModifiers.Dice);
         var levelDifferenceBonus = GetLevelDifferenceBonusAgainst(target);
-        var hitBonus = hitValue.Total + gripStats.Hit +
-                       GetTotalBonus(BonusApplication.Hit, BonusType.Buff, null) + levelDifferenceBonus +
+        var hitBonus = hitValue.Total + gripStats.Hit + hitModifiers.Value + levelDifferenceBonus +
                        weaponLevelBonus;
 
         var armorCategory = target.Equipment.ArmorCategory;
-        var advantage = Math.Max(input.Advantage, GetTotalBonus(BonusApplication.Hit, BonusType.Advantage, null));
-        advantage = Math.Max(0, advantage);
         var luck = input.Luck;
         luck -= target.GetEvasionLuck();
         luck += ResolveWeaponVsArmorLuck(weapon, armorCategory);
         var difficulty = gripStats.AttackDifficult;
-        var complexity = defenseValue;
+        var complexity = defenseValue + evasionModifiers.Value;
 
         var rollCommand = new RollDiceCommand(
-            propertyValue: diceCount,
-            advantage: advantage,
+            propertyValue: diceCount + Math.Abs(evasionModifiers.Dice),
+            advantage: 0,
             bonus: hitBonus,
             difficulty: difficulty,
             complexity: complexity,
@@ -56,7 +61,11 @@ public partial class Creature
 
         var rolledValues = JsonSerializer.Deserialize<List<int>>(roll.RolledDices) ?? new List<int>();
 
-        var successes = rolledValues
+        // The mirror of an evasion roll: the target's extra dice are rolled here and then taken away from the
+        // attacker, the highest ones for an evasion advantage and the lowest ones for a disadvantage.
+        var keptValues = KeepDice(rolledValues, diceCount, keepLowest: evasionModifiers.Dice > 0);
+
+        var successes = keptValues
             .Select(total => total - complexity)
             .Where(over => over >= 0)
             .OrderByDescending(over => over)
@@ -77,11 +86,11 @@ public partial class Creature
         result.DefenseId = defenseId;
         result.Complexity = complexity;
         result.Difficulty = difficulty;
-        result.NumberOfSuccesses = roll.NumberOfSuccesses;
-        result.NumberOfRollSuccesses = roll.NumberOfRollSuccesses;
+        result.NumberOfSuccesses = successes.Count;
+        result.NumberOfRollSuccesses = successes.Count / difficulty;
         result.Bonus = hitBonus;
         result.Luck = luck;
-        result.Advantage = advantage;
+        result.Advantage = hitModifiers.Dice;
         result.RolledDices = roll.RolledDices;
         return result;
     }
@@ -116,6 +125,21 @@ public partial class Creature
     private int GetLevelDifferenceBonusAgainst(Creature target) => Level - target.Level;
 
     private int GetDefenseValue(Creature target, Guid defenseId) => target.DefenseValue(defenseId);
+
+    public RollModifiers GetRollModifiers(BonusApplication application) => RollModifiers.From(Bonuses, application);
+
+    private static bool IsEvasionDefense(Creature target, Guid defenseId, ItemConfiguration itemConfiguration) =>
+        target.Defenses.Any(defense =>
+            (defense.Id == defenseId || defense.DefenseTemplateId == defenseId) &&
+            (defense.Id == itemConfiguration.ArmorDefense1 ||
+             defense.DefenseTemplateId == itemConfiguration.ArmorDefense1));
+
+    private static List<int> KeepDice(List<int> results, int count, bool keepLowest) =>
+        results.Count <= count
+            ? results
+            : (keepLowest ? results.OrderBy(value => value) : results.OrderByDescending(value => value))
+            .Take(count)
+            .ToList();
 
     private int ResolveWeaponVsArmorLuck(ItemInstance weapon, ArmorCategory armorCategory)
     {

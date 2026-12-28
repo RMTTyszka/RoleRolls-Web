@@ -26,6 +26,7 @@ public class LandOfHeroesTemplate
                 Name = "Land Of Heroes",
                 ArchetypeTitle = "Archetype",
                 CreatureTypeTitle = "Creature Types",
+                TotalAttributePoints = 12,
                 IniciativePropertyId = LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Agility],
                 Default = true,
                 Attributes = BuildAttributes(),

@@ -178,6 +178,14 @@ namespace RoleRollsPocketEdition.Campaigns.ApplicationServices
             {
                 return;
             }
+            // The database removes everything else by cascade, but not these two, and they block it.
+            var creatures = await _dbContext.Creatures
+                .Where(creature => creature.CampaignId == id)
+                .Include(creature => creature.Skills)
+                .Include(creature => creature.Bonuses)
+                .ToListAsync();
+            _dbContext.RemoveRange(creatures.SelectMany(creature => creature.Skills));
+            _dbContext.RemoveRange(creatures.SelectMany(creature => creature.Bonuses));
             _dbContext.Campaigns.Remove(campaign);
             await _dbContext.SaveChangesAsync();
         }                  

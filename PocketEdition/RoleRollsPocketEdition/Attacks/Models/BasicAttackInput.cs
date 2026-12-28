@@ -10,7 +10,8 @@ public class BasicAttackInput : ICreatureReference
     public Guid? DefenseId { get; set; }
     public Property? VitalityId { get; set; }
     public EquipableSlot WeaponSlot { get; set; }
-    public List<Guid> CombatManeuverIds { get; set; } = [];
+    public Guid? ManeuverId { get; set; }
+    public Guid? ManeuverAllyId { get; set; }
     public int Luck { get; set; }
     public int Advantage { get; set; }
 

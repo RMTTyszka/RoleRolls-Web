@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Models;
 using RoleRollsPocketEdition.Campaigns.Repositories;
 using RoleRollsPocketEdition.Core.Abstractions;
@@ -24,17 +25,20 @@ public class EvadeService : IEvadeService, ITransientDependency
     private readonly ICreatureRepository _creatureRepository;
     private readonly IScenesService _scenesService;
     private readonly IDiceRoller _diceRoller;
+    private readonly ICombatManeuverService _maneuvers;
 
     public EvadeService(
         RoleRollsDbContext context,
         ICreatureRepository creatureRepository,
         IScenesService scenesService,
-        IDiceRoller diceRoller)
+        IDiceRoller diceRoller,
+        ICombatManeuverService maneuvers)
     {
         _context = context;
         _creatureRepository = creatureRepository;
         _scenesService = scenesService;
         _diceRoller = diceRoller;
+        _maneuvers = maneuvers;
     }
 
     public async Task<EvadeResponse> Evade(Guid campaignId, Guid sceneId, Guid defenderId, EvadeInput input)
@@ -42,15 +46,21 @@ public class EvadeService : IEvadeService, ITransientDependency
         var defender = await LoadCreature(defenderId);
         var attacker = await LoadCreature(input.AttackerId);
         var itemConfiguration = await LoadItemConfiguration(campaignId);
+        var maneuver = await _maneuvers.ForAttack(campaignId, sceneId, input.AttackerId, input.ManeuverId,
+            input.ManeuverAllyId);
         var command = new EvadeCommand
         {
             WeaponSlot = input.WeaponSlot,
             ItemConfiguration = itemConfiguration,
             VitalityId = input.VitalityId,
             Luck = input.Luck,
-            Advantage = input.Advantage
+            Advantage = input.Advantage,
+            AttackerHitModifiers = maneuver.Hit(),
+            EvasionModifiers = await _maneuvers.EvasionModifiers(campaignId, sceneId, defenderId)
         };
         var evadeResult = defender.Evade(attacker, command, _diceRoller);
+        evadeResult.ManeuverName = maneuver?.Name;
+        await _maneuvers.SetStance(sceneId, input.AttackerId, maneuver, input.ManeuverAllyId);
 
         await _scenesService.ProcessEvadeAction(sceneId, evadeResult);
         return EvadeResponse.From(evadeResult);
@@ -86,6 +96,8 @@ public class EvadeCommand
     public Property? VitalityId { get; set; }
     public int Luck { get; set; }
     public int Advantage { get; set; }
+    public RollModifiers AttackerHitModifiers { get; set; }
+    public RollModifiers EvasionModifiers { get; set; }
 }
 
 public class EvadeResult
@@ -108,4 +120,5 @@ public class EvadeResult
     public int DamageBonus { get; set; }
     public int TotalDamage { get; set; }
     public List<CreatureTakeDamageResult> VitalityDamage { get; set; } = [];
+    public string? ManeuverName { get; set; }
 }
