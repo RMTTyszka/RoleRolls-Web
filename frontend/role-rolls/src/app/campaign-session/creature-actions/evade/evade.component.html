@@ -1,0 +1,48 @@
+<div class="p-4 w-full">
+  <rr-form-field-wrapper>
+    <ng-template fieldTitle="Attacker">
+      <p-select inputId="evade-attacker" [options]="attackers()" optionLabel="name" placeholder="Who is attacking?"
+                appendTo="body" class="w-full" [ngModel]="attacker()" (ngModelChange)="attacker.set($event)">
+      </p-select>
+    </ng-template>
+    <ng-template fieldTitle="Weapon">
+      <p-select inputId="evade-weapon" [options]="weapons()" optionLabel="label" optionValue="value"
+                appendTo="body" class="w-full" [disabled]="weapons().length === 1"
+                [ngModel]="weaponSlot()" (ngModelChange)="weaponSlot.set($event)">
+      </p-select>
+    </ng-template>
+    <ng-template fieldTitle="Advantage">
+      <rr-advantage-select [allowNegative]="false" [(ngModel)]="advantage"></rr-advantage-select>
+    </ng-template>
+    <ng-template fieldTitle="Luck">
+      <rr-luck-select [(ngModel)]="luck"></rr-luck-select>
+    </ng-template>
+  </rr-form-field-wrapper>
+
+  <p-button (click)="evade()" label="Roll evade" styleClass="w-full" [disabled]="!attacker() || rolling()"></p-button>
+
+  @if (result(); as result) {
+    <section class="mt-6" aria-live="polite">
+      <h3 class="text-2xl" [class.text-green-700]="result.success" [class.text-red-700]="!result.success">
+        @if (result.success) {
+          Evaded, no damage
+        } @else {
+          {{ result.numberOfHits }} {{ result.numberOfHits === 1 ? 'hit' : 'hits' }}, {{ result.totalDamage }} damage
+        }
+      </h3>
+      @for (damage of result.vitalityDamage; track $index) {
+        <p>{{ damage.vitality }}: {{ damage.previousValue }} → {{ damage.currentValue }}</p>
+      }
+      <p class="mt-4">Each die must beat {{ result.difficulty }} (d20 {{ result.evadeBonus < 0 ? '-' : '+' }} {{ result.evadeBonus < 0 ? -result.evadeBonus : result.evadeBonus }})</p>
+      <div class="flex flex-wrap gap-2 mt-2">
+        @for (roll of result.keptResults; track $index) {
+          <span class="die rounded px-3 py-1 text-white" [class.bg-green-700]="roll > result.difficulty"
+                [class.bg-red-700]="roll <= result.difficulty">{{ roll }}</span>
+        }
+      </div>
+      @if (!result.success) {
+        <p class="mt-4">Per hit: damage bonus {{ result.damageBonus }}, block {{ result.block }}</p>
+      }
+    </section>
+  }
+</div>

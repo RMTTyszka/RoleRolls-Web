@@ -1,0 +1,51 @@
+<div class="p-4 w-full">
+  <rr-form-field-wrapper>
+    <ng-template fieldTitle="Skill">
+      <p-select inputId="special-attack-skill" [options]="skillGroups()" [group]="true" optionLabel="label" optionValue="value"
+                [filter]="true" filterBy="label" placeholder="Skill used" appendTo="body" class="w-full"
+                [ngModel]="skillId()" (ngModelChange)="skillId.set($event)">
+      </p-select>
+    </ng-template>
+    <ng-template fieldTitle="Target">
+      <p-select inputId="special-attack-target" [options]="targets()" optionLabel="name" placeholder="Target"
+                appendTo="body" class="w-full" [ngModel]="target()" (ngModelChange)="target.set($event)">
+      </p-select>
+    </ng-template>
+    <ng-template fieldTitle="Defense">
+      <p-select inputId="special-attack-defense" [options]="defenses()" optionLabel="name" optionValue="id"
+                placeholder="Target's defense" appendTo="body" class="w-full"
+                [ngModel]="defenseId()" (ngModelChange)="defenseId.set($event)">
+      </p-select>
+    </ng-template>
+    <ng-template fieldTitle="Advantage">
+      <rr-advantage-select [allowNegative]="false" [(ngModel)]="advantage"></rr-advantage-select>
+    </ng-template>
+    <ng-template fieldTitle="Luck">
+      <rr-luck-select [(ngModel)]="luck"></rr-luck-select>
+    </ng-template>
+  </rr-form-field-wrapper>
+
+  <p-button (click)="attack()" label="Roll special attack" styleClass="w-full" [disabled]="!valid() || rolling()"></p-button>
+
+  @if (result(); as result) {
+    <section class="mt-6" aria-live="polite">
+      <h3 class="text-2xl" [class.text-green-700]="result.success" [class.text-red-700]="!result.success">
+        @if (result.success) {
+          Success ({{ result.numberOfSuccesses }})
+        } @else {
+          Failed
+        }
+      </h3>
+      @if (result.success) {
+        <p>Apply the effect of the power or spell.</p>
+      }
+      <p class="mt-4">{{ result.specialSkillName }} against {{ result.defenseName }} {{ result.complexity }}: one die must reach it (d20 + {{ result.bonus }})</p>
+      <div class="flex flex-wrap gap-2 mt-2">
+        @for (roll of rolls(); track $index) {
+          <span class="die rounded px-3 py-1 text-white" [class.bg-green-700]="roll >= result.complexity"
+                [class.bg-red-700]="roll < result.complexity">{{ roll }}</span>
+        }
+      </div>
+    </section>
+  }
+</div>

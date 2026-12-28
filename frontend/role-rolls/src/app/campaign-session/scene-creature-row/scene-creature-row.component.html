@@ -28,6 +28,14 @@
     <p-button icon="fa-sword" pTooltip="Attack"
             (click)="attack(creature)"></p-button>
   </p-inputgroup-addon>
+  <p-inputgroup-addon *ngIf="isMaster || isOwner(creature)">
+    <p-button icon="fas fa-magic" pTooltip="Special attack"
+            (click)="displaySpecialAttackSidebar.set(true)"></p-button>
+  </p-inputgroup-addon>
+  <p-inputgroup-addon *ngIf="creature.category === CreatureCategory.Ally && (isMaster || isOwner(creature))">
+    <p-button icon="fas fa-running" pTooltip="Evade"
+            (click)="displayEvadeSidebar.set(true)"></p-button>
+  </p-inputgroup-addon>
   <p-inputgroup-addon *ngIf="isMaster">
     <p-button icon="fas fa-calculator" pTooltip="Simulate CD"
             (click)="selectCreatureForSimulateCd(creature); simulateCdPanel.toggle($event)"></p-button>
@@ -59,6 +67,19 @@
     [showMe]="displayAttackSidebar()"
     [campaign]="campaign"
     [scene]="scene"></rr-attack>
+</p-drawer>
+
+<p-drawer [dismissible]="false" [(visible)]="displaySpecialAttackSidebar" [header]="'Special attack: ' + creature.name"
+          position="right" [modal]="false" [style]="{width:'min(60em, 100vw)'}">
+  @if (displaySpecialAttackSidebar()) {
+    <rr-special-attack [attacker]="creature" [campaign]="campaign" [scene]="scene"></rr-special-attack>
+  }
+</p-drawer>
+<p-drawer [dismissible]="false" [(visible)]="displayEvadeSidebar" [header]="'Evade: ' + creature.name"
+          position="right" [modal]="false" [style]="{width:'min(60em, 100vw)'}">
+  @if (displayEvadeSidebar()) {
+    <rr-evade [defender]="creature" [campaign]="campaign" [scene]="scene"></rr-evade>
+  }
 </p-drawer>
 
 <p-drawer [(visible)]="displayTakeDamageSidebar" [fullScreen]="false" position="right" [modal]="false">
