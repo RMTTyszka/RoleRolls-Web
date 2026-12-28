@@ -6,12 +6,21 @@ using RoleRollsPocketEdition.Infrastructure;
 
 namespace RoleRollsPocketEdition.Expansions.Services;
 
+public enum ExpansionChangeStatus
+{
+    Ok,
+    NotFound,
+    InUse
+}
+
+public record ExpansionChange(ExpansionChangeStatus Status, List<string>? UsedBy = null);
+
 public interface IExpansionService
 {
     Task<List<ExpansionModel>> GetListAsync(Guid campaignId);
 
-    /// <summary>Returns false when the expansion does not belong to the campaign's template.</summary>
-    Task<bool> SetActiveAsync(Guid campaignId, Guid expansionId, bool active);
+    /// <summary>An expansion cannot be turned off while a creature of the campaign uses its content.</summary>
+    Task<ExpansionChange> SetActiveAsync(Guid campaignId, Guid expansionId, bool active);
 
     /// <summary>
     /// Expansions that open extra content of a template for the current user. Empty without a campaign, so
@@ -73,7 +82,7 @@ public class ExpansionService : IExpansionService, ITransientDependency
         return expansions;
     }
 
-    public async Task<bool> SetActiveAsync(Guid campaignId, Guid expansionId, bool active)
+    public async Task<ExpansionChange> SetActiveAsync(Guid campaignId, Guid expansionId, bool active)
     {
         var campaign = await _dbContext.Campaigns
             .Include(campaign => campaign.Expansions)
@@ -82,11 +91,23 @@ public class ExpansionService : IExpansionService, ITransientDependency
             expansion.Id == expansionId && expansion.CampaignTemplateId == campaign.CampaignTemplateId);
         if (expansion is null)
         {
-            return false;
+            return new ExpansionChange(ExpansionChangeStatus.NotFound);
         }
 
         if (!active)
         {
+            var usedBy = await _dbContext.Creatures
+                .Where(creature => creature.CampaignId == campaignId &&
+                                   (creature.Archetype!.ExpansionId == expansionId ||
+                                    creature.CreatureType!.ExpansionId == expansionId))
+                .Select(creature => creature.Name)
+                .OrderBy(name => name)
+                .ToListAsync();
+            if (usedBy.Count > 0)
+            {
+                return new ExpansionChange(ExpansionChangeStatus.InUse, usedBy);
+            }
+
             campaign.Expansions.Remove(expansion);
         }
         else if (!campaign.Expansions.Contains(expansion))
@@ -95,7 +116,7 @@ public class ExpansionService : IExpansionService, ITransientDependency
         }
 
         await _dbContext.SaveChangesAsync();
-        return true;
+        return new ExpansionChange(ExpansionChangeStatus.Ok);
     }
 
     public async Task<List<Guid>> GetActiveIdsAsync(Guid templateId, Guid? campaignId)

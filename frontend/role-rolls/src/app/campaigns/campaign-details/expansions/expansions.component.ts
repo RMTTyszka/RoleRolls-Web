@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Campaign } from '@app/campaigns/models/campaign';
@@ -21,6 +23,7 @@ export class ExpansionsComponent implements OnInit {
   private campaign: Campaign;
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(ExpansionsService);
+  private readonly messages = inject(MessageService);
 
   async ngOnInit(): Promise<void> {
     this.campaign = this.route.snapshot.data['campaign'];
@@ -29,10 +32,22 @@ export class ExpansionsComponent implements OnInit {
   }
 
   async toggle(expansion: Expansion, active: boolean): Promise<void> {
+    // Records what the switch shows, so that reloading moves it back when the change is refused.
+    this.expansions.update(list => list.map(item => item.id === expansion.id ? { ...item, active } : item));
     try {
       await firstValueFrom(this.service.setActive(this.campaign.id, expansion.id, active));
+    } catch (error) {
+      const usedBy: string[] | undefined = (error as HttpErrorResponse).error?.usedBy;
+      if (!usedBy) {
+        throw error;
+      }
+      this.messages.add({
+        severity: 'warn',
+        summary: `${expansion.name} is in use`,
+        detail: `Used by: ${usedBy.join(', ')}`,
+        life: 8000
+      });
     } finally {
-      // Reloading also puts the switch back when the request fails.
       await this.load();
     }
   }
