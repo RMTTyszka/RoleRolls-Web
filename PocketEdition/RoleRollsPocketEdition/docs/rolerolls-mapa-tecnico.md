@@ -160,6 +160,15 @@ Mudanças no núcleo do motor quase sempre atravessam mais de um desses arquivos
 
 ## 4. O Que a Campanha Pode Configurar
 
+### Expansões
+
+Uma expansão pertence a um template e adiciona raças/tipos, arquétipos, poderes e feitiços. O conteúdo dela só
+aparece nas campanhas que a ativaram (aba `Expansions`, só o mestre ativa). Desativar não altera fichas.
+
+Em template padrão, cada expansão é um `ExpansionDefinition` em código, listado em
+`DefaultUniverses/LandOfHeroes/Expansions/LandOfHeroesExpansions.cs`, com Id fixo em cada entidade. Remover a
+expansão do código apaga o conteúdo dela no próximo boot.
+
 ### Arquivos principais de configuração
 
 - `Templates/Entities/CampaignTemplate.cs`

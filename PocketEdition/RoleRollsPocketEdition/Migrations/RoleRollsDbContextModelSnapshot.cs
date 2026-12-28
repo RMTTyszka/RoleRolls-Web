@@ -37,6 +37,21 @@ namespace RoleRollsPocketEdition.Migrations
                     b.ToTable("ArchetypeSpells", (string)null);
                 });
 
+            modelBuilder.Entity("CampaignExpansion", b =>
+                {
+                    b.Property<Guid>("CampaignsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExpansionsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CampaignsId", "ExpansionsId");
+
+                    b.HasIndex("ExpansionsId");
+
+                    b.ToTable("CampaignExpansions", (string)null);
+                });
+
             modelBuilder.Entity("RoleRollsPocketEdition.Archetypes.Entities.ArchertypePowerDescription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -48,6 +63,9 @@ namespace RoleRollsPocketEdition.Migrations
 
                     b.Property<byte[]>("Description")
                         .HasColumnType("bytea");
+
+                    b.Property<Guid?>("ExpansionId")
+                        .HasColumnType("uuid");
 
                     b.Property<byte[]>("GameDescription")
                         .HasColumnType("bytea");
@@ -62,6 +80,8 @@ namespace RoleRollsPocketEdition.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ArchetypeId");
+
+                    b.HasIndex("ExpansionId");
 
                     b.ToTable("ArchertypePowerDescriptions");
                 });
@@ -82,6 +102,9 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Property<byte[]>("Details")
                         .HasColumnType("bytea");
 
+                    b.Property<Guid?>("ExpansionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
@@ -89,6 +112,8 @@ namespace RoleRollsPocketEdition.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CampaignTemplateId");
+
+                    b.HasIndex("ExpansionId");
 
                     b.ToTable("Archetypes");
                 });
@@ -245,6 +270,9 @@ namespace RoleRollsPocketEdition.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
+                    b.Property<Guid?>("ExpansionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
@@ -252,6 +280,8 @@ namespace RoleRollsPocketEdition.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CampaignTemplateId");
+
+                    b.HasIndex("ExpansionId");
 
                     b.ToTable("CreatureTypes");
                 });
@@ -621,6 +651,30 @@ namespace RoleRollsPocketEdition.Migrations
                     b.HasIndex("CampaignId");
 
                     b.ToTable("Encounters");
+                });
+
+            modelBuilder.Entity("RoleRollsPocketEdition.Expansions.Entities.Expansion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampaignTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampaignTemplateId");
+
+                    b.ToTable("Expansions");
                 });
 
             modelBuilder.Entity("RoleRollsPocketEdition.Itens.Configurations.ItemConfiguration", b =>
@@ -1033,11 +1087,16 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Property<byte[]>("Description")
                         .HasColumnType("bytea");
 
+                    b.Property<Guid?>("ExpansionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExpansionId");
 
                     b.ToTable("Spells");
                 });
@@ -1340,6 +1399,21 @@ namespace RoleRollsPocketEdition.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CampaignExpansion", b =>
+                {
+                    b.HasOne("RoleRollsPocketEdition.Campaigns.Entities.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RoleRollsPocketEdition.Expansions.Entities.Expansion", null)
+                        .WithMany()
+                        .HasForeignKey("ExpansionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RoleRollsPocketEdition.Archetypes.Entities.ArchertypePowerDescription", b =>
                 {
                     b.HasOne("RoleRollsPocketEdition.Archetypes.Entities.Archetype", "Archetype")
@@ -1348,7 +1422,14 @@ namespace RoleRollsPocketEdition.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("RoleRollsPocketEdition.Expansions.Entities.Expansion", "Expansion")
+                        .WithMany()
+                        .HasForeignKey("ExpansionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Archetype");
+
+                    b.Navigation("Expansion");
                 });
 
             modelBuilder.Entity("RoleRollsPocketEdition.Archetypes.Entities.Archetype", b =>
@@ -1359,7 +1440,14 @@ namespace RoleRollsPocketEdition.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("RoleRollsPocketEdition.Expansions.Entities.Expansion", "Expansion")
+                        .WithMany()
+                        .HasForeignKey("ExpansionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("CampaignTemplate");
+
+                    b.Navigation("Expansion");
                 });
 
             modelBuilder.Entity("RoleRollsPocketEdition.Bonuses.Bonus", b =>
@@ -1437,7 +1525,14 @@ namespace RoleRollsPocketEdition.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("RoleRollsPocketEdition.Expansions.Entities.Expansion", "Expansion")
+                        .WithMany()
+                        .HasForeignKey("ExpansionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("CampaignTemplate");
+
+                    b.Navigation("Expansion");
                 });
 
             modelBuilder.Entity("RoleRollsPocketEdition.Creatures.Entities.Attribute", b =>
@@ -1708,6 +1803,17 @@ namespace RoleRollsPocketEdition.Migrations
                         .IsRequired();
 
                     b.Navigation("Campaign");
+                });
+
+            modelBuilder.Entity("RoleRollsPocketEdition.Expansions.Entities.Expansion", b =>
+                {
+                    b.HasOne("RoleRollsPocketEdition.Templates.Entities.CampaignTemplate", "CampaignTemplate")
+                        .WithMany("Expansions")
+                        .HasForeignKey("CampaignTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CampaignTemplate");
                 });
 
             modelBuilder.Entity("RoleRollsPocketEdition.Itens.Configurations.ItemConfiguration", b =>
@@ -2163,6 +2269,16 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Navigation("Scene");
                 });
 
+            modelBuilder.Entity("RoleRollsPocketEdition.Spells.Entities.Spell", b =>
+                {
+                    b.HasOne("RoleRollsPocketEdition.Expansions.Entities.Expansion", "Expansion")
+                        .WithMany()
+                        .HasForeignKey("ExpansionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Expansion");
+                });
+
             modelBuilder.Entity("RoleRollsPocketEdition.Spells.Entities.SpellCircle", b =>
                 {
                     b.HasOne("RoleRollsPocketEdition.Spells.Entities.Spell", "Spell")
@@ -2414,6 +2530,8 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Navigation("DamageTypes");
 
                     b.Navigation("Defenses");
+
+                    b.Navigation("Expansions");
 
                     b.Navigation("ItemConfiguration")
                         .IsRequired();

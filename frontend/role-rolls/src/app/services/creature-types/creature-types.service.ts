@@ -19,8 +19,9 @@ export class CreatureTypesService {
     private http: HttpClient,
   ) {
   }
-  public getById(templateId: string, creatureTypeId: string): Observable<CreatureType> {
-    return this.http.get<CreatureType>(`${RR_API.backendUrl}${this.path(templateId)}/${creatureTypeId}`);
+  public getById(templateId: string, creatureTypeId: string, campaignId?: string): Observable<CreatureType> {
+    const params = campaignId ? new HttpParams().set('campaignId', campaignId) : undefined;
+    return this.http.get<CreatureType>(`${RR_API.backendUrl}${this.path(templateId)}/${creatureTypeId}`, { params });
   }
 
   public getList(templateId: string, query: { [key: string]: any }): Observable<PagedOutput<CreatureType>> {

@@ -5,6 +5,7 @@ using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Arc
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Attributes;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Bestiary;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.CombatManeuvers;
+using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Expansions;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Races;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Skills;
 using RoleRollsPocketEdition.Itens;
@@ -39,6 +40,11 @@ public class LandOfHeroesTemplate
                 CombatManeuvers = LandOfHeroesCombatManeuvers.Maneuvers,
             };
             template.ItemConfiguration = BuildItemConfiguration(template);
+            foreach (var expansion in LandOfHeroesExpansions.All)
+            {
+                expansion.AddTo(template);
+            }
+
             return template;
         }
     }

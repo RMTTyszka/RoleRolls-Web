@@ -9,6 +9,7 @@ using RoleRollsPocketEdition.Creatures.Entities;
 using RoleRollsPocketEdition.CreatureTypes.Entities;
 using RoleRollsPocketEdition.CreatureTypes.Models;
 using RoleRollsPocketEdition.Damages.Entities;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.Infrastructure;
 using RoleRollsPocketEdition.Itens.Configurations;
 using RoleRollsPocketEdition.Powers.Entities;
@@ -41,6 +42,7 @@ namespace RoleRollsPocketEdition.Templates.Entities
         public ICollection<PowerTemplate> CombatManeuvers { get; set; } = new List<PowerTemplate>();
 
         public List<Archetype> Archetypes { get; set; } = [];
+        public List<Expansion> Expansions { get; set; } = [];
 
         public CampaignTemplate(CampaignTemplateModel template) : this()
         {

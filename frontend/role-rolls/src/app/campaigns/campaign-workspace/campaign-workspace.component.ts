@@ -20,6 +20,8 @@ import {
   CampaignCreatureConditionsComponent
 } from '@app/campaigns/campaign-details/campaign-creature-conditions/campaign-creature-conditions.component';
 
+import { ExpansionsComponent } from '@app/campaigns/campaign-details/expansions/expansions.component';
+
 @Component({
   selector: 'rr-campaign-workspace',
   standalone: true,
@@ -37,7 +39,8 @@ import {
     CampaignCreaturesComponent,
     EncountersComponent,
     CampaignSessionPanelComponent,
-    CampaignCreatureConditionsComponent
+    CampaignCreatureConditionsComponent,
+    ExpansionsComponent
   ],
   templateUrl: './campaign-workspace.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -47,10 +50,13 @@ export class CampaignWorkspaceComponent {
   public readonly showSessionTab = input(false);
   public activeTab = 'template';
   public isMaster = false;
+  public hasExpansions = false;
   private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {
     this.isMaster = Boolean(this.route.snapshot.data['campaign']?.isMaster);
+    // Only default campaigns are shared, and only they have expansions.
+    this.hasExpansions = Boolean(this.route.snapshot.data['campaign']?.campaignTemplate?.default);
     if (this.showSessionTab()) {
       this.activeTab = 'session';
     }

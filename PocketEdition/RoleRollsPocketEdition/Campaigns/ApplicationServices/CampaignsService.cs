@@ -49,6 +49,7 @@ namespace RoleRollsPocketEdition.Campaigns.ApplicationServices
         public async Task<CampaignModel> GetAsync(Guid id) 
         {
             var campaign = await _dbContext.Campaigns
+                .Include(e => e.Expansions)
                 .FirstAsync(e => e.Id == id);
 
             var template = await _dbContext.Campaigns

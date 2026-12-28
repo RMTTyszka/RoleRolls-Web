@@ -5,14 +5,17 @@ using RoleRollsPocketEdition.Bonuses;
 using RoleRollsPocketEdition.Bonuses.Models;
 using RoleRollsPocketEdition.Core.Abstractions;
 using RoleRollsPocketEdition.Core.Dtos;
+using RoleRollsPocketEdition.Expansions.Services;
+using RoleRollsPocketEdition.Archetypes.Entities;
 using RoleRollsPocketEdition.Infrastructure;
 
 namespace RoleRollsPocketEdition.Archetypes.Services;
 
 public interface IArchetypeService
 {
-    Task<ArchetypeModel> GetAsync(Guid campaignTemplateId, Guid id);
-    Task<PagedResult<ArchetypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input);
+    Task<ArchetypeModel> GetAsync(Guid campaignTemplateId, Guid id, Guid? campaignId = null);
+    Task<PagedResult<ArchetypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input,
+        Guid? campaignId = null);
     Task<ArchetypeValidationResult> CreateAsync(Guid campaignTemplateId, ArchetypeModel model);
     Task<ArchetypeValidationResult> UpdateAsync(Guid templateId, Guid archetypeId, ArchetypeModel model);
     Task<ArchetypeValidationResult> RemoveAsync(Guid campaignTemplateId, Guid archetypeId);
@@ -36,49 +39,58 @@ public class ArchetypeService : IArchetypeService, ITransientDependency
 {
     private readonly RoleRollsDbContext _dbContext;
 
-    public ArchetypeService(RoleRollsDbContext dbContext)
+    private readonly IExpansionService _expansionService;
+
+    public ArchetypeService(RoleRollsDbContext dbContext, IExpansionService expansionService)
     {
         _dbContext = dbContext;
+        _expansionService = expansionService;
     }
 
-    public async Task<ArchetypeModel> GetAsync(Guid campaignTemplateId, Guid id)
+    public async Task<ArchetypeModel> GetAsync(Guid campaignTemplateId, Guid id, Guid? campaignId = null)
     {
-        var archetype = await _dbContext.CampaignTemplates
-            .AsNoTracking()
-            .Include(template => template.Archetypes)
-            .ThenInclude(a => a.PowerDescriptions)
-            .Include(template => template.Archetypes)
-            .ThenInclude(a => a.Spells)
-            .ThenInclude(s => s.Circles)
-            .Where(template => template.Id == campaignTemplateId)
-            .SelectMany(template => template.Archetypes)
-            .Where(type => type.Id == id)
-            .Select(e => new ArchetypeModel(e))
-            .FirstAsync();
-        
-        return archetype;
+        var active = await _expansionService.GetActiveIdsAsync(campaignTemplateId, campaignId);
+        var archetype = await QueryAvailable(campaignTemplateId, active)
+            .FirstAsync(archetype => archetype.Id == id);
+
+        return new ArchetypeModel(archetype, active);
     }
 
-    public async Task<PagedResult<ArchetypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input)
+    public async Task<PagedResult<ArchetypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input,
+        Guid? campaignId = null)
     {
-        var query = _dbContext.CampaignTemplates
-            .AsNoTracking()
-            .Include(template => template.Archetypes)
-            .ThenInclude(a => a.Spells)
-            .ThenInclude(s => s.Circles)
-            .Where(template => template.Id == campaignTemplateId)
-            .SelectMany(template => template.Archetypes)
-            .Select(e => new ArchetypeModel(e));
+        var active = await _expansionService.GetActiveIdsAsync(campaignTemplateId, campaignId);
+        var query = QueryAvailable(campaignTemplateId, active);
 
         if (!string.IsNullOrEmpty(input.Filter))
         {
-            query = query.Where(ct => ct.Name.Contains(input.Filter));
+            query = query.Where(archetype => archetype.Name.Contains(input.Filter));
         }
 
         var totalCount = await query.CountAsync();
-        var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
-        
-        return new PagedResult<ArchetypeModel> { Items = items, TotalCount = totalCount };
+        var items = await query.OrderBy(archetype => archetype.Name)
+            .Skip(input.SkipCount)
+            .Take(input.MaxResultCount)
+            .ToListAsync();
+
+        return new PagedResult<ArchetypeModel>
+        {
+            Items = items.Select(archetype => new ArchetypeModel(archetype, active)).ToList(),
+            TotalCount = totalCount
+        };
+    }
+
+    private IQueryable<Archetype> QueryAvailable(Guid campaignTemplateId, List<Guid> activeExpansionIds)
+    {
+        return _dbContext.Archetypes
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(archetype => archetype.PowerDescriptions)
+            .Include(archetype => archetype.Spells)
+            .ThenInclude(spell => spell.Circles)
+            .Where(archetype => archetype.CampaignTemplateId == campaignTemplateId &&
+                                (archetype.ExpansionId == null ||
+                                 activeExpansionIds.Contains(archetype.ExpansionId.Value)));
     }
 
     public async Task<ArchetypeValidationResult> CreateAsync(Guid campaignTemplateId, ArchetypeModel model)

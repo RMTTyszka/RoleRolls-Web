@@ -39,7 +39,7 @@ export class ArchetypeSpellsComponent {
     });
     ref.onClose.subscribe(result => {
       if (result && this.campaign()?.campaignTemplateId && this.archetype()?.id) {
-        this.archetypes.getById(this.campaign()!.campaignTemplateId!, this.archetype()!.id!)
+        this.archetypes.getById(this.campaign()!.campaignTemplateId!, this.archetype()!.id!, this.campaign()!.id)
           .subscribe(a => this.spellsOverride.set(a.spells ?? []));
       }
     });

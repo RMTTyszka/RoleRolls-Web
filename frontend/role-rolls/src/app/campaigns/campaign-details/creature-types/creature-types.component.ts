@@ -45,7 +45,8 @@ export class CreatureTypesComponent {
     });
   }
   getList = (input: GetListInput) => {
-    return this.creatureTypeService.getList(this.campaign.campaignTemplate.id, input);
+    return this.creatureTypeService.getList(this.campaign.campaignTemplate.id,
+      { ...input, campaignId: this.campaign.id });
   }
   rowSelected(creatureType: CreatureType) {
     this.openCreatureTypeDialog(creatureType);

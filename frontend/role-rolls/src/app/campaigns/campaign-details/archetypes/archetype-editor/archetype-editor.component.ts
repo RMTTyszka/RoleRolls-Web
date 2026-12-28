@@ -65,7 +65,7 @@ export class ArchetypeEditorComponent {
     let archetype: Archetype;
     if (id) {
       this.action = EditorAction.update;
-      archetype = await firstValueFrom(this.service.getById(this.campaign.campaignTemplateId, id));
+      archetype = await firstValueFrom(this.service.getById(this.campaign.campaignTemplateId, id, this.campaign.id));
     } else {
       this.action = EditorAction.create;
     }
@@ -97,7 +97,8 @@ export class ArchetypeEditorComponent {
         await firstValueFrom(this.service.updateBonus(this.campaign.campaignTemplate.id, this.archetype().id, action.entity));
         break;
     }
-    this.archetype.set(await firstValueFrom(this.service.getById(this.campaign.campaignTemplate.id, this.archetype().id)));
+    this.archetype.set(await firstValueFrom(this.service.getById(this.campaign.campaignTemplate.id, this.archetype().id,
+      this.campaign.id)));
   }
 }
 

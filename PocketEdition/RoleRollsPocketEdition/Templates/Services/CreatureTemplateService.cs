@@ -53,7 +53,7 @@ namespace RoleRollsPocketEdition.Templates.Services
                 .Where(template => template.Default)
                 .Skip(input.SkipCount)
                 .Take(input.MaxResultCount)
-                .Select(e => new CampaignTemplateModel(e))
+                .Select(e => new CampaignTemplateModel(e, null))
                 .ToListAsync();
             return templates;
         }

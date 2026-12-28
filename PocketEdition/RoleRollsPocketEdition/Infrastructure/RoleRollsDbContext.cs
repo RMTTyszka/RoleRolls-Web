@@ -14,6 +14,7 @@ using RoleRollsPocketEdition.Creatures.Entities;
 using RoleRollsPocketEdition.CreatureTypes.Entities;
 using RoleRollsPocketEdition.Damages.Entities;
 using RoleRollsPocketEdition.Encounters.Entities;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.Itens;
 using RoleRollsPocketEdition.Itens.Configurations;
 using RoleRollsPocketEdition.Itens.Templates;
@@ -70,6 +71,7 @@ namespace RoleRollsPocketEdition.Infrastructure
         public DbSet<ArchertypePowerDescription> ArchertypePowerDescriptions { get; set; }
         public DbSet<Spell> Spells { get; set; }
         public DbSet<SpellCircle> SpellCircles { get; set; }
+        public DbSet<Expansion> Expansions { get; set; }
 
         private readonly IConfiguration _configuration;
 
@@ -120,6 +122,7 @@ namespace RoleRollsPocketEdition.Infrastructure
             base.OnModelCreating(modelBuilder);
             ModelCreature(modelBuilder);
             ModelArchetype(modelBuilder);
+            ModelExpansion(modelBuilder);
             ModelSpells(modelBuilder);
             modelBuilder.Owned<Property>();
 
@@ -354,6 +357,33 @@ namespace RoleRollsPocketEdition.Infrastructure
                     .HasForeignKey<Equipment>(e => e.WaistId)
                     .OnDelete(DeleteBehavior.SetNull);
             });
+        }
+
+        private void ModelExpansion(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Expansion>(e =>
+            {
+                e.HasOne(x => x.CampaignTemplate)
+                    .WithMany(t => t.Expansions)
+                    .HasForeignKey(x => x.CampaignTemplateId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                e.HasMany(x => x.Campaigns)
+                    .WithMany(c => c.Expansions)
+                    .UsingEntity(j => j.ToTable("CampaignExpansions"));
+            });
+            // Cascade: content of a removed expansion must not turn into base content.
+            modelBuilder.Entity<Archetype>()
+                .HasOne(x => x.Expansion).WithMany()
+                .HasForeignKey(x => x.ExpansionId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<CreatureType>()
+                .HasOne(x => x.Expansion).WithMany()
+                .HasForeignKey(x => x.ExpansionId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ArchertypePowerDescription>()
+                .HasOne(x => x.Expansion).WithMany()
+                .HasForeignKey(x => x.ExpansionId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Spell>()
+                .HasOne(x => x.Expansion).WithMany()
+                .HasForeignKey(x => x.ExpansionId).OnDelete(DeleteBehavior.Cascade);
         }
 
         private void ModelArchetype(ModelBuilder modelBuilder)

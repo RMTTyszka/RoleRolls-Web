@@ -1,5 +1,6 @@
 using RoleRollsPocketEdition.Archetypes.Models;
 using RoleRollsPocketEdition.CreatureTypes.Models;
+using RoleRollsPocketEdition.Expansions;
 using RoleRollsPocketEdition.Itens.Configurations;
 using RoleRollsPocketEdition.Templates.Entities;
 
@@ -12,8 +13,10 @@ namespace RoleRollsPocketEdition.Templates.Dtos
         {
 
         }
-        public CampaignTemplateModel(CampaignTemplate template)
+        /// <param name="activeExpansionIds">Expansions whose content is included. None by default.</param>
+        public CampaignTemplateModel(CampaignTemplate template, IReadOnlyCollection<Guid>? activeExpansionIds = null)
         {
+            var active = activeExpansionIds ?? [];
             Id = template.Id;
             Name = template.Name;
             CreatureTypeTitle = template.CreatureTypeTitle;
@@ -34,8 +37,8 @@ namespace RoleRollsPocketEdition.Templates.Dtos
                 .Select(vitality => new VitalityTemplateModel(vitality))
                 .ToList();
             Defenses = template.Defenses.OrderBy(e => e.Name).Select(defense => new DefenseTemplateModel(defense)).ToList();
-            CreatureTypes = template.CreatureTypes.OrderBy(e => e.Name).Select(defense => new CreatureTypeModel(defense)).ToList();
-            Archetypes = template.Archetypes.OrderBy(e => e.Name).Select(defense => new ArchetypeModel(defense)).ToList();
+            CreatureTypes = template.CreatureTypes.Where(e => ExpansionContent.IsAvailable(e.ExpansionId, active)).OrderBy(e => e.Name).Select(defense => new CreatureTypeModel(defense)).ToList();
+            Archetypes = template.Archetypes.Where(e => ExpansionContent.IsAvailable(e.ExpansionId, active)).OrderBy(e => e.Name).Select(defense => new ArchetypeModel(defense, active)).ToList();
             ItemConfiguration = ItemConfigurationModel.FromConfiguration(template.ItemConfiguration);
         }
 
@@ -64,13 +67,14 @@ namespace RoleRollsPocketEdition.Templates.Dtos
         public ICollection<VitalityTemplateModel> Vitalities { get; set; }
         public ItemConfigurationModel ItemConfiguration { get; set; }
 
-        public static CampaignTemplateModel? FromTemplate(CampaignTemplate? campaignCreatureTemplate)
+        public static CampaignTemplateModel? FromTemplate(CampaignTemplate? campaignCreatureTemplate,
+            IReadOnlyCollection<Guid>? activeExpansionIds = null)
         {
             if (campaignCreatureTemplate == null)
             {
                 return new CampaignTemplateModel();
             }
-            return new CampaignTemplateModel(campaignCreatureTemplate);
+            return new CampaignTemplateModel(campaignCreatureTemplate, activeExpansionIds);
         }
     }
 }

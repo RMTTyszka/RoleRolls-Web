@@ -3,6 +3,7 @@ using RoleRollsPocketEdition.Bonuses;
 using RoleRollsPocketEdition.Core.Entities;
 using RoleRollsPocketEdition.Core.Extensions;
 using RoleRollsPocketEdition.Creatures.Entities;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.Infrastructure;
 using RoleRollsPocketEdition.Spells.Entities;
 using RoleRollsPocketEdition.Templates.Entities;
@@ -15,6 +16,8 @@ public class Archetype : Entity, IHaveBonuses
     public string Description { get; set; }
     public string Details { get; set; }
     public Guid CampaignTemplateId { get; set; }
+    public Guid? ExpansionId { get; set; }
+    public Expansion? Expansion { get; set; }
     public CampaignTemplate CampaignTemplate { get; set; }
     public List<Bonus> Bonuses { get; set; } = [];
     public ICollection<Creature> Creatures { get; set; }
