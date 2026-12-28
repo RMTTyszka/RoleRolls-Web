@@ -27,19 +27,18 @@ O teto por nível vem do RoleRolls:
 | 12–17 | 5 |
 | 18–20 | 6 |
 
-Os bônus de raça são bônus inatos de propriedade. Eles não consomem os 12
-pontos distribuídos na criação.
+Os bônus de raça não gastam os 12 pontos distribuídos na criação.
 
 ### Atributos
 
-| Nome usado no livro | Nome da configuração |
-|---|---|
-| Agilidade | `Agility` |
-| Carisma | `Charisma` |
-| Inteligência | `Intelligence` |
-| Intuição | `Intuition` |
-| Força | `Strength` |
-| Vigor | `Vigor` |
+| Atributo |
+|---|
+| Agilidade |
+| Carisma |
+| Inteligência |
+| Intuição |
+| Força |
+| Vigor |
 
 ## 2. Perícias e especialidades
 
@@ -48,15 +47,15 @@ RoleRolls](../livro-de-regras.md). Esta é a árvore oficial do Land of Heroes.
 
 | Atributo ligado | Perícia | Especialidades |
 |---|---|---|
-| Intuição | Percepção (`Awareness`) | Observar, Ouvir, Procurar, Sentir |
-| Carisma | Empatia (`Empathy`) | Diplomacia, Blefe |
-| Inteligência | Conhecimento (`Knowledge`) | História, Arcano, Religião, Natureza, Masmorras |
-| Agilidade | Destreza (`Nimbleness`) | Acrobacia, Esconder-se, Furtividade |
-| Vigor | Sobrevivência (`Survival`) | Fome, Clima Frio, Clima Quente |
-| Inteligência | Tratamento (`Treatment`) | Ferimento, Veneno, Maldição, Doença |
-| Força | Atletismo (`Athletics`) | Natação, Corrida, Escalada, Salto |
-| Variável | Combate (`Combat`) | Armas corpo a corpo leves; Armas corpo a corpo médias; Armas corpo a corpo pesadas; Armas à distância leves; Armas à distância médias; Armas à distância pesadas; Evasão; Concentração; Causar Maldição; Causar Ferimento; Causar Veneno ou Doença |
-| Variável | Resistência (`Resistance`) | Resistir Ferimento; Resistir Maldição; Resistir Veneno ou Doença |
+| Intuição | Percepção | Observar, Ouvir, Procurar, Sentir |
+| Carisma | Empatia | Diplomacia, Blefe |
+| Inteligência | Conhecimento | História, Arcano, Religião, Natureza, Masmorras |
+| Agilidade | Destreza | Acrobacia, Esconder-se, Furtividade |
+| Vigor | Sobrevivência | Fome, Clima Frio, Clima Quente |
+| Inteligência | Tratamento | Ferimento, Veneno, Maldição, Doença |
+| Força | Atletismo | Natação, Corrida, Escalada, Salto |
+| Variável | Combate | Armas corpo a corpo leves; Armas corpo a corpo médias; Armas corpo a corpo pesadas; Armas à distância leves; Armas à distância médias; Armas à distância pesadas; Evasão; Concentração; Causar Maldição; Causar Ferimento; Causar Veneno ou Doença |
+| Variável | Resistência | Resistir Ferimento; Resistir Maldição; Resistir Veneno ou Doença |
 
 Combate e Resistência não têm um único atributo ligado. Cada especialidade
 dessas perícias usa o seu atributo configurado. Em especial: Evasão e armas
@@ -75,16 +74,16 @@ A defesa da campanha é **Esquiva**. Sua fórmula é:
 ```
 
 Esquiva usa a especialidade **Evasão**, ligada a Agilidade. O bloqueio usa Vigor
-como propriedade da criatura. Veja resolução, armaduras e empunhaduras nas
+como característica da criatura. Veja resolução, armaduras e empunhaduras nas
 seções de combate e Esquiva do [Livro do RoleRolls](../livro-de-regras.md).
 
 ### Vitalidades
 
 | Vitalidade | Fórmula máxima | Ordem no dano básico |
 |---|---|---:|
-| Vida (`Life`) | `4 × Vigor + 2 × nível + Crescimento` | 2 |
-| Moral (`Moral`) | `4 × Intuição + 2 × nível + Crescimento + 2 × Grau` | 1 |
-| Mana (`Mana`) | `2 + nível / 6` | — |
+| Vida | `4 × Vigor + 2 × nível + Crescimento` | 2 |
+| Moral | `4 × Intuição + 2 × nível + Crescimento + 2 × Grau` | 1 |
+| Mana | `2 + nível / 6` | — |
 
 Moral recebe dano antes de Vida. Mana não participa da ordem padrão de dano
 básico.
@@ -102,12 +101,12 @@ esse arredondamento à fórmula de Mana.
 
 | Estado | Gatilho |
 |---|---|
-| Abalado (`Shaken`) | Moral em 30% ou menos |
-| Sangrando (`Bleeding`) | Moral em 0; Abalado continua aplicado pela faixa de 30% |
-| Debilitado (`Debilitated`) | Vida em 30% ou menos |
+| Abalado | Moral em 30% ou menos |
+| Sangrando | Moral em 0; Abalado continua aplicado pela faixa de 30% |
+| Debilitado | Vida em 30% ou menos |
 
-Essas condições estão cadastradas sem bônus automático próprio. A condição
-marca o estado; efeitos adicionais dependem da regra que a aplicar.
+Sozinhas, essas condições não dão bônus nem penalidade: elas marcam o estado,
+e outras regras podem usá-las.
 
 ### Tipos de dano
 
@@ -121,11 +120,9 @@ Heroes usa as opções a seguir.
 
 ### Iniciativa
 
-Land of Heroes configura `IniciativePropertyId` como **Agilidade**. Cada
-criatura rola `max(1, 1 + Agilidade)` d20 e conserva apenas o maior resultado
-como score de iniciativa. Empates usam maior Agilidade; persistindo empate,
-somente as criaturas empatadas rolam novamente. O score inicial permanece
-registrado.
+A iniciativa usa **Agilidade**: cada criatura rola `1` d20 mais um d20 por ponto
+de Agilidade, e só o maior resultado vale. Empates seguem a regra de iniciativa
+do livro-base.
 
 ### Manobras disponíveis
 
@@ -171,8 +168,8 @@ As raças disponíveis para personagens são:
 | Orc | Força +3 |
 | Goblin | Agilidade +1 |
 
-Orc e Goblin podem ser aliados ou inimigos. Elfo, Humano, Anão e Halfling estão
-cadastrados como aliados.
+Orc e Goblin podem ser aliados ou inimigos. Elfo, Humano, Anão e Halfling são
+aliados.
 
 O bestiário inicial contém:
 
@@ -184,17 +181,15 @@ O bestiário inicial contém:
 | Aranha Gigante | Emboscadora que usa veneno e teias. |
 | Ogro | Força bruta para sobrepujar adversários. |
 
-Todos os tipos do bestiário inicial estão cadastrados como inimigos.
+Todos os tipos do bestiário inicial são inimigos.
 
 ## 6. Arquétipos e poderes
 
 Os arquétipos disponíveis são Guerreiro, Bárbaro, Bardo, Cruzado, Druida,
-Caçador, Artista Marcial, Ladino, Conjurador, Espiritualista e Bruxo. A campanha
-carrega as progressões de poder por nível para todos eles.
+Caçador, Artista Marcial, Ladino, Conjurador, Espiritualista e Bruxo. Todos
+ganham poderes conforme sobem de nível.
 
-Alguns arquétipos possuem material de referência detalhado já escrito. Estes
-links fazem parte deste livro e evitam inventar efeitos onde a configuração só
-registra o nome do poder:
+Os poderes já descritos estão nestas páginas:
 
 - [Guerreiro](../../DefaultUniverses/LandOfHeroes/Archetypes/Warrior/Glossario.md)
 - [Bárbaro](../../DefaultUniverses/LandOfHeroes/Archetypes/Barbarian/Glossario.md)
@@ -236,21 +231,15 @@ define deslocamentos e classes de armadura usados pelos efeitos.
 - Maiores: [Totem do Desespero](../../DefaultUniverses/LandOfHeroes/Archetypes/Warlock/Conjurations/Magics/Major/TotemDoDesespero.md), [Risada Macabra](../../DefaultUniverses/LandOfHeroes/Archetypes/Warlock/Conjurations/Magics/Major/RisadaMacabra.md), [Doença Plena](../../DefaultUniverses/LandOfHeroes/Archetypes/Warlock/Conjurations/Magics/Major/DoencaPlena.md) e [Correntes Sanguinárias](../../DefaultUniverses/LandOfHeroes/Archetypes/Warlock/Conjurations/Magics/Major/CorrentesSanguinarias.md).
 
 Os detalhes de cada conjuração ficam na página vinculada. Poderes que não têm
-texto próprio ainda são apresentados somente pela progressão de seu arquétipo;
-este livro não atribui efeitos que a campanha não definiu.
+texto próprio ainda não têm efeito definido.
 
 ## 8. Ficha para impressão
 
-A ficha oficial é um template em branco, estático, em duas páginas A4
-verticais. Os espaços destinam-se ao preenchimento à mão. Os nomes,
-especialidades, fórmulas e gatilhos da campanha vêm deste livro; Grau e
-Crescimento vêm do livro-base referenciado. Uma alteração em qualquer dessas
-fontes deve ser refletida na próxima geração do PDF.
+A ficha oficial tem duas páginas A4, em branco, para preencher à mão.
 
 ### Campos e organização
 
-As listas abaixo definem os campos de registro. Separadores `;` distinguem
-campos individuais. Eles não criam regras adicionais nem limites de uso.
+A tabela mostra o que há em cada bloco da ficha.
 
 | Página | Bloco | Campos |
 |---|---|---|
@@ -303,41 +292,3 @@ sobrecarga. O bloco Inventário lista os itens carregados.
 **Poderes e ficção:** Nome, Custo e Efeito / descrição resumem as habilidades
 adquiridas e suas regras de referência. Os espaços para história, traços,
 aparência e anotações são livres e não concedem bônus automaticamente.
-
-### Atualização do PDF
-
-O gerador mantido em `PocketEdition/scripts/loh-ficha/gerar_ficha.py` lê
-diretamente este Markdown e o [Livro do RoleRolls](../livro-de-regras.md) em
-UTF-8 e incorpora fontes com acentuação no PDF. As fórmulas de Grau e
-Crescimento são lidas da seção **Grau, crescimento e arredondamento** do
-livro-base; os campos e as escolhas de campanha são lidos daqui. Não existe
-uma segunda lista de fórmulas ou especialidades no gerador.
-
-A partir de `PocketEdition`, execute:
-
-```powershell
-powershell -NoProfile -File scripts/loh-ficha/gerar-ficha.ps1
-```
-
-O comando atualiza `output/pdf/ficha-land-of-heroes-template.pdf`. Editar o
-livro, por si só, não regrava o PDF: execute novamente o comando após uma
-mudança. Para conferir se a ficha corresponde aos dois livros e ao gerador
-atuais:
-
-```powershell
-powershell -NoProfile -File scripts/loh-ficha/gerar-ficha.ps1 -Check
-```
-
-Uma fórmula de campanha pode ser alterada na tabela de Vitalidades, por
-exemplo na linha de Mana. Grau e Crescimento devem ser alterados somente em
-sua tabela no livro-base. O gerador imprime cada fórmula de sua fonte; não
-exige copiar a fórmula para outro arquivo. Preserve os cabeçalhos das tabelas
-e das subseções lidas pelo gerador. Se faltar uma seção obrigatória ou o
-conteúdo exceder o espaço das duas páginas, a geração falha com uma mensagem
-em vez de produzir uma ficha incompleta ou cortada.
-
-Toda informação necessária à ficha deve estar explicada
-neste livro ou na regra do livro-base que ele referencia antes de entrar no
-PDF. Regras novas devem ser acrescentadas ao livro antes da regeneração.
-Mudanças no comportamento do aplicativo continuam exigindo implementação
-própria; este comando atualiza o artefato de impressão.

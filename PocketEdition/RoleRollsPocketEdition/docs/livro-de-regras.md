@@ -2,26 +2,24 @@
 
 ## Como usar este livro
 
-O `RoleRolls` é um motor de RPG em que a campanha define o conteúdo e o
-sistema base resolve as regras. Este livro ensina a usar a ficha, realizar
-testes, combater, aplicar desgaste e evoluir uma criatura.
+O `RoleRolls` é um sistema de RPG. Cada campanha define seus nomes, listas e
+fórmulas, e este livro traz as regras comuns a todas elas: como usar a ficha,
+fazer testes, combater, sofrer dano e evoluir uma criatura.
 
-Cada regra apresenta o procedimento geral e um exemplo do Land of Heroes, o
-universo padrão. Os nomes, fórmulas e listas desse exemplo mostram uma campanha
-concreta usando as estruturas do sistema.
+Os exemplos usam o Land of Heroes, a campanha padrão.
 
 ## 1. A estrutura do jogo
 
-O sistema base oferece:
+O RoleRolls oferece:
 
 - atributos, perícias e especialidades para representar capacidades;
 - defesas, vitalidades e condições para representar proteção e estado;
 - testes de d20 resolvidos por complexidade, dificuldade e sucessos;
 - ataque básico, Esquiva, bloqueio, dano e desgaste;
-- fórmulas para calcular recursos e valores da ficha.
+- fórmulas para calcular os valores da ficha.
 
 A campanha define os atributos, as perícias, as especialidades, as defesas, as
-vitalidades, as condições, as fórmulas e as propriedades usadas por armas.
+vitalidades, as condições e as fórmulas.
 
 ### Exemplo: Land of Heroes
 
@@ -45,8 +43,8 @@ O RoleRolls limita os pontos de um atributo por nível:
 
 Portanto, o teto é `3` nos níveis 1–5, `4` nos níveis 6–11, `5` nos níveis
 12–17 e `6` nos níveis 18–20. O sistema recomenda começar com `2` pontos por
-atributo. A campanha, porém, define o orçamento total, o piso e qualquer regra
-de criação específica.
+atributo. A campanha, porém, define o total de pontos, o mínimo e outras regras
+de criação.
 
 No Land of Heroes, por exemplo, a personagem distribui exatamente `12` pontos
 entre seis atributos, com mínimo `1` e máximo `3` no nível 1. Consulte o
@@ -121,22 +119,19 @@ No Land of Heroes:
 
 ### Grau, crescimento e arredondamento
 
-O RoleRolls disponibiliza Grau (`Tier`) e Crescimento (`Growth`) como valores
-derivados do nível. Eles não são pontos distribuídos pelo jogador. Cada
-campanha escolhe se os utiliza e em quais fórmulas; sua definição e seu
-cálculo pertencem ao sistema base. Para criaturas de nível 1 ou superior:
+Grau e Crescimento são valores que vêm do nível; o jogador não distribui pontos
+neles. Cada campanha diz se os usa e em quais fórmulas.
 
 | Valor derivado | Fórmula |
 |---|---|
-| Grau (`Tier`) | `1 + piso((nível - 1) / 2)` |
-| Crescimento (`Growth`) | `piso(Grau × Grau / 2)` |
+| Grau | `1 + piso((nível - 1) / 2)` |
+| Crescimento | `piso(Grau × Grau / 2)` |
 
 `piso` significa arredondar para baixo. No nível 1, Grau é `1` e Crescimento
-é `0`. Esses valores podem participar de fórmulas de defesa, vitalidade e
-outros recursos definidos pela campanha.
+é `0`.
 
-O resultado final de toda fórmula numérica é arredondado para baixo, depois
-de avaliar a expressão inteira. Não arredonde cada termo isoladamente.
+O resultado de toda fórmula é arredondado para baixo, só no final. Não
+arredonde cada parte separadamente.
 Por exemplo, `5 / 2` resulta em `2` e `-6 / 5` resulta em `-2`.
 
 ### Pontos de especialidade
@@ -172,7 +167,7 @@ ser quatro.
 
 Todo teste segue seis passos:
 
-1. escolher a propriedade que representa a ação;
+1. escolher a característica que representa a ação;
 2. determinar a quantidade de d20 e os bônus aplicáveis;
 3. definir a Complexidade de cada dado;
 4. definir a Dificuldade do teste completo;
@@ -205,24 +200,18 @@ a qualidade da descoberta.
 
 Estados de rolagem usam um grau em algarismo romano: `I` corresponde a um,
 `II` a dois e assim por diante. Vantagem adiciona à rolagem a quantidade de
-dados indicada pelo grau. No ataque básico e em Esquiva, se houver Vantagem
-no comando e em um bônus, vale o maior grau; os graus não se somam.
+dados indicada pelo grau, e Desvantagem retira essa quantidade. No ataque básico
+e na Esquiva, Vantagens de fontes diferentes não se somam: vale a maior.
 
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
-e conserva o menor. Internamente, Sorte é positiva e Azar é negativo.
+e conserva o menor.
 
-Bônus `+N` soma `N` ao valor estático da aplicação indicada. Penalidade `-N`
-subtrai `N` desse valor. Bônus de Acerto e Esquiva participam do ataque básico
-e de Esquiva.
+Bônus `+N` soma `N` ao resultado de cada dado. Penalidade `-N` subtrai `N`.
 
-Desvantagem e Penalidade pertencem ao modelo de bônus e podem aparecer em
-manobras. No sistema atual, os caminhos de ataque básico e Esquiva não os
-consultam; portanto não removem dados nem subtraem valores nesses fluxos.
-
-As aplicações são: **Acerto**, para rolagens ofensivas; **Esquiva**, para
-rolagens defensivas; e **propriedade**, quando uma habilidade identifica outra
-rolagem. Em todos os testes, resultado alto é favorável.
+Um modificador de **Acerto** vale para rolagens de ataque; um de **Esquiva**,
+para rolagens de defesa. Uma habilidade pode indicar outra rolagem. Em todos os
+testes, resultado alto é bom.
 
 Um resultado natural `20` que alcança a Complexidade é crítico. Um resultado
 natural `1` que fica abaixo da Complexidade é falha crítica.
@@ -230,8 +219,8 @@ natural `1` que fica abaixo da Complexidade é falha crítica.
 ## 5. Ataque básico
 
 O ataque básico resolve um ataque armado iniciado por um jogador. Ele usa a
-arma equipada, a categoria da arma, a especialidade ofensiva configurada pela
-campanha, a Defesa do alvo, bloqueio, dano e vitalidades.
+arma equipada, a categoria da arma, a especialidade ofensiva definida pela
+campanha, a Defesa do alvo, o bloqueio, o dano e as vitalidades.
 
 ### Turnos e rodadas
 
@@ -241,32 +230,21 @@ seu turno, ela recupera as ações descritas neste livro.
 Uma **rodada** é um ciclo completo de iniciativa: começa com a primeira
 criatura na ordem e termina quando cada criatura participante teve um turno.
 A iniciativa determina essa ordem. Se uma criatura for derrotada antes de seu
-turno, ela não age; ainda assim, a rodada parcial conta como uma rodada.
-
-Para medir um combate, conte as rodadas iniciadas até a derrota. O dano médio
-por rodada de uma criatura é o dano total que ela causou dividido pelo total
-de rodadas do combate.
+turno, ela não age.
 
 ### Iniciativa
 
-Cada template de campanha define `IniciativePropertyId`: o ID da propriedade
-que determina iniciativa. Ele pode apontar para atributo, perícia,
-especialidade, Defesa ou vitalidade; o tipo é resolvido pela propriedade que a
-criatura possui.
+Cada campanha diz qual característica da ficha define a iniciativa.
 
-Para cada criatura participante, obtenha o valor total dessa propriedade,
-incluindo seus bônus aplicáveis, e role `max(1, 1 + valor da propriedade)`
-d20. A iniciativa da criatura é apenas o maior dado rolado.
+Cada criatura rola `1` d20 mais um d20 por ponto dessa característica, contando
+os bônus, com no mínimo `1` dado. Só o maior resultado vale.
 
-A ordem fica do maior score para o menor. Em empate de score, age primeiro
-quem tiver maior valor da propriedade. Persistindo empate, role novamente
-somente para as criaturas empatadas, com a mesma quantidade de d20, até
-definir a ordem. O score original não muda por causa desse desempate.
+Age primeiro quem tirou mais. No empate, age primeiro quem tem o maior valor na
+característica. Se o empate continuar, só as criaturas empatadas rolam de novo,
+com os mesmos dados, apenas para decidir a ordem entre elas.
 
-Cada cena mantém uma única lista de iniciativa ativa. Ela pode ser rolada
-para todos os participantes, receber uma criatura com rolagem individual ou
-remover uma criatura; posição, score, valor da propriedade e dados iniciais
-ficam registrados na cena.
+Cada cena tem uma única ordem de iniciativa. Ela pode ser rolada para todos, e
+uma criatura que chega depois rola sozinha e entra na ordem.
 
 ### Procedimento
 
@@ -300,17 +278,14 @@ resultado final do dado − Defesa do alvo
 
 ### Empunhaduras de arma
 
-O equipamento determina a empunhadura efetiva pelas armas das mãos principal e
-secundária. Quando o modelo de uma arma define uma empunhadura, ela tem
-precedência. Sem essa definição, arma leve usa empunhadura leve de uma mão,
-arma média usa empunhadura média de uma mão, arma pesada usa empunhadura
-pesada de duas mãos. A tabela mostra as empunhaduras exibidas nesta versão do
-livro.
+A empunhadura depende das armas nas mãos principal e secundária. Se a arma
+indicar uma empunhadura, vale a dela. Caso contrário, arma leve e arma média são
+usadas com uma mão, e arma pesada com duas.
 
 Sem arma na mão principal, vale a empunhadura da arma usada no ataque. Ataque
 desarmado conta como arma média de uma mão, sem bônus de nível de arma.
 
-| Empunhadura efetiva | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
+| Empunhadura | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
 |---|---:|---:|---:|---:|
 | Arma leve, uma mão | +1 | 0 | 3 | 1 |
 | Arma média, uma mão | +0 | 0 | 5 | 2 |
@@ -342,10 +317,10 @@ O bônus de dano por acerto é:
 ```text
 bônus de dano por acerto = bônus fixo da empunhadura
   + (bônus da empunhadura por nível × nível do atacante)
-  + propriedade de dano da campanha
+  + característica de dano da campanha
 ```
 
-Cada campanha diz se soma alguma propriedade ao dano. Land of Heroes não soma
+Cada campanha diz se soma alguma característica ao dano. Land of Heroes não soma
 nenhuma.
 
 Para cada acerto:
@@ -361,8 +336,8 @@ dano = máximo(
 
 Cada acerto causa no mínimo `1` ponto de dano depois de aplicar o bloqueio.
 
-O bloqueio combina a proteção da armadura e a propriedade de bloqueio definida
-pela campanha. No Land of Heroes, essa propriedade é `Vigor`.
+O bloqueio soma a proteção da armadura a uma característica escolhida pela
+campanha. No Land of Heroes, é o Vigor.
 
 | Armadura | Bônus de Esquiva | Bloqueio-base | Bloqueio por nível |
 |---|---:|---:|---:|
@@ -376,7 +351,7 @@ O nível desta fórmula é o do defensor:
 ```text
 bloqueio = bloqueio-base
   + (bloqueio por nível × nível do defensor)
-  + propriedade de bloqueio da campanha
+  + característica de bloqueio da campanha
 ```
 
 ### Sorte por arma e armadura
@@ -398,7 +373,7 @@ Uma guerreira de nível 1 possui Arma Corpo a Corpo Média `4` e usa arma média
 tem Esquiva `17`, Vigor `2` e armadura leve. Nenhum dos lados possui bônus de
 nível ou bônus.
 
-Arma média sem empunhadura explícita usa empunhadura média de uma mão: bônus de
+A arma média é usada com uma mão: bônus de
 Acerto `+0`, bônus fixo `0`, bônus por nível `5` e dois sucessos por acerto.
 O bônus ofensivo é `4`. A guerreira rola quatro dados: `15`, `13`, `9` e `4`.
 Os totais são `19`, `17`, `13` e `8`. Os dois primeiros dados geram sucessos
@@ -431,14 +406,12 @@ consome essa ação. Os modificadores seguem a seção anterior.
 
 Exemplo: com Ataque Cauteloso, a criatura rola um dado a menos para Acerto e
 um dado a mais para Esquiva. Com Defesa Total, também aplica Bônus de Esquiva
-`+2` ao resultado de Esquiva: o Bônus soma dois ao bônus estático de Esquiva;
-não cria dados extras.
+`+2` a cada dado de Esquiva; o bônus não cria dados extras.
 
 ## 7. Esquiva rolada pelo defensor
 
-Esquiva resolve um ataque básico recebido por uma criatura controlada por
-jogador. O atacante fornece valores estáticos; o defensor realiza todos os
-d20 da resolução.
+Quando um personagem de jogador recebe um ataque básico, é o jogador quem rola.
+O atacante não rola nada: usa valores fixos.
 
 ### Procedimento
 
@@ -466,7 +439,7 @@ resultado de Esquiva = d20 + bônus de Esquiva
 ```
 
 O peitoral é o item que fornece o bônus de nível de Esquiva. A armadura não
-fornece Sorte própria. No Land of Heroes, a especialidade defensiva é
+dá Sorte nem Azar por si só. No Land of Heroes, a especialidade defensiva é
 Evasão.
 
 Na Esquiva rolada pelo defensor, sempre tire `1` do resultado de cada dado.
@@ -479,10 +452,9 @@ menor gera:
 excesso = Dificuldade de Esquiva − resultado de Esquiva
 ```
 
-Quando Vantagem cria dados extras na Esquiva, o defensor conserva somente os
-melhores resultados até completar a quantidade-base; resultado alto permanece
-favorável. Sorte e Azar também seguem a regra geral, inclusive a matriz entre
-arma e armadura. Desvantagem e Penalidade não são consultadas pelo fluxo atual.
+Com Vantagem, o defensor rola os dados extras e fica só com os melhores, na
+quantidade original. Sorte e Azar seguem a regra geral, inclusive a tabela de
+arma e armadura.
 
 ### Exemplo: Esquiva contra arma média
 
@@ -505,19 +477,17 @@ bloqueio.
 O ataque especial resolve um teste ofensivo que poderes, magias, manobras e
 outras regras usam para aplicar seus próprios efeitos.
 
-O jogador escolhe uma especialidade, uma Defesa do alvo, Sorte e Vantagem. O
-motor rola a especialidade escolhida contra a Defesa indicada com Dificuldade
-`1`. A Defesa atual do alvo é a Complexidade.
+O jogador rola a especialidade indicada contra uma Defesa do alvo, com as Sortes
+e Vantagens que tiver. A Defesa do alvo é a Complexidade, e a Dificuldade é `1`.
 
-O resultado informa sucessos, dados, bônus, especialidade e Defesa. A regra
-que iniciou a ação aplica a consequência correspondente, como dano de magia,
+Em caso de sucesso, a regra que pediu o ataque diz o que acontece: dano,
 condição, duração, deslocamento ou outro efeito.
 
 ### Exemplo: magia de medo
 
 Uma conjuradora possui total `5` na especialidade usada pela magia. Ela usa um
-ataque especial contra Esquiva `17` e recebe bônus `5` em cada dado. Seus
-resultados brutos são `12`, `9`, `7`, `4` e `2`; os totais são `17`, `14`,
+ataque especial contra Esquiva `17` e recebe bônus `5` em cada dado. Os dados
+mostram `12`, `9`, `7`, `4` e `2`; com o bônus, ficam `17`, `14`,
 `12`, `9` e `7`.
 
 O resultado `17` gera um sucesso e satisfaz a Dificuldade `1`. A magia aplica
@@ -599,9 +569,6 @@ Em uma cena, use esta sequência:
 6. atualize dano, vitalidades e condições;
 7. registre a consequência na cena e continue a ficção.
 
-O sistema base organiza a resolução. A campanha usa essa estrutura para criar
-suas próprias criaturas, perigos, poderes, itens e histórias.
-
 ## 12. Ações da criatura
 
 No início de cada turno próprio, uma criatura recupera uma **Ação de
@@ -620,7 +587,5 @@ Uma regra que concede Ação Imediata deve identificar um destes tipos:
   Ela não altera uma consequência já resolvida, salvo quando sua própria regra
   declarar isso.
 
-Esta regra não classifica automaticamente poderes, manobras ou o ataque de
-oportunidade existentes como Reação ou Interrupção. Cada regra existente mantém
-seu funcionamento atual até receber classificação explícita em uma mudança
-posterior.
+Poderes, manobras e o ataque de oportunidade só contam como Reação ou
+Interrupção quando o texto deles disser.
