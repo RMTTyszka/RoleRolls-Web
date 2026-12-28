@@ -4,7 +4,7 @@
       <span class="p-panel-title">Equipment</span>
     </div>
   </ng-template>
-  <rr-creature-equipment [form]="form"></rr-creature-equipment>
+  <rr-creature-equipment [form]="form" [campaignId]="campaignId"></rr-creature-equipment>
 </p-panel>
 <p-panel>
   <ng-template #header>
@@ -37,5 +37,4 @@
     </ng-template>
   </p-table>
 </p-panel>
-
-
+<p-confirmdialog key="inventory"></p-confirmdialog>

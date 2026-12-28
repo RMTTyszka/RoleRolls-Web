@@ -13,6 +13,8 @@ import {
   ValidatorFn
 } from '@angular/forms';
 import { Creature } from '@app/campaigns/models/creature';
+import { Inventory } from '@app/campaigns/models/inventory';
+import { Equipment } from '@app/campaigns/models/equipment';
 import { SubscriptionManager } from '@app/tokens/subscription-manager';
 import { getAsForm, ultraPatchValue } from '@app/tokens/EditorExtension';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
@@ -246,6 +248,9 @@ export class CreatureEditorComponent {
     }
     const creature = this.form.getRawValue() as Creature;
     creature.category = this.creatureCategory;
+    // Items are saved by their own endpoints, and the server cannot read them back from this body.
+    creature.inventory = new Inventory();
+    creature.equipment = new Equipment();
     if (this.creatureCategory === CreatureCategory.Enemy) {
       creature.isTemplate = true;
     }
@@ -270,15 +275,15 @@ export class CreatureEditorComponent {
       .pipe(finalize(() => this.levelingUp = false))
       .subscribe({
         next: creature => {
-          this.applyLevel(creature);
+          this.applyServerValues(creature);
           this.messageService.add({ severity: 'success', summary: `Level ${creature.level}` });
         },
         error: () => this.messageService.add({ severity: 'error', summary: 'Could not level up' })
       });
   }
 
-  // Only what the level changes is replaced, so unsaved edits stay on the sheet.
-  private applyLevel(creature: Creature): void {
+  // Only what the server computes is replaced, so unsaved edits stay on the sheet.
+  private applyServerValues(creature: Creature): void {
     this.creature = creature;
     this.form.patchValue({
       level: creature.level,
@@ -338,10 +343,12 @@ export class CreatureEditorComponent {
 
   private subscribeToRefreshCreature() {
     this.subscriptionManager.add('refreshCreature', this.creatureDetailsService.refreshCreature.subscribe(async () => {
-      this.creature = await firstValueFrom(this.campaignService.getCreature(this.campaign.id, this.creatureId));
-      ultraPatchValue(this.form, this.creature, {
-        entityName: 'creature'
-      });
+      const creature = await firstValueFrom(this.campaignService.getCreature(this.campaign.id, this.creatureId));
+      // Attributes and skills are left alone: replacing their controls would detach the inputs on screen.
+      ultraPatchValue(this.form, { inventory: creature.inventory, equipment: creature.equipment } as Partial<Creature> as Creature);
+      // An emptied item list emits nothing by itself.
+      this.form.get('inventory.items').updateValueAndValidity();
+      this.applyServerValues(creature);
     }));
   }
 

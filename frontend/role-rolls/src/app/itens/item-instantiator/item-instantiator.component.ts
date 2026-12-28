@@ -19,7 +19,6 @@ import { Creature } from '@app/campaigns/models/creature';
 import { CampaignItemTemplatesService } from '@app/campaigns/campaign-details/campaign-itens/services/campaign-item-templates.service';
 import { ItemInstanceService } from '@services/itens/instances/item-instance.service';
 import { InstantiateItemInput } from '@app/models/itens/instances/instantiate-item-input';
-import { CampaignSessionService } from '@app/campaign-session/campaign-session.service';
 import {
   ConfirmNameAndLevelItemComponent
 } from '@app/itens/confirm-name-and-level-item/confirm-name-and-level-item.component';
@@ -49,6 +48,7 @@ export class ItemInstantiatorComponent {
   public data: AnyItemTemplateModel[] = [];
   public totalCount: number;
   private creature: Creature;
+  private campaignId: string;
 
   public itemTypesOptions = [
     {name: 'All', value: null},
@@ -61,13 +61,13 @@ export class ItemInstantiatorComponent {
               public config: DynamicDialogConfig,
               private service: CampaignItemTemplatesService,
               private cdr: ChangeDetectorRef,
-              private detailsServiceService: CampaignSessionService,
               private itemInstantiatorService: ItemInstanceService,
   ) {
   }
   ngOnInit() {
     if (this.config?.data) {
       this.creature = this.config.data['creature'] as Creature;
+      this.campaignId = this.config.data['campaignId'];
     }
     this.loading = true;
     this.get('', 0, this.defaultRows);
@@ -118,7 +118,7 @@ export class ItemInstantiatorComponent {
     this.get('', 0, this.defaultRows);
   }
   public get(filter?: string, skipCount?: number, maxResultCount?: number) {
-    this.service.list(this.detailsServiceService.campaign.id, this.itemType(), filter, skipCount, maxResultCount).subscribe(response => {
+    this.service.list(this.campaignId, this.itemType(), filter, skipCount, maxResultCount).subscribe(response => {
       this.data = response.items;
       this.totalCount = response.totalCount;
       this.loading = false;
@@ -159,7 +159,7 @@ export class ItemInstantiatorComponent {
       }
     }).onClose.subscribe(async (input: InstantiateItemInput) => {
       if (input) {
-        const item = await this.itemInstantiatorService.addItem(this.detailsServiceService.campaign.id, this.creature.id, input).toPromise();
+        const item = await this.itemInstantiatorService.addItem(this.campaignId, this.creature.id, input).toPromise();
         this.ref.close(item);
       } else {
         this.ref.close(null);
