@@ -122,21 +122,9 @@ public class SceneInitiativeService : ISceneInitiativeService, ITransientDepende
     public async Task<bool> RemoveCreatureAsync(Guid campaignId, Guid sceneId, Guid creatureId)
     {
         var scene = await GetSceneAsync(campaignId, sceneId);
-        if (scene is null)
+        if (scene is null || !scene.RemoveFromInitiative(creatureId))
             return false;
 
-        var entry = scene.Initiative.SingleOrDefault(entry => entry.CreatureId == creatureId);
-        if (entry is null)
-            return false;
-
-        _dbContext.SceneInitiativeEntries.Remove(entry);
-        scene.Initiative.Remove(entry);
-        foreach (var (remainingEntry, index) in scene.Initiative
-                     .OrderBy(remainingEntry => remainingEntry.Position)
-                     .Select((remainingEntry, index) => (remainingEntry, index)))
-        {
-            remainingEntry.Position = index + 1;
-        }
         await _dbContext.SaveChangesAsync();
         return true;
     }
