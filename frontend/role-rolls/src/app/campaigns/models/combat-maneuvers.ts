@@ -9,12 +9,13 @@ export interface CombatManeuver {
   isFullAction: boolean;
   needsAlly: boolean;
   requiresRangedWeapon: boolean;
+  isLasting: boolean;
   hit: RollModifiers;
   evasion: RollModifiers;
   allyEvasion: RollModifiers;
 }
 
-/** The maneuver a creature is under since its last action. */
+/** A maneuver a creature is under: from its last action, or a lasting one. */
 export interface CombatManeuverStance {
   creatureId: string;
   maneuverId: string;

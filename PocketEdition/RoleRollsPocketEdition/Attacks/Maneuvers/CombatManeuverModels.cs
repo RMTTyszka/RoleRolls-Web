@@ -7,12 +7,13 @@ public class CombatManeuverModel
     public bool IsFullAction { get; set; }
     public bool NeedsAlly { get; set; }
     public bool RequiresRangedWeapon { get; set; }
+    public bool IsLasting { get; set; }
     public RollModifiers Hit { get; set; }
     public RollModifiers Evasion { get; set; }
     public RollModifiers AllyEvasion { get; set; }
 }
 
-/// <summary>The maneuver a creature is under since its last action.</summary>
+/// <summary>A maneuver a creature is under: from its last action, or a lasting one.</summary>
 public class CombatManeuverStanceModel
 {
     public Guid CreatureId { get; set; }

@@ -13,6 +13,7 @@ namespace RoleRollsPocketEdition.DefaultUniverses.Global.CombatManeuvers
             Duration = null,
             ActionType = PowerActionType.AttackAction,
             Name = "Open Shot",
+            RequiresRangedWeapon = true,
             Description = "",
             CastFormula = null,
             CastDescription = null,

@@ -838,6 +838,9 @@ namespace RoleRollsPocketEdition.Migrations
                     b.Property<int>("PowerDurationType")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("RequiresRangedWeapon")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("TargetDefenseId")
                         .HasColumnType("uuid");
 
@@ -1027,6 +1030,12 @@ namespace RoleRollsPocketEdition.Migrations
 
                     b.Property<bool>("Hidden")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid?>("LastingManeuverAllyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastingManeuverId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("ManeuverAllyId")
                         .HasColumnType("uuid");

@@ -44,9 +44,44 @@ public class CombatManeuverTests
     public void OnlyOpenShotNeedsARangedWeapon()
     {
         Book.Select(row => (PowerTemplate)row[0])
-            .Where(maneuver => maneuver.RequiresRangedWeapon())
+            .Where(maneuver => maneuver.RequiresRangedWeapon)
             .Select(maneuver => maneuver.Id)
             .Should().Equal(GlobalCombatManeuvers.OpenShot.Id);
+    }
+
+    [Fact]
+    public void OnlyFullDefenseLastsThroughOtherAttacks()
+    {
+        Book.Select(row => (PowerTemplate)row[0])
+            .Where(maneuver => maneuver.IsLasting())
+            .Select(maneuver => maneuver.Id)
+            .Should().Equal(GlobalCombatManeuvers.FullCover.Id);
+    }
+
+    [Fact]
+    public void SpecialAttackRollsFewerDiceUnderAHitDisadvantage()
+    {
+        var attacker = Build("attacker", WeaponCategory.Medium);
+        var target = Build("target", WeaponCategory.Medium);
+        var skill = attacker.Skills.SelectMany(skill => skill.SpecificSkills).First();
+        foreach (var specific in attacker.SpecificSkills)
+        {
+            specific.Points = 3;
+        }
+
+        SpecialAttackResult Roll(RollModifiers hit) => attacker.SpecialAttack(target, new SpecialAttackCommand
+        {
+            SpecialSkillId = skill.SpecificSkillTemplateId,
+            DefenseId = LandOfHeroesTemplate.Template.ItemConfiguration.ArmorDefense1!.Value,
+            HitModifiers = hit
+        }, new ScriptedDice(10));
+
+        var plain = Roll(default);
+        var defending = Roll(GlobalCombatManeuvers.FullCover.Hit());
+
+        var plainDice = JsonSerializer.Deserialize<List<int>>(plain.RolledDices)!.Count;
+        plainDice.Should().BeGreaterThan(0);
+        JsonSerializer.Deserialize<List<int>>(defending.RolledDices)!.Count.Should().Be(Math.Max(0, plainDice - 3));
     }
 
     [Fact]

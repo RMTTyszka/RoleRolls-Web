@@ -210,6 +210,8 @@ public class LandOfHeroesLoader : IStartupTask
 
             dbManeuver.Name = codeManeuver.Name;
             dbManeuver.ActionType = codeManeuver.ActionType;
+            dbManeuver.PowerDurationType = codeManeuver.PowerDurationType;
+            dbManeuver.RequiresRangedWeapon = codeManeuver.RequiresRangedWeapon;
             foreach (var codeBonus in codeManeuver.Bonuses)
             {
                 var dbBonus = dbManeuver.Bonuses.FirstOrDefault(bonus => bonus.Id == codeBonus.Id);

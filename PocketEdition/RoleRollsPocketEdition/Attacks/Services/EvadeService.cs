@@ -56,12 +56,13 @@ public class EvadeService : IEvadeService, ITransientDependency
             VitalityId = input.VitalityId,
             Luck = input.Luck,
             Advantage = input.Advantage,
-            AttackerHitModifiers = maneuver.Hit(),
+            AttackerHitModifiers = maneuver.Hit()
+                .Combine(await _maneuvers.LastingHitModifiers(campaignId, sceneId, input.AttackerId)),
             EvasionModifiers = await _maneuvers.EvasionModifiers(campaignId, sceneId, defenderId)
         };
         var evadeResult = defender.Evade(attacker, command, _diceRoller);
         evadeResult.ManeuverName = maneuver?.Name;
-        await _maneuvers.SetStance(sceneId, input.AttackerId, maneuver, input.ManeuverAllyId);
+        await _maneuvers.RegisterAction(sceneId, input.AttackerId, maneuver, input.ManeuverAllyId);
 
         await _scenesService.ProcessEvadeAction(sceneId, evadeResult);
         return EvadeResponse.From(evadeResult);

@@ -1,6 +1,8 @@
 <div class="p-4 w-full">
   <rr-maneuver-stances [creature]="defender()" [maneuvers]="maneuvers()" [creatures]="creatures()"
                        [canEnd]="true" (ended)="endManeuver()"></rr-maneuver-stances>
+  <rr-maneuver-stances [creature]="attacker()" [maneuvers]="maneuvers()" [creatures]="creatures()">
+  </rr-maneuver-stances>
   <rr-form-field-wrapper>
     <ng-template fieldTitle="Attacker">
       <p-select inputId="evade-attacker" [options]="attackers()" optionLabel="name" placeholder="Who is attacking?"

@@ -45,7 +45,12 @@ export class ManeuverStancesComponent {
         const own = stance.creatureId === creature.id;
         const source = own ? creature : this.creatures().find(item => item.id === stance.creatureId);
         const who = own ? `${creature.name} is using` : `${creature.name} is covered by ${source?.name ?? 'an ally'}:`;
-        return [{ key: `${stance.creatureId}-${own}`, own, text: `${who} ${maneuver.name} (${describeManeuver(maneuver)})` }];
+        const duration = own && maneuver.isLasting && this.canEnd() ? ' Press End when your next turn starts.' : '';
+        return [{
+          key: `${stance.creatureId}-${stance.maneuverId}`,
+          own,
+          text: `${who} ${maneuver.name} (${describeManeuver(maneuver)}).${duration}`
+        }];
       });
   });
 }

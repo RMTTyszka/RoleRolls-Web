@@ -1,3 +1,4 @@
+using RoleRollsPocketEdition.Attacks.Maneuvers;
 using RoleRollsPocketEdition.Attacks.Services;
 using RoleRollsPocketEdition.Core.Entities;
 using RoleRollsPocketEdition.Rolls.Services;
@@ -10,9 +11,10 @@ public partial class Creature
     {
         var specialSkill = new Property(input.SpecialSkillId, PropertyType.MinorSkill);
         var skillValue = GetPropertyValue(new PropertyInput(specialSkill));
-        var diceCount = Math.Max(0, skillValue.Total);
-        var advantage = Math.Max(0, input.Advantage);
-        var bonus = skillValue.Total;
+        var modifiers = input.HitModifiers.Combine(RollModifiers.FromDice(Math.Max(0, input.Advantage)));
+        var diceCount = Math.Max(0, skillValue.Total + Math.Min(0, modifiers.Dice));
+        var advantage = Math.Max(0, modifiers.Dice);
+        var bonus = skillValue.Total + modifiers.Value;
         var complexity = target.DefenseValue(input.DefenseId);
 
         var roll = ExecuteRollWithValue(

@@ -17,10 +17,16 @@ public interface ICombatManeuverService
     /// <summary>What the maneuvers in the scene change in the evasion of a creature.</summary>
     Task<RollModifiers> EvasionModifiers(Guid campaignId, Guid sceneId, Guid creatureId);
 
-    /// <summary>Replaces the creature's maneuver. Call after its action is resolved.</summary>
-    Task SetStance(Guid sceneId, Guid creatureId, PowerTemplate? maneuver, Guid? allyId);
+    /// <summary>What the creature's lasting maneuver changes in every attack it makes.</summary>
+    Task<RollModifiers> LastingHitModifiers(Guid campaignId, Guid sceneId, Guid creatureId);
 
-    /// <summary>Takes a full action maneuver, or drops the current maneuver when none is given.</summary>
+    /// <summary>
+    /// Records the creature's action: ends the maneuver of the previous one and keeps the lasting one. Call after
+    /// the action is resolved.
+    /// </summary>
+    Task RegisterAction(Guid sceneId, Guid creatureId, PowerTemplate? maneuver, Guid? allyId);
+
+    /// <summary>Takes a full action maneuver, or ends the creature's maneuvers when none is given.</summary>
     Task<string?> Use(Guid campaignId, Guid sceneId, Guid creatureId, CombatManeuverInput input);
 }
 
@@ -36,16 +42,15 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
     public async Task<CombatManeuversModel> Get(Guid campaignId, Guid sceneId)
     {
         var maneuvers = await LoadManeuvers(campaignId);
-        var stances = await _context.SceneCreatures
+        var sceneCreatures = await _context.SceneCreatures
             .AsNoTracking()
-            .Where(creature => creature.SceneId == sceneId && creature.ManeuverId != null)
-            .Select(creature => new CombatManeuverStanceModel
-            {
-                CreatureId = creature.CreatureId,
-                ManeuverId = creature.ManeuverId!.Value,
-                AllyId = creature.ManeuverAllyId
-            })
+            .Where(creature => creature.SceneId == sceneId &&
+                               (creature.ManeuverId != null || creature.LastingManeuverId != null))
             .ToListAsync();
+        var stances = sceneCreatures
+            .SelectMany(creature => Stances(creature))
+            .DistinctBy(stance => (stance.CreatureId, stance.ManeuverId))
+            .ToList();
 
         return new CombatManeuversModel
         {
@@ -56,14 +61,15 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
                     Name = maneuver.Name,
                     IsFullAction = maneuver.IsFullAction(),
                     NeedsAlly = maneuver.NeedsAlly(),
-                    RequiresRangedWeapon = maneuver.RequiresRangedWeapon(),
+                    RequiresRangedWeapon = maneuver.RequiresRangedWeapon,
+                    IsLasting = maneuver.IsLasting(),
                     Hit = maneuver.Hit(),
                     Evasion = maneuver.OwnEvasion(),
                     AllyEvasion = maneuver.AllyEvasion()
                 })
                 .OrderBy(maneuver => maneuver.Name)
                 .ToList(),
-            Stances = stances.DistinctBy(stance => stance.CreatureId).ToList()
+            Stances = stances
         };
     }
 
@@ -81,7 +87,7 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
             throw new CombatManeuverException($"{maneuver.Name} takes a full action: it cannot be used with an attack.");
         }
 
-        if (maneuver.RequiresRangedWeapon() && !rangedWeapon)
+        if (maneuver.RequiresRangedWeapon && !rangedWeapon)
         {
             throw new CombatManeuverException($"{maneuver.Name} needs a ranged weapon.");
         }
@@ -92,41 +98,72 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
 
     public async Task<RollModifiers> EvasionModifiers(Guid campaignId, Guid sceneId, Guid creatureId)
     {
-        var sources = await _context.SceneCreatures
+        var sceneCreatures = await _context.SceneCreatures
             .AsNoTracking()
-            .Where(creature => creature.SceneId == sceneId && creature.ManeuverId != null &&
-                               (creature.CreatureId == creatureId || creature.ManeuverAllyId == creatureId))
-            .Select(creature => new { creature.CreatureId, ManeuverId = creature.ManeuverId!.Value, creature.ManeuverAllyId })
+            .Where(creature => creature.SceneId == sceneId &&
+                               (creature.ManeuverId != null || creature.LastingManeuverId != null) &&
+                               (creature.CreatureId == creatureId || creature.ManeuverAllyId == creatureId ||
+                                creature.LastingManeuverAllyId == creatureId))
             .ToListAsync();
-        if (sources.Count == 0)
+        if (sceneCreatures.Count == 0)
         {
             return default;
         }
 
         var maneuvers = (await LoadManeuvers(campaignId)).ToDictionary(maneuver => maneuver.Id);
         var modifiers = new RollModifiers();
-        foreach (var source in sources.Distinct())
+        var stances = sceneCreatures
+            .SelectMany(creature => Stances(creature))
+            .DistinctBy(stance => (stance.CreatureId, stance.ManeuverId));
+        foreach (var stance in stances)
         {
-            if (!maneuvers.TryGetValue(source.ManeuverId, out var maneuver))
+            if (!maneuvers.TryGetValue(stance.ManeuverId, out var maneuver))
             {
                 continue;
             }
 
-            modifiers = modifiers.Combine(source.CreatureId == creatureId
-                ? maneuver.OwnEvasion()
-                : maneuver.AllyEvasion());
+            if (stance.CreatureId == creatureId)
+            {
+                modifiers = modifiers.Combine(maneuver.OwnEvasion());
+            }
+            else if (stance.AllyId == creatureId)
+            {
+                modifiers = modifiers.Combine(maneuver.AllyEvasion());
+            }
         }
 
         return modifiers;
     }
 
-    public async Task SetStance(Guid sceneId, Guid creatureId, PowerTemplate? maneuver, Guid? allyId)
+    public async Task<RollModifiers> LastingHitModifiers(Guid campaignId, Guid sceneId, Guid creatureId)
     {
-        var sceneCreatures = await SceneCreatures(sceneId, creatureId).ToListAsync();
-        foreach (var sceneCreature in sceneCreatures)
+        var maneuverId = await SceneCreatures(sceneId, creatureId)
+            .AsNoTracking()
+            .Where(creature => creature.LastingManeuverId != null)
+            .Select(creature => creature.LastingManeuverId)
+            .FirstOrDefaultAsync();
+        if (maneuverId is null)
         {
-            sceneCreature.ManeuverId = maneuver?.Id;
-            sceneCreature.ManeuverAllyId = maneuver is not null && maneuver.NeedsAlly() ? allyId : null;
+            return default;
+        }
+
+        var maneuvers = await LoadManeuvers(campaignId);
+        return maneuvers.FirstOrDefault(maneuver => maneuver.Id == maneuverId).Hit();
+    }
+
+    public async Task RegisterAction(Guid sceneId, Guid creatureId, PowerTemplate? maneuver, Guid? allyId)
+    {
+        var lasting = maneuver is not null && maneuver.IsLasting();
+        var ally = maneuver is not null && maneuver.NeedsAlly() ? allyId : null;
+        foreach (var sceneCreature in await SceneCreatures(sceneId, creatureId).ToListAsync())
+        {
+            sceneCreature.ManeuverId = lasting ? null : maneuver?.Id;
+            sceneCreature.ManeuverAllyId = lasting ? null : ally;
+            if (lasting)
+            {
+                sceneCreature.LastingManeuverId = maneuver!.Id;
+                sceneCreature.LastingManeuverAllyId = ally;
+            }
         }
 
         await _context.SaveChangesAsync();
@@ -151,8 +188,52 @@ public class CombatManeuverService : ICombatManeuverService, ITransientDependenc
             await CheckAlly(sceneId, creatureId, maneuver, input.AllyId);
         }
 
-        await SetStance(sceneId, creatureId, maneuver, input.AllyId);
+        if (maneuver is null)
+        {
+            await EndManeuvers(sceneId, creatureId);
+        }
+        else
+        {
+            await RegisterAction(sceneId, creatureId, maneuver, input.AllyId);
+        }
+
         return maneuver?.Name;
+    }
+
+    private async Task EndManeuvers(Guid sceneId, Guid creatureId)
+    {
+        foreach (var sceneCreature in await SceneCreatures(sceneId, creatureId).ToListAsync())
+        {
+            sceneCreature.ManeuverId = null;
+            sceneCreature.ManeuverAllyId = null;
+            sceneCreature.LastingManeuverId = null;
+            sceneCreature.LastingManeuverAllyId = null;
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private static IEnumerable<CombatManeuverStanceModel> Stances(SceneCreature creature)
+    {
+        if (creature.ManeuverId is { } maneuverId)
+        {
+            yield return new CombatManeuverStanceModel
+            {
+                CreatureId = creature.CreatureId,
+                ManeuverId = maneuverId,
+                AllyId = creature.ManeuverAllyId
+            };
+        }
+
+        if (creature.LastingManeuverId is { } lastingId)
+        {
+            yield return new CombatManeuverStanceModel
+            {
+                CreatureId = creature.CreatureId,
+                ManeuverId = lastingId,
+                AllyId = creature.LastingManeuverAllyId
+            };
+        }
     }
 
     private IQueryable<SceneCreature> SceneCreatures(Guid sceneId, Guid creatureId) =>

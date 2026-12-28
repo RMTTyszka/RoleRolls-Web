@@ -1,5 +1,4 @@
 using RoleRollsPocketEdition.Bonuses;
-using RoleRollsPocketEdition.DefaultUniverses.Global.CombatManeuvers;
 using RoleRollsPocketEdition.Powers.Entities;
 
 namespace RoleRollsPocketEdition.Attacks.Maneuvers;
@@ -23,10 +22,11 @@ public static class CombatManeuver
     public static bool IsFullAction(this PowerTemplate maneuver) => maneuver.ActionType == PowerActionType.FullAction;
 
     /// <summary>
-    /// Open Shot costs nothing, so the rulebook keeps it to ranged weapons: melee weapons would use it in every attack.
+    /// A maneuver with a duration stays on through other attacks, such as counterattacks and extra attacks, and
+    /// changes them too. An instant one belongs to the action that used it.
     /// </summary>
-    public static bool RequiresRangedWeapon(this PowerTemplate maneuver) =>
-        maneuver.Id == GlobalCombatManeuvers.OpenShot.Id;
+    public static bool IsLasting(this PowerTemplate maneuver) =>
+        maneuver.PowerDurationType != PowerDurationType.Instant;
 
     private static RollModifiers Modifiers(PowerTemplate? maneuver, TargetType target, BonusApplication application) =>
         maneuver is null

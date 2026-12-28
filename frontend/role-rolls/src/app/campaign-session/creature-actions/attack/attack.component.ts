@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom, Subscription } from 'rxjs';
@@ -237,7 +237,8 @@ export class AttackComponent {
     const ranged = !!weapon?.isRanged;
     const hitProperty = this.resolveHitProperty(category, ranged, itemConfiguration);
     this.rangedWeapon.set(ranged);
-    if (!ranged && this.maneuvers().maneuvers
+    // Untracked: this runs inside the effect that loads the maneuvers, which would otherwise run again forever.
+    if (!ranged && untracked(this.maneuvers).maneuvers
       .some(item => item.requiresRangedWeapon && item.id === form.get('maneuverId')?.value)) {
       form.patchValue({ maneuverId: null }, { emitEvent: false });
     }

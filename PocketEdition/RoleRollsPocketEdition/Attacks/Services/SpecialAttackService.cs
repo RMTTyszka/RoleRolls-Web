@@ -45,12 +45,14 @@ public class SpecialAttackService : ISpecialAttackService, ITransientDependency
             SpecialSkillId = input.SpecialSkillId,
             DefenseId = input.DefenseId,
             Luck = input.Luck,
-            Advantage = input.Advantage
+            Advantage = input.Advantage,
+            // A special attack is an attack roll, so a lasting maneuver changes it too.
+            HitModifiers = await _maneuvers.LastingHitModifiers(campaignId, sceneId, attackerId)
         };
 
         var attackResult = attacker.SpecialAttack(target, command, _diceRoller);
-        // A new action ends the previous maneuver.
-        await _maneuvers.SetStance(sceneId, attackerId, null, null);
+        // A new action ends the previous instant maneuver.
+        await _maneuvers.RegisterAction(sceneId, attackerId, null, null);
         await _scenesService.ProcessSpecialAttackAction(sceneId, attackResult);
         return SpecialAttackResponse.From(attackResult);
     }
@@ -73,6 +75,7 @@ public class SpecialAttackCommand
     public Guid DefenseId { get; set; }
     public int Luck { get; set; }
     public int Advantage { get; set; }
+    public RollModifiers HitModifiers { get; set; }
 }
 
 public class SpecialAttackResult

@@ -48,11 +48,12 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
         var maneuver = await _maneuvers.ForAttack(campaignId, sceneId, attackerId, input.ManeuverId,
             input.ManeuverAllyId, attacker.UsesRangedWeapon(input.WeaponSlot));
         var command = BuildCommand(itemConfiguration, input);
-        command.HitModifiers = maneuver.Hit();
+        command.HitModifiers = maneuver.Hit()
+            .Combine(await _maneuvers.LastingHitModifiers(campaignId, sceneId, attackerId));
         command.TargetEvasionModifiers = await _maneuvers.EvasionModifiers(campaignId, sceneId, input.TargetId);
         var attackResult = attacker.BasicAttack(target, command, _diceRoller);
         attackResult.ManeuverName = maneuver?.Name;
-        await _maneuvers.SetStance(sceneId, attackerId, maneuver, input.ManeuverAllyId);
+        await _maneuvers.RegisterAction(sceneId, attackerId, maneuver, input.ManeuverAllyId);
 
         await _scenesService.ProcessBasicAttackAction(sceneId, attackResult);
         return BasicAttackResponse.From(attackResult);

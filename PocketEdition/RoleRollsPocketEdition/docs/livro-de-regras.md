@@ -399,8 +399,9 @@ Manobras são escolhas de combate. Uma manobra **instantânea** modifica o
 próximo ataque básico dentro da Ação de Ataque. Uma manobra de **Ação Completa**
 consome essa ação. Os modificadores seguem a seção anterior.
 
-Use no máximo uma manobra por ação. O que a manobra muda na Esquiva vale até a
-sua próxima ação.
+O que uma manobra instantânea muda na Esquiva vale até a sua próxima ação. A
+Defesa Total dura o turno inteiro e vale também nos contra-ataques e ataques
+extras.
 
 Quem ataca uma criatura sob esses efeitos faz assim:
 

@@ -22,6 +22,7 @@ namespace RoleRollsPocketEdition.Powers.Entities
         public string UsagesFormula { get; set; }
         public PowerUsageType? UsageType { get; set; }
         public TargetType TargetType { get; set; }
+        public bool RequiresRangedWeapon { get; set; }
         public List<Bonus> Bonuses { get; set; }
         public ICollection<PowerInstance> Instances { get; set; }
         public ICollection<ItemTemplate> ItemTemplates { get; set; }
