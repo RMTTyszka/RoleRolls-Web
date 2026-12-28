@@ -15,7 +15,7 @@ namespace RoleRollsPocketEdition.Scenes.Services
         Task<SceneModel> GetAsync(Guid sceneId);
         Task Update(Guid campaignId, Guid sceneId, SceneModel sceneModel);
         Task DeleteAsync(Guid campaignId, Guid sceneId);
-        Task RemoveCreature(Guid campaignId, Guid sceneId, Guid creatureId);
+        Task<bool> RemoveCreature(Guid campaignId, Guid sceneId, Guid creatureId);
         Task ProcessBasicAttackAction(Guid sceneId, BasicAttackResult attackResult);
         Task ProcessSpecialAttackAction(Guid sceneId, SpecialAttackResult attackResult);
         Task ProcessEvadeAction(Guid sceneId, EvadeResult evadeResult);

@@ -33,6 +33,38 @@ namespace RoleRollsPocketEdition.Scenes.Entities
         {
             Name = sceneModel.Name;
         }
+
+        public bool RemoveCreature(Guid creatureId)
+        {
+            var sceneCreatures = Creatures.Where(creature => creature.CreatureId == creatureId).ToList();
+            if (sceneCreatures.Count == 0)
+                return false;
+
+            foreach (var sceneCreature in sceneCreatures)
+            {
+                Creatures.Remove(sceneCreature);
+            }
+
+            RemoveFromInitiative(creatureId);
+            return true;
+        }
+
+        public bool RemoveFromInitiative(Guid creatureId)
+        {
+            var entry = Initiative.SingleOrDefault(entry => entry.CreatureId == creatureId);
+            if (entry is null)
+                return false;
+
+            Initiative.Remove(entry);
+            foreach (var (remainingEntry, index) in Initiative
+                         .OrderBy(remainingEntry => remainingEntry.Position)
+                         .Select((remainingEntry, index) => (remainingEntry, index)))
+            {
+                remainingEntry.Position = index + 1;
+            }
+
+            return true;
+        }
     }
 
     public enum SceneStatus
