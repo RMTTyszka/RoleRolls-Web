@@ -20,8 +20,9 @@ export class ArchetypesService {
     private http: HttpClient,
   ) {
   }
-  public getById(templateId: string, archetypeId: string): Observable<Archetype> {
-    return this.http.get<Archetype>(`${RR_API.backendUrl}${this.path(templateId)}/${archetypeId}`);
+  public getById(templateId: string, archetypeId: string, campaignId?: string): Observable<Archetype> {
+    const params = campaignId ? new HttpParams().set('campaignId', campaignId) : undefined;
+    return this.http.get<Archetype>(`${RR_API.backendUrl}${this.path(templateId)}/${archetypeId}`, { params });
   }
 
   public getList(templateId: string, query: { [key: string]: any }): Observable<PagedOutput<Archetype>> {

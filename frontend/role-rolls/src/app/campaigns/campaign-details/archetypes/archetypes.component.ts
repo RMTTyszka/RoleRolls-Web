@@ -45,7 +45,8 @@ export class ArchetypesComponent {
     });
   }
   getList = (input: GetListInput) => {
-    return this.archetypeService.getList(this.campaign.campaignTemplate.id, input);
+    return this.archetypeService.getList(this.campaign.campaignTemplate.id,
+      { ...input, campaignId: this.campaign.id });
   }
   rowSelected(archetype: Archetype) {
     this.openArchetypeDialog(archetype);

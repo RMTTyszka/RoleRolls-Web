@@ -4,6 +4,7 @@ using RoleRollsPocketEdition.Core.Entities;
 using RoleRollsPocketEdition.Core.Extensions;
 using RoleRollsPocketEdition.Creatures.Entities;
 using RoleRollsPocketEdition.CreatureTypes.Models;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.Infrastructure;
 using RoleRollsPocketEdition.Templates.Entities;
 
@@ -18,6 +19,8 @@ public class CreatureType : Entity, IHaveBonuses
     public bool CanBeAlly { get; set; }
     public bool CanBeEnemy { get; set; }
     public Guid CampaignTemplateId { get; set; }
+    public Guid? ExpansionId { get; set; }
+    public Expansion? Expansion { get; set; }
     public CampaignTemplate CampaignTemplate { get; set; }
     public List<Bonus> Bonuses { get; set; }
     public ICollection<Creature> Creatures { get; set; }

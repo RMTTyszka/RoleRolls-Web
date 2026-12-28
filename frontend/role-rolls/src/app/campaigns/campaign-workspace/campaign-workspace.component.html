@@ -4,6 +4,9 @@
       <p-tab value="session">Session</p-tab>
     }
     <p-tab value="template">Creature Template</p-tab>
+    @if (hasExpansions) {
+      <p-tab value="expansions">Expansions</p-tab>
+    }
     <p-tab value="allies">Allies</p-tab>
     <p-tab value="creature-types">Creature Types</p-tab>
     <p-tab value="archetypes">Archetypes</p-tab>
@@ -37,6 +40,17 @@
         }
       }
     </p-tabpanel>
+    @if (hasExpansions) {
+      <p-tabpanel value="expansions">
+        @if (activeTab === 'expansions') {
+          @defer (when activeTab === 'expansions') {
+            <rr-expansions></rr-expansions>
+          } @placeholder {
+            <div class="p-4 text-sm text-surface-500">Loading expansions...</div>
+          }
+        }
+      </p-tabpanel>
+    }
     <p-tabpanel value="creature-conditions">
       @if (activeTab === 'creature-conditions') {
         @defer (when activeTab === 'creature-conditions') {

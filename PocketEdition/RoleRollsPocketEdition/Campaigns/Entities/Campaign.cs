@@ -1,6 +1,7 @@
 using RoleRollsPocketEdition.Campaigns.Models;
 using RoleRollsPocketEdition.Core.Entities;
 using RoleRollsPocketEdition.Encounters.Entities;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.Infrastructure;
 using RoleRollsPocketEdition.Scenes.Entities;
 using RoleRollsPocketEdition.Templates.Entities;
@@ -17,6 +18,7 @@ namespace RoleRollsPocketEdition.Campaigns.Entities
         public ICollection<CampaignPlayer> CampaignPlayers { get; set; } = new List<CampaignPlayer>();
         public ICollection<Encounter> Encounters { get; set; } = new List<Encounter>();
         public ICollection<Scene> Scenes { get; set; } = new List<Scene>();
+        public ICollection<Expansion> Expansions { get; set; } = new List<Expansion>();
         
         public Campaign()
         {

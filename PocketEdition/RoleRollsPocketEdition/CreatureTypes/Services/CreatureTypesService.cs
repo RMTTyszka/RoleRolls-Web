@@ -3,6 +3,8 @@ using RoleRollsPocketEdition.Bonuses.Models;
 using RoleRollsPocketEdition.Core.Abstractions;
 using RoleRollsPocketEdition.Core.Dtos;
 using RoleRollsPocketEdition.CreatureTypes.Models;
+using RoleRollsPocketEdition.CreatureTypes.Entities;
+using RoleRollsPocketEdition.Expansions.Services;
 using RoleRollsPocketEdition.CreatureTypes.Validations;
 using RoleRollsPocketEdition.Infrastructure;
 
@@ -10,8 +12,9 @@ namespace RoleRollsPocketEdition.CreatureTypes.Services;
 
 public interface ICreatureTypeService
 {
-    Task<CreatureTypeModel> GetAsync(Guid campaignTemplateId, Guid id);
-    Task<PagedResult<CreatureTypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input);
+    Task<CreatureTypeModel> GetAsync(Guid campaignTemplateId, Guid id, Guid? campaignId = null);
+    Task<PagedResult<CreatureTypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input,
+        Guid? campaignId = null);
     Task<CreatureTypeValidationResult> CreateAsync(Guid campaignTemplateId, CreatureTypeModel model);
     Task<CreatureTypeValidationResult> UpdateAsync(Guid templateId, Guid creatureTypeId, CreatureTypeModel model);
     Task<CreatureTypeValidationResult> RemoveAsync(Guid campaignTemplateId, Guid creatureTypeId);
@@ -27,43 +30,54 @@ public class CreatureTypeService : ICreatureTypeService, ITransientDependency
 {
     private readonly RoleRollsDbContext _dbContext;
 
-    public CreatureTypeService(RoleRollsDbContext dbContext)
+    private readonly IExpansionService _expansionService;
+
+    public CreatureTypeService(RoleRollsDbContext dbContext, IExpansionService expansionService)
     {
         _dbContext = dbContext;
+        _expansionService = expansionService;
     }
 
-    public async Task<CreatureTypeModel> GetAsync(Guid campaignTemplateId, Guid id)
+    public async Task<CreatureTypeModel> GetAsync(Guid campaignTemplateId, Guid id, Guid? campaignId = null)
     {
-        var creatureType = await _dbContext.CampaignTemplates
-            .AsNoTracking()
-            .Include(template => template.CreatureTypes)
-            .Where(template => template.Id == campaignTemplateId)
-            .SelectMany(template => template.CreatureTypes)
-            .Where(type => type.Id == id)
-            .Select(e => new CreatureTypeModel(e))
-            .FirstAsync();
-        
-        return creatureType;
+        var active = await _expansionService.GetActiveIdsAsync(campaignTemplateId, campaignId);
+        var creatureType = await QueryAvailable(campaignTemplateId, active)
+            .FirstAsync(creatureType => creatureType.Id == id);
+
+        return new CreatureTypeModel(creatureType);
     }
 
-    public async Task<PagedResult<CreatureTypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input)
+    public async Task<PagedResult<CreatureTypeModel>> GetListAsync(Guid campaignTemplateId, PagedRequestInput input,
+        Guid? campaignId = null)
     {
-        var query = _dbContext.CampaignTemplates
-            .AsNoTracking()
-            .Include(template => template.CreatureTypes)
-            .Where(template => template.Id == campaignTemplateId)
-            .SelectMany(template => template.CreatureTypes)
-            .Select(e => new CreatureTypeModel(e));
+        var active = await _expansionService.GetActiveIdsAsync(campaignTemplateId, campaignId);
+        var query = QueryAvailable(campaignTemplateId, active);
 
         if (!string.IsNullOrEmpty(input.Filter))
         {
-            query = query.Where(ct => ct.Name.Contains(input.Filter));
+            query = query.Where(creatureType => creatureType.Name.Contains(input.Filter));
         }
 
         var totalCount = await query.CountAsync();
-        var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
-        
-        return new PagedResult<CreatureTypeModel> { Items = items, TotalCount = totalCount };
+        var items = await query.OrderBy(creatureType => creatureType.Name)
+            .Skip(input.SkipCount)
+            .Take(input.MaxResultCount)
+            .ToListAsync();
+
+        return new PagedResult<CreatureTypeModel>
+        {
+            Items = items.Select(creatureType => new CreatureTypeModel(creatureType)).ToList(),
+            TotalCount = totalCount
+        };
+    }
+
+    private IQueryable<CreatureType> QueryAvailable(Guid campaignTemplateId, List<Guid> activeExpansionIds)
+    {
+        return _dbContext.CreatureTypes
+            .AsNoTracking()
+            .Where(creatureType => creatureType.CampaignTemplateId == campaignTemplateId &&
+                                   (creatureType.ExpansionId == null ||
+                                    activeExpansionIds.Contains(creatureType.ExpansionId.Value)));
     }
 
     public async Task<CreatureTypeValidationResult> CreateAsync(Guid campaignTemplateId, CreatureTypeModel model)

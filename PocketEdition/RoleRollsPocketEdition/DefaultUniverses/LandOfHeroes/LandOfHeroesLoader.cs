@@ -8,6 +8,8 @@ using RoleRollsPocketEdition.CreatureTypes.Entities;
 using RoleRollsPocketEdition.CreatureTypes.Models;
 using RoleRollsPocketEdition.Damages.Entities;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates;
+using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Expansions;
+using RoleRollsPocketEdition.Expansions.Entities;
 using RoleRollsPocketEdition.DefaultUniverses.LandOfHeroes.CampaignTemplates.Spells;
 using RoleRollsPocketEdition.Infrastructure;
 using RoleRollsPocketEdition.Itens.Configurations;
@@ -89,6 +91,10 @@ public class LandOfHeroesLoader : IStartupTask
                 .Select(e => e.CreatureTypes)
                 .FirstAsync(cancellationToken);
 
+            var expansions = await _dbContext.Expansions
+                .Where(e => e.CampaignTemplateId == templateFromCode.Id)
+                .ToListAsync(cancellationToken);
+
             var damageTypes = await _dbContext.CampaignTemplates
                 .Include(t => t.DamageTypes)
                 .Where(e => e.Id == templateFromCode.Id)
@@ -105,6 +111,9 @@ public class LandOfHeroesLoader : IStartupTask
             templateFromDb.Default = templateFromCode.Default;
             templateFromDb.IniciativePropertyId = templateFromCode.IniciativePropertyId;
             templateFromDb.ItemConfiguration = itemConfiguration;
+            templateFromDb.Expansions = expansions;
+            // Before the content, which points to them.
+            await SynchronizeExpansions(templateFromDb, templateFromCode.Expansions, _dbContext);
             templateFromDb.DamageTypes = damageTypes;
             templateFromDb.CreatureTypes = creatureTypes;
             templateFromDb.Archetypes = archetypes;
@@ -141,6 +150,41 @@ public class LandOfHeroesLoader : IStartupTask
             Debugger.Break();
             throw;
         }
+
+        if (templateFromDb == null)
+        {
+            // Spells are linked to archetypes that are already saved.
+            await SynchronizeAllArchetypeSpells(templateFromCode, _dbContext);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private async Task SynchronizeExpansions(CampaignTemplate templateFromDb, List<Expansion> fromCode,
+        RoleRollsDbContext dbContext)
+    {
+        var dbExpansions = templateFromDb.Expansions.ToDictionary(expansion => expansion.Id);
+
+        foreach (var codeExpansion in fromCode)
+        {
+            if (dbExpansions.TryGetValue(codeExpansion.Id, out var dbExpansion))
+            {
+                dbExpansion.Name = codeExpansion.Name;
+                dbExpansion.Description = codeExpansion.Description;
+                continue;
+            }
+
+            codeExpansion.CampaignTemplateId = templateFromDb.Id;
+            templateFromDb.Expansions.Add(codeExpansion);
+            await dbContext.Expansions.AddAsync(codeExpansion);
+        }
+
+        // Removing one also removes its content and turns it off in every campaign.
+        foreach (var dbExpansion in templateFromDb.Expansions
+                     .Where(expansion => fromCode.All(code => code.Id != expansion.Id)).ToList())
+        {
+            templateFromDb.Expansions.Remove(dbExpansion);
+            dbContext.Expansions.Remove(dbExpansion);
+        }
     }
 
     private async Task SynchronizeArchetypes(CampaignTemplate templateFromDb, List<Archetype> fromCode,
@@ -153,13 +197,24 @@ public class LandOfHeroesLoader : IStartupTask
         {
             if (!dbCreatureTypes.TryGetValue(codeCreature.Id, out var dbCreature))
             {
-                await templateFromDb.AddArchetypeAsync(new ArchetypeModel(codeCreature), dbContext);
+                // The entity itself, so that the expansion and the powers are saved with it.
+                codeCreature.CampaignTemplateId = templateFromDb.Id;
+                templateFromDb.Archetypes.Add(codeCreature);
+                await dbContext.Archetypes.AddAsync(codeCreature);
             }
             else
             {
                 dbCreature.Name = codeCreature.Name;
                 dbCreature.Description = codeCreature.Description;
+                dbCreature.ExpansionId = codeCreature.ExpansionId;
                 await templateFromDb.UpdateArchetypeAsync(new ArchetypeModel(codeCreature), dbContext);
+
+                var powerExpansions = codeCreature.PowerDescriptions
+                    .ToDictionary(power => power.Id, power => power.ExpansionId);
+                foreach (var power in dbCreature.PowerDescriptions)
+                {
+                    power.ExpansionId = powerExpansions.GetValueOrDefault(power.Id);
+                }
             }
         }
 
@@ -367,10 +422,13 @@ public class LandOfHeroesLoader : IStartupTask
         {
             if (!dbCreatureTypes.TryGetValue(codeCreature.Id, out var dbCreature))
             {
-                await campaignFromDb.AddCreatureTypeAsync(new CreatureTypeModel(codeCreature), dbContext);
+                codeCreature.CampaignTemplateId = campaignFromDb.Id;
+                campaignFromDb.CreatureTypes.Add(codeCreature);
+                await dbContext.CreatureTypes.AddAsync(codeCreature);
             }
             else
             {
+                dbCreature.ExpansionId = codeCreature.ExpansionId;
                 dbCreature.Name = codeCreature.Name;
                 dbCreature.Description = codeCreature.Description;
                 await campaignFromDb.UpdateCreatureType(codeCreature.Id, new CreatureTypeModel(codeCreature),
@@ -417,7 +475,9 @@ public class LandOfHeroesLoader : IStartupTask
     {
         foreach (var archetype in templateFromDb.Archetypes)
         {
-            var codeSpells = LandOfHeroesArchetypeSpells.GetForArchetype(archetype.Id);
+            var codeSpells = LandOfHeroesArchetypeSpells.GetForArchetype(archetype.Id)
+                .Concat(LandOfHeroesExpansions.All.SelectMany(expansion => expansion.SpellsFor(archetype.Id)))
+                .ToList();
             if (codeSpells.Count == 0) continue;
             await SynchronizeSpells(archetype, codeSpells, dbContext);
             var toUnlink = archetype.Spells.Select(s => s.Id).Where(id => !codeSpells.Select(cs => cs.Id).Contains(id)).ToList();
@@ -468,6 +528,7 @@ public class LandOfHeroesLoader : IStartupTask
             {
                 existing.Name = codeSpell.Name;
                 existing.Description = codeSpell.Description;
+                existing.ExpansionId = codeSpell.ExpansionId;
             }
 
             await SynchronizeSpellCircles(existing, codeSpell.Circles?.ToList() ?? new List<SpellCircle>(), context);

@@ -1,0 +1,30 @@
+@if (loaded()) {
+  @if (!expansions().length) {
+    <p class="p-4 text-sm text-surface-500">There are no expansions for this campaign yet.</p>
+  }
+
+  @for (expansion of expansions(); track expansion.id) {
+    <section class="flex items-start justify-between gap-4 border-b border-surface-200 dark:border-surface-700 py-3">
+      <div class="min-w-0">
+        <h3 class="text-lg font-semibold">{{ expansion.name }}</h3>
+        @if (expansion.description) {
+          <p class="text-sm text-surface-500">{{ expansion.description }}</p>
+        }
+        @if (expansion.creatureTypes.length) {
+          <p class="text-sm mt-1"><strong>Creature Types:</strong> {{ expansion.creatureTypes.join(', ') }}</p>
+        }
+        @if (expansion.archetypes.length) {
+          <p class="text-sm mt-1"><strong>Archetypes:</strong> {{ expansion.archetypes.join(', ') }}</p>
+        }
+        @if (expansion.powers.length) {
+          <p class="text-sm mt-1"><strong>Powers:</strong> {{ expansion.powers.join(', ') }}</p>
+        }
+      </div>
+      <p-toggleswitch
+        [ngModel]="expansion.active"
+        [disabled]="!canEdit"
+        [ariaLabel]="'Use ' + expansion.name"
+        (onChange)="toggle(expansion, $event.checked)"></p-toggleswitch>
+    </section>
+  }
+}

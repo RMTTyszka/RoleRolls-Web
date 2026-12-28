@@ -79,7 +79,8 @@ export class CreatureTypeEditorComponent {
         await firstValueFrom(this.service.updateBonus(this.campaign.campaignTemplate.id, this.creatureType().id, action.entity));
         break;
     }
-    this.creatureType.set(await firstValueFrom(this.service.getById(this.campaign.campaignTemplate.id, this.creatureType().id)));
+    this.creatureType.set(await firstValueFrom(this.service.getById(this.campaign.campaignTemplate.id, this.creatureType().id,
+      this.campaign.id)));
   }
 }
 

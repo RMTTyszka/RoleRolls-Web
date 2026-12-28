@@ -12,6 +12,7 @@ public class CreatureTypeModel(CreatureType creatureType) : IEntityDto
     public List<BonusModel> Bonuses { get; set; } = creatureType.Bonuses.ConvertAll(e => new BonusModel(e));
     public bool CanBeAlly { get; set; } = creatureType.CanBeAlly;
     public bool CanBeEnemy { get; set; } = creatureType.CanBeEnemy;
+    public Guid? ExpansionId { get; set; } = creatureType.ExpansionId;
 }
 
 

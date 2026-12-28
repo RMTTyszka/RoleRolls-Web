@@ -21,7 +21,8 @@ namespace RoleRollsPocketEdition.Campaigns.Models
             MasterId = campaign.MasterId;
             Name = campaign.Name;
             CampaignTemplateId = campaign.CampaignTemplateId;
-            CampaignTemplate = CampaignTemplateModel.FromTemplate(campaign.CampaignTemplate);
+            CampaignTemplate = CampaignTemplateModel.FromTemplate(campaign.CampaignTemplate,
+                campaign.Expansions.Select(expansion => expansion.Id).ToList());
         }
 
     }

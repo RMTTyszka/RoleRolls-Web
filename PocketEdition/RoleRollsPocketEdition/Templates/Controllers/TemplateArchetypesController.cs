@@ -21,14 +21,15 @@ namespace RoleRollsPocketEdition.Templates.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ArchetypeModel> GetAsync([FromRoute] Guid templateId, [FromRoute]Guid id) 
+        public async Task<ArchetypeModel> GetAsync([FromRoute] Guid templateId, [FromRoute]Guid id, [FromQuery] Guid? campaignId) 
         {
-            return await _creatureTemplateService.GetAsync(templateId, id);
+            return await _creatureTemplateService.GetAsync(templateId, id, campaignId);
         }      
         [HttpGet("")]
-        public async Task<PagedResult<ArchetypeModel>> GetListAsync([FromRoute] Guid templateId, [FromQuery] PagedRequestInput input) 
+        public async Task<PagedResult<ArchetypeModel>> GetListAsync([FromRoute] Guid templateId, [FromQuery] PagedRequestInput input,
+            [FromQuery] Guid? campaignId) 
         {
-            return await _creatureTemplateService.GetListAsync(templateId, input);
+            return await _creatureTemplateService.GetListAsync(templateId, input, campaignId);
         }
         [RequirePermission(CampaignPermission.EditTemplate)]
         [HttpPost("")]
