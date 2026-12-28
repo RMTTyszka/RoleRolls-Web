@@ -12,6 +12,7 @@ namespace RoleRollsPocketEdition.Creatures.Services
         Task<PagedResult<CreatureModel>> GetAllAsync(Guid campaignId, GetAllCampaignCreaturesInput input);
         Task<CreatureModel> GetAsync(Guid id);
         Task<CreatureUpdateValidationResult> UpdateAsync(Guid creatureId, CreatureModel creatureModel);
+        Task<CreatureUpdateValidationResult> LevelUpAsync(Guid creatureId);
         Task<CreatureModel> InstantiateFromTemplate(Guid campaignId, CreatureCategory creatureCategory, bool isTemplate);
 
         Task<List<CdSimulationResult>> SimulateCd(Guid campaignId, Guid sceneId, Guid creatureId,

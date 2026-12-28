@@ -95,7 +95,7 @@ class Rules:
         title_match = re.search(r"^# (.+?)(?: —| -) ", source, re.M)
         if not title_match:
             raise ValueError("Título da campanha ausente no livro")
-        attributes = table(section(source, "Atributos"), ("Nome usado no livro", "Nome da configuração"))
+        attributes = table(section(source, "Atributos"), ("Atributo",))
         skills = table(section(source, "2. Perícias e especialidades"), ("Atributo ligado", "Perícia", "Especialidades"))
         for skill in skills:
             # Semicolons distinguish names containing commas; short lists use commas.
@@ -258,7 +258,7 @@ class Layout:
             if top - 22 < 461:
                 raise ValueError("Atributos excedem o espaço da primeira página")
             self.box(x, top, width, 22, PALE)
-            self.text(attribute["Nome usado no livro"].upper(), x + 6, top - 14, 8.7, "SheetBold", width - 46)
+            self.text(attribute["Atributo"].upper(), x + 6, top - 14, 8.7, "SheetBold", width - 46)
             self.text(attribute_labels[0].upper(), x + width - 30, top - 7, 5.2, "SheetBold", 24, GRAY)
             self.line(x + width - 30, top - 17, x + width - 6, top - 17)
 

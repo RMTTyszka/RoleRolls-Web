@@ -83,5 +83,18 @@ namespace RoleRollsPocketEdition.Creatures.Controllers
 
             return new UnprocessableEntityObjectResult(result);
         }
+
+        [RequirePermission(CampaignPermission.CreatureControl)]
+        [HttpPost("{creatureId}/level-up")]
+        public async Task<ActionResult<CreatureModel>> LevelUpAsync([FromRoute] Guid campaignId, [FromRoute] Guid creatureId)
+        {
+            var result = await _creatureService.LevelUpAsync(creatureId);
+            if (result.Validation == CreatureUpdateValidation.Ok)
+            {
+                return Ok(new CreatureModel(result.Creature));
+            }
+
+            return new UnprocessableEntityObjectResult(result);
+        }
     }
 }

@@ -31,6 +31,9 @@ Estas instruções valem para todo o repositório.
   livro antes de atualizar o PDF.
 - Ao alterar uma regra ou um campo impresso, regenere a ficha. A partir de
   `PocketEdition`, execute `powershell -NoProfile -File scripts/loh-ficha/gerar-ficha.ps1`.
+- O gerador lê os cabeçalhos das tabelas e das seções dos livros; não os
+  renomeie sem ajustar o gerador. Instruções de desenvolvimento ficam aqui, não
+  nos livros.
 - Preserve o gerador em `PocketEdition/scripts/loh-ficha/gerar_ficha.py`;
   regras devem ser lidas dos respectivos livros, sem fórmulas ou listas
   duplicadas no código de layout. Mantenha texto UTF-8 e fontes incorporadas

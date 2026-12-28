@@ -2,7 +2,6 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, UntypedFormGroup } from '@angular/forms';
 import { ItemModel } from '@app/campaigns/models/item-model';
 import { SubscriptionManager } from '@app/tokens/subscription-manager';
-import {CampaignSessionService} from '@app/campaign-session/campaign-session.service';
 import {CreatureDetailsService} from '@app/creatures/creature-details.service';
 import { ItemInstanceService } from '@app/services/itens/instances/item-instance.service';
 import {EquipableSlot} from '@app/models/itens/equipable-slot';
@@ -35,6 +34,7 @@ export class CreatureEquipmentSlotComponent {
   public item: ItemModel;
   @Input() public slot: string;
   @Input() public creatureForm: UntypedFormGroup;
+  @Input() public campaignId: string;
   private subscriptionManager = new SubscriptionManager();
 
   private get creatureId() {
@@ -42,7 +42,6 @@ export class CreatureEquipmentSlotComponent {
   }
   constructor(
     private itemInstanceService: ItemInstanceService,
-    private campaignDetailsService: CampaignSessionService,
     private creatureDetailsService: CreatureDetailsService,
   ) {
   }
@@ -67,7 +66,7 @@ export class CreatureEquipmentSlotComponent {
   }
 
   unequip(item: ItemModel) {
-    this.itemInstanceService.unequip(this.campaignDetailsService.campaign.id, this.creatureId,  EquipableSlot[this.slot as keyof typeof EquipableSlot])
+    this.itemInstanceService.unequip(this.campaignId, this.creatureId,  EquipableSlot[this.slot as keyof typeof EquipableSlot])
       .subscribe(() => {
         this.creatureDetailsService.refreshCreature.next(this.creatureId);
       });

@@ -75,6 +75,44 @@ public class CreatureLevelLimitsTests
         creature.Update(model).Validation.Should().Be(CreatureUpdateValidation.SkillPointsGreaterThanAllowed);
     }
 
+    [Fact]
+    public void LevelUpRaisesLevelAndLimits()
+    {
+        var creature = NewCreature();
+        var pool = creature.TotalSkillsPointsLimit;
+
+        creature.LevelUp().Validation.Should().Be(CreatureUpdateValidation.Ok);
+
+        creature.Level.Should().Be(2);
+        creature.MaxPointsPerSpecificSkill.Should().Be(4);
+        creature.TotalSkillsPointsLimit.Should().BeGreaterThan(pool);
+    }
+
+    [Fact]
+    public void LevelUpKeepsTheDamageAlreadyTaken()
+    {
+        var creature = NewCreature();
+        creature.FullRestore();
+        foreach (var vitality in creature.Vitalities)
+        {
+            vitality.Value -= 1;
+        }
+
+        creature.LevelUp();
+
+        creature.Vitalities.Should().OnlyContain(vitality => vitality.Value == vitality.MaxValue - 1);
+    }
+
+    [Fact]
+    public void LevelUpStopsAtTheMaximumLevel()
+    {
+        var creature = NewCreature();
+        creature.Level = Creature.MaxLevel;
+
+        creature.LevelUp().Validation.Should().Be(CreatureUpdateValidation.LevelGreaterThanAllowed);
+        creature.Level.Should().Be(Creature.MaxLevel);
+    }
+
     private static Creature NewCreature()
     {
         var creature = new BaseCreature(LandOfHeroesTemplate.Template, "limits").Creature;

@@ -18,6 +18,7 @@ import {NgForOf} from '@angular/common';
 })
 export class CreatureEquipmentComponent {
   @Input() public form: UntypedFormGroup;
+  @Input() public campaignId: string;
   public get slots() {
     return Object.keys(EquipableSlot).filter(key => isNaN(Number(key)));
   }
