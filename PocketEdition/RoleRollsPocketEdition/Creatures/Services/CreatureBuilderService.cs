@@ -9,7 +9,8 @@ namespace RoleRollsPocketEdition.Creatures.Services;
 public interface ICreatureBuilderService
 {
     Task<CreatureUpdateValidationResult> BuildCreature(Guid campaignId, CreatureModel creatureModel);
-    Task<List<CreatureUpdateValidationResult>> BuildCreatures(Guid campaignId, List<CreatureModel> creatureModels);
+    /// <summary>Copies of existing creatures, which keep their level and points even above today's limits.</summary>
+    Task<List<CreatureUpdateValidationResult>> BuildCopies(Guid campaignId, List<CreatureModel> creatureModels);
 }
 
 public class CreatureBuilderService : ICreatureBuilderService, ITransientDependency
@@ -46,7 +47,7 @@ public class CreatureBuilderService : ICreatureBuilderService, ITransientDepende
         return result;
 
     }
-    public async Task<List<CreatureUpdateValidationResult>> BuildCreatures(Guid campaignId, List<CreatureModel> creatureModels)
+    public async Task<List<CreatureUpdateValidationResult>> BuildCopies(Guid campaignId, List<CreatureModel> creatureModels)
     {
         var output = new List<CreatureUpdateValidationResult>();
         var ownerId = _currentUser.User.Id;
@@ -58,6 +59,7 @@ public class CreatureBuilderService : ICreatureBuilderService, ITransientDepende
         foreach (var creature in creatures)
         {
             var model = creatureModels.First(c => c.Id == creature.Id);
+            creature.CopyProgression(model);
             var result = creature.Update(model);
             if (result.Validation == CreatureUpdateValidation.Ok)
             {
