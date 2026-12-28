@@ -44,6 +44,23 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         public int MaxAttributePoints => 3 + Level / 6;
         public int MaxPointsPerSpecificSkill => 3 + Level - 1;
         public const int MaxLevel = 20;
+        private static readonly int[] AttributePointLevels = [6, 12, 18];
+        private const int AttributePointsPerGain = 2;
+        private int? _startingAttributePoints;
+
+        // What the campaign gives at level 1; 0 when it sets no budget.
+        [NotMapped]
+        public int StartingAttributePoints
+        {
+            get => _startingAttributePoints ?? Campaign?.CampaignTemplate?.TotalAttributePoints ?? 0;
+            set => _startingAttributePoints = value;
+        }
+
+        // Null when the total is free: monsters, and campaigns without a budget.
+        [NotMapped]
+        public int? AttributePointsLimit => Category == CreatureCategory.Hero && StartingAttributePoints > 0
+            ? StartingAttributePoints + AttributePointsPerGain * AttributePointLevels.Count(level => Level >= level)
+            : null;
         public int MinPointsPerSpecificSkill => 0;
 
         public CreatureCategory Category { get; set; }
@@ -97,6 +114,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
             creature.CampaignId = campaignId;
             creature.CreatureTemplateId = template.Id;
             creature.Category = creatureCategory;
+            creature.StartingAttributePoints = template.TotalAttributePoints;
             creature.IsTemplate = isTemplate;
             creature.Skills = creatureSkills;
             creature.Id = Guid.NewGuid();
@@ -119,6 +137,14 @@ namespace RoleRollsPocketEdition.Creatures.Entities
             }
 
             // Values already saved above a limit may stay as they are, but cannot be raised.
+            var requestedTotal = Attributes.Sum(attribute => creatureModel.Attributes
+                .First(attr => attr.AttributeTemplateId == attribute.AttributeTemplateId).Value);
+            if (requestedTotal > AttributePointsLimit && requestedTotal > Attributes.Sum(attribute => attribute.Points))
+            {
+                return new CreatureUpdateValidationResult(
+                    CreatureUpdateValidation.AttributePointsGreaterThanAllowed, "Attributes");
+            }
+
             foreach (var attribute in Attributes)
             {
                 var requested = creatureModel.Attributes

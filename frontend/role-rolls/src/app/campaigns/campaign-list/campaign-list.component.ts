@@ -3,6 +3,7 @@ import { Dialog } from 'primeng/dialog';
 import { Popover } from 'primeng/popover';
 import { AuthenticationService } from '../../authentication/services/authentication.service';
 import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Router } from '@angular/router';
 import {finalize, Observable} from 'rxjs';
 import { Campaign } from '../models/campaign';
@@ -27,7 +28,8 @@ import { ButtonModule } from 'primeng/button';
     CdkCopyToClipboard,
     GridComponent,
     InputGroupAddonModule,
-    ButtonModule
+    ButtonModule,
+    ConfirmDialog
   ],
   templateUrl: './campaign-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -149,8 +151,12 @@ export class CampaignListComponent {
 
   private delete(entity: CampaignView): void {
     this.confirmationService.confirm({
-      accept: () => this.service.delete(entity.id).subscribe(() => {}),
-      header: 'Confirm delete?',
+      key: 'campaign-delete',
+      header: `Delete ${entity.name}?`,
+      message: 'The campaign and everything in it will be removed. This cannot be undone.',
+      acceptLabel: 'Delete',
+      rejectLabel: 'Cancel',
+      accept: () => this.service.delete(entity.id).subscribe(() => this.refreshGrid.next()),
     });
   }
 

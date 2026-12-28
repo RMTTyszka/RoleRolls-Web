@@ -19,7 +19,12 @@
       <p-tabpanel value="general">
         <p-panel [toggleable]="true" [collapsed]=false>
           <ng-template #header class="flex justify-between items-center w-full">
-            <span class="text-lg font-semibold">Attributes</span>
+            <span class="text-lg font-semibold">
+              Attributes
+              <span *ngIf="creature.attributePointsLimit != null" class="ml-2 text-sm opacity-80">
+                {{ usedAttributePoints }}/{{ creature.attributePointsLimit }}
+              </span>
+            </span>
           </ng-template>
           <div formArrayName="attributes">
             <div *ngFor="let attribute of attributes.controls; let i=index">

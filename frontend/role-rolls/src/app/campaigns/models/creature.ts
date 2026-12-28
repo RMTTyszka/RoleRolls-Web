@@ -20,6 +20,7 @@ export class Creature implements Entity {
   public ownerId!: string;
   public level!: number;
   public maxAttributePoints!: number;
+  public attributePointsLimit?: number | null;
   public isTemplate!: boolean;
   public totalSkillsPoints!: number;
   public maxPointsPerSpecificSkill!: number;

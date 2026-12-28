@@ -113,6 +113,60 @@ public class CreatureLevelLimitsTests
         creature.Level.Should().Be(Creature.MaxLevel);
     }
 
+    [Theory]
+    [InlineData(1, 12)]
+    [InlineData(5, 12)]
+    [InlineData(6, 14)]
+    [InlineData(12, 16)]
+    [InlineData(18, 18)]
+    public void HeroesGainTwoAttributePointsAtSixTwelveAndEighteen(int level, int limit)
+    {
+        var creature = NewCreature();
+        creature.Level = level;
+
+        creature.AttributePointsLimit.Should().Be(limit);
+    }
+
+    [Fact]
+    public void MonstersHaveNoAttributeBudget()
+    {
+        var creature = NewCreature();
+        creature.Category = CreatureCategory.Monster;
+
+        creature.AttributePointsLimit.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(2, CreatureUpdateValidation.Ok)]
+    [InlineData(3, CreatureUpdateValidation.AttributePointsGreaterThanAllowed)]
+    public void UpdateHoldsTheHeroToTheAttributeBudget(int raised, CreatureUpdateValidation expected)
+    {
+        var creature = NewCreature();
+        creature.Level = 6;
+        foreach (var attribute in creature.Attributes)
+        {
+            attribute.Points = 2;
+        }
+
+        var model = new CreatureModel(creature);
+        for (var i = 0; i < raised; i++)
+        {
+            model.Attributes[i].Value = 3;
+        }
+
+        creature.Update(model).Validation.Should().Be(expected);
+    }
+
+    [Fact]
+    public void UpdateAllowsMovingPointsWhileAlreadyOverTheBudget()
+    {
+        var creature = NewCreature();
+        var model = new CreatureModel(creature);
+        model.Attributes[0].Value = 2;
+
+        creature.Update(model).Validation.Should().Be(CreatureUpdateValidation.Ok);
+    }
+
     private static Creature NewCreature()
     {
         var creature = new BaseCreature(LandOfHeroesTemplate.Template, "limits").Creature;

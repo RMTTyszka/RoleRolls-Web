@@ -31,6 +31,7 @@ namespace RoleRollsPocketEdition.Creatures.Models
             TotalSkillsPoints = creature.TotalSkillsPointsLimit;
             MaxPointsPerSpecificSkill = creature.MaxPointsPerSpecificSkill;
             MaxAttributePoints = creature.MaxAttributePoints;
+            AttributePointsLimit = creature.AttributePointsLimit;
             MinPointsPerSpecificSkill = creature.MinPointsPerSpecificSkill;
         }
 
@@ -59,6 +60,7 @@ namespace RoleRollsPocketEdition.Creatures.Models
         public int TotalSkillsPoints { get; set; }
         public int MaxPointsPerSpecificSkill { get; set; }
         public int MaxAttributePoints { get; set; }
+        public int? AttributePointsLimit { get; set; }
     }
 }
 

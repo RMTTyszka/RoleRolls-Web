@@ -103,6 +103,7 @@ public class LandOfHeroesLoader : IStartupTask
 
             templateFromDb.Name = templateFromCode.Name;
             templateFromDb.Default = templateFromCode.Default;
+            templateFromDb.TotalAttributePoints = templateFromCode.TotalAttributePoints;
             templateFromDb.IniciativePropertyId = templateFromCode.IniciativePropertyId;
             templateFromDb.ItemConfiguration = itemConfiguration;
             templateFromDb.DamageTypes = damageTypes;

@@ -185,7 +185,7 @@ export class CampaignsService {
     return this.http.get<Creature>(`${this.completePath}/${campaignId}/creatures/${creatureId}`);
   }
   public instantiateNewCreature(campaignId: string, creatureType: CreatureCategory):  Observable<Creature> {
-    const params = new HttpParams().set('creatureType', creatureType)
+    const params = new HttpParams().set('creatureCategory', creatureType)
     return this.http.get<Creature>(`${this.completePath}/${campaignId}/creatures/new`, {
       params
     }, );

@@ -46,6 +46,9 @@ Portanto, o teto é `3` nos níveis 1–5, `4` nos níveis 6–11, `5` nos níve
 atributo. A campanha, porém, define o total de pontos, o mínimo e outras regras
 de criação.
 
+Nos níveis 6, 12 e 18, a criatura ganha `2` pontos de atributo para distribuir,
+sem passar do teto.
+
 No Land of Heroes, por exemplo, a personagem distribui exatamente `12` pontos
 entre seis atributos, com mínimo `1` e máximo `3` no nível 1. Consulte o
 [Livro de Campanha do Land of Heroes](land-of-heroes/livro-de-regras.md) para
