@@ -5,7 +5,9 @@ namespace RoleRollsPocketEdition.Creatures.Entities;
 
 public record PropertyInput(
     Property? Property,
-    Property? OverriderAttribute = null
+    Property? OverriderAttribute = null,
+    // The property is being tested by itself, instead of feeding an attack, evasion, block or formula.
+    bool IsTest = false
 );
 
 public partial class Creature
@@ -50,7 +52,7 @@ public partial class Creature
                 break;
         }
 
-        ApplyBonuses(result, property);
+        ApplyBonuses(result, property, input.IsTest);
         return result;
     }
 
@@ -170,10 +172,13 @@ public partial class Creature
         }
     }
 
-    private void ApplyBonuses(PropertyValue result, Property property)
+    private void ApplyBonuses(PropertyValue result, Property property, bool isTest)
     {
-        result.AddBonusValue(GetTotalBonus(BonusApplication.Property, BonusType.Advantage, property));
-        result.AddBonusBonus(GetTotalBonus(BonusApplication.Property, BonusType.Buff, property));
+        // Race/type and class bonuses count only in a test of the attribute or skill itself. They do not
+        // reach specialties, attacks, evasion, block or formulas.
+        var bonuses = isTest && property.Type is PropertyType.Attribute or PropertyType.Skill ? AllBonuses : Bonuses;
+        result.AddBonusValue(GetTotalBonus(bonuses, BonusApplication.Property, BonusType.Advantage, property));
+        result.AddBonusBonus(GetTotalBonus(bonuses, BonusApplication.Property, BonusType.Buff, property));
     }
 }
 

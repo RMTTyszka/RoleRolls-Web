@@ -174,6 +174,9 @@ As raças disponíveis para personagens são:
 Orc e Goblin podem ser aliados ou inimigos. Elfo, Humano, Anão e Halfling são
 aliados.
 
+Os bônus de raça e de arquétipo valem só no teste direto, como explica o
+[Livro de Regras do RoleRolls](../livro-de-regras.md).
+
 O bestiário inicial contém:
 
 | Tipo | Descrição de uso |

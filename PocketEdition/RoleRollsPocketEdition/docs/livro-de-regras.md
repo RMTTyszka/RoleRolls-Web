@@ -72,6 +72,11 @@ ligado.
 Uma personagem com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
 de bônus de equipamento e condições.
 
+### Bônus de raça e de arquétipo
+
+Os bônus de raça e de arquétipo valem só no teste direto do atributo ou da
+perícia. Eles não entram nas especialidades, como ataque e Evasão.
+
 ### Defesas
 
 Uma defesa é o valor que uma ação ofensiva precisa alcançar ou superar. A

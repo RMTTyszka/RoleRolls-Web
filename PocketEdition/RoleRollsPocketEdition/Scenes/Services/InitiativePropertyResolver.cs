@@ -8,7 +8,7 @@ public static class InitiativePropertyResolver
     public static int GetValue(Creature creature, Guid propertyId)
     {
         var propertyType = ResolveType(creature, propertyId);
-        return creature.GetPropertyValue(new PropertyInput(new Property(propertyId, propertyType))).Total;
+        return creature.GetPropertyValue(new PropertyInput(new Property(propertyId, propertyType), IsTest: true)).Total;
     }
 
     private static PropertyType ResolveType(Creature creature, Guid propertyId)

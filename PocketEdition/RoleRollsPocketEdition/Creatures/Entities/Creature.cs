@@ -308,7 +308,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
             bool hidden = false,
             string? description = null)
         {
-            var propertyValue = GetPropertyValue(new PropertyInput(property, overrideAttribute));
+            var propertyValue = GetPropertyValue(new PropertyInput(property, overrideAttribute, IsTest: true));
             return ExecuteRollWithValue(
                 propertyValue.Total,
                 0,
@@ -701,10 +701,10 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         }
 
 
-        public int GetTotalBonus(BonusApplication bonusApplication, BonusType type, Property? property)
+        private static int GetTotalBonus(IEnumerable<Bonus> bonuses, BonusApplication bonusApplication,
+            BonusType type, Property? property)
         {
-            var bonuses = this.GetBonus(bonusApplication, type, property);
-            return bonuses.SumBonus(bonusApplication, property);
+            return bonuses.Where(bonus => bonus.Type == type).ToList().SumBonus(bonusApplication, property);
         }
 
 

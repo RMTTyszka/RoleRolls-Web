@@ -119,7 +119,8 @@ namespace RoleRollsPocketEdition.Creatures.Services
         {
             var creature = await _creatureRepository.GetFullCreature(creatureId);
             var propertyValue = creature.GetPropertyValue(new PropertyInput(
-                input.Property
+                input.Property,
+                IsTest: true
             ));            var simulation = _simulationService.GetDc(propertyValue.Total, 0,
                 input.ExpectedChance, _diceRoller);
             return simulation;
