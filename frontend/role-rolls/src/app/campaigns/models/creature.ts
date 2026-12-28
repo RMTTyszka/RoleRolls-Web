@@ -19,6 +19,7 @@ export class Creature implements Entity {
   public equipment: Equipment = new Equipment();
   public ownerId!: string;
   public level!: number;
+  public maxAttributePoints!: number;
   public isTemplate!: boolean;
   public totalSkillsPoints!: number;
   public maxPointsPerSpecificSkill!: number;

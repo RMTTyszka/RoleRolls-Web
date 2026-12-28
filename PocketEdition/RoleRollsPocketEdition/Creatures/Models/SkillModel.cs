@@ -17,13 +17,13 @@ namespace RoleRollsPocketEdition.Creatures.Models
         {
         }
 
-        public SkillModel(Skill skill)
+        public SkillModel(Skill skill, int level)
         {
             Id = skill.Id;
             Name = skill.Name;
             SkillTemplateId = skill.SkillTemplateId;
             SpecificSkills = skill.SpecificSkills.Select(minorSkill => new SpecificSkillModel(minorSkill)).ToList();
-            PointsLimit = skill.PointsLimit;
+            PointsLimit = skill.PointsLimit(level);
             UsedPoints = skill.UsedPoints;
         }
     }

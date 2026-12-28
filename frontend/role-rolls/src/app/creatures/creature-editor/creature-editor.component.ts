@@ -130,8 +130,25 @@ export class CreatureEditorComponent {
   public getSpecificSkillMax(skill: FormGroup, specificSkill: FormGroup): number {
     const maxPer = Number(this.creature?.maxPointsPerSpecificSkill ?? this.form?.get('maxPointsPerSpecificSkill')?.value ?? 0);
     const current = Number(specificSkill?.get('points')?.value ?? 0);
-    const remaining = Math.max(this.remainingSkillPoints, 0);
+    const remaining = Math.max(this.getSkillPointsLimit(skill) - this.getSkillUsedPoints(skill), 0);
     return Math.min(maxPer, current + remaining);
+  }
+
+  public getSkillPointsLimit(skill: FormGroup): number {
+    return Number(skill.get('pointsLimit')?.value ?? 0);
+  }
+
+  public getSkillUsedPoints(skill: AbstractControl): number {
+    return ((skill.get('specificSkills') as FormArray)?.controls ?? [])
+      .map((c: AbstractControl) => Number(c.get('points')?.value) || 0)
+      .reduce((prev: number, cur: number) => prev + cur, 0);
+  }
+
+  public getAttributeMax(attribute: AbstractControl): number {
+    // An attribute already saved above the cap keeps its value.
+    const saved = this.creature.attributes
+      .find(a => a.attributeTemplateId === attribute.get('attributeTemplateId')?.value);
+    return Math.max(this.creature.maxAttributePoints, Number(saved?.value ?? 0));
   }
 
   ngOnDestroy(): void {
@@ -159,49 +176,29 @@ export class CreatureEditorComponent {
       (skill.get('specificSkills') as FormArray).controls.forEach(specificSkill => {
         specificSkill.get('name').disable();
         // specificSkill.get('points').setValidators([Validators.max(3),  Validators.min(-1)]);
+        let previous = Number(specificSkill.get('points').value) || 0;
         this.subscriptionManager.add(specificSkill.get('name').value, specificSkill.get('points').valueChanges.subscribe((val) => {
-  const v = Number(val ?? 0);
+          const value = Number(val) || 0;
+          let clamped = value;
 
-  // Total limit (from form or creature)
-  const rawLimit = this.form.get('totalSkillsPoints')?.value;
-  const limitSource = (rawLimit === '' || rawLimit === null || rawLimit === undefined)
-    ? this.creature.totalSkillsPoints
-    : rawLimit;
-  const totalLimit = Number(limitSource);
+          // Points belong to their skill. A skill already saved above its limit can go down, not up.
+          const overflow = this.getSkillUsedPoints(skill) - this.getSkillPointsLimit(skill);
+          if (value > previous && overflow > 0) {
+            clamped = Math.max(previous, value - overflow);
+          }
+          if (clamped > previous) {
+            clamped = Math.min(clamped, Math.max(previous, this.creature.maxPointsPerSpecificSkill));
+          }
+          clamped = Math.max(clamped, this.creature.minPointsPerSpecificSkill);
 
-  // Sum used AFTER this change (replace this control's value with v)
-  const allSkills = (this.form.get('skills') as FormArray<FormGroup>).controls;
-  const totalUsedAfter = allSkills
-    .flatMap((s: FormGroup) => (s.get('specificSkills') as FormArray).controls)
-    .map((c: AbstractControl) => {
-      if (c === specificSkill) {
-        return Number.isFinite(v) ? v : 0;
-      }
-      const n = Number(c.get('points')?.value);
-      return Number.isFinite(n) ? n : 0;
-    })
-    .reduce((prev: number, cur: number) => prev + cur, 0);
+          if (clamped !== value) {
+            specificSkill.get('points').setValue(clamped, { emitEvent: false });
+          }
+          previous = clamped;
 
-  let clamped = v;
-
-  // Reduce the edited value by overflow so remaining never goes below zero
-  const overflow = totalUsedAfter - totalLimit;
-  if (overflow > 0) {
-    clamped = v - overflow;
-  }
-
-  // Per-specific caps and minimum
-  const maxPer = Number(this.creature?.maxPointsPerSpecificSkill ?? this.form?.get('maxPointsPerSpecificSkill')?.value ?? 0);
-  if (clamped > maxPer) { clamped = maxPer; }
-  if (clamped < this.creature.minPointsPerSpecificSkill) { clamped = this.creature.minPointsPerSpecificSkill; }
-
-  if (clamped !== v) {
-    specificSkill.get('points').setValue(clamped, { emitEvent: false });
-  }
-
-  this.setRemainingPoints(skill as FormGroup);
-  skill.get('usedPoints').updateValueAndValidity();
-}));
+          this.setRemainingPoints(skill);
+          skill.get('usedPoints').updateValueAndValidity();
+        }));
       });
     });
     this.buildSkills();

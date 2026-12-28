@@ -175,8 +175,6 @@ public partial class Creature
         result.AddBonusValue(GetTotalBonus(BonusApplication.Property, BonusType.Advantage, property));
         result.AddBonusBonus(GetTotalBonus(BonusApplication.Property, BonusType.Buff, property));
     }
-
-    private int MaxAttributePoints => 4 + Level / 6;
 }
 
 

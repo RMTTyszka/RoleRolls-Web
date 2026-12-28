@@ -23,7 +23,7 @@
                 <div class="p-inputgroup">
                   <input type="text" pInputText formControlName="name">
                   <p-inputgroup-addon>
-                    <p-inputnumber formControlName="value"></p-inputnumber>
+                    <p-inputnumber formControlName="value" [max]="getAttributeMax(attribute)"></p-inputnumber>
                   </p-inputgroup-addon>
                 </div>
               </div>
@@ -47,8 +47,8 @@
                         <input type="text" pInputText placeholder="Name" formControlName="name" required>
                       </div>
                       <div class="flex items-center gap-2 w-1/3">
-                        <span>{{ remainingSkillPoints }}</span>
-                        <span class="opacity-70 text-sm">/ {{ totalSkillPoints }}</span>
+                        <span>{{ getSkillUsedPoints(skill) }}</span>
+                        <span class="opacity-70 text-sm">/ {{ getSkillPointsLimit(skill) }}</span>
                       </div>
                     </div>
                   </ng-template>

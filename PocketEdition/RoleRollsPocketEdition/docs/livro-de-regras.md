@@ -321,8 +321,6 @@ desarmado conta como arma média de uma mão, sem bônus de nível de arma.
 <!--
 GripTypes ocultos temporariamente na apresentação do livro. Preserve estes
 valores para reativação; o enum, os cálculos e os itens existentes não mudam.
-Antes de reativar, rebalanceie arma pesada de uma mão e média de duas mãos: com
-Sorte I em média × média, elas saíram da faixa entre média e pesada.
 Cada categoria de escudo usa a empunhadura equivalente.
 
 | Empunhadura efetiva | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
@@ -344,12 +342,11 @@ O bônus de dano por acerto é:
 ```text
 bônus de dano por acerto = bônus fixo da empunhadura
   + (bônus da empunhadura por nível × nível do atacante)
-  + propriedade de dano da campanha, se configurada
+  + propriedade de dano da campanha
 ```
 
-A campanha pode definir uma propriedade de dano para cada categoria de arma,
-corpo a corpo e à distância. Land of Heroes não define nenhuma: nela, o dano
-depende somente da empunhadura, do nível e dos excessos.
+Cada campanha diz se soma alguma propriedade ao dano. Land of Heroes não soma
+nenhuma.
 
 Para cada acerto:
 
@@ -384,12 +381,9 @@ bloqueio = bloqueio-base
 
 ### Sorte por arma e armadura
 
-Durante o ataque básico e a Esquiva, a categoria da arma do atacante pode
-alterar a Sorte da rolagem conforme a armadura do defensor. A matriz usa a
-categoria da arma, não a empunhadura. Todas as combinações ausentes são
-neutras. Toda arma tem Sorte I contra a armadura do mesmo peso. A arma média
-não tem Azar contra nenhuma armadura; escudos e armas sem categoria não alteram
-a Sorte.
+No ataque básico e na Esquiva, a arma do atacante pode ganhar Sorte ou Azar
+conforme a armadura do defensor. Vale o peso da arma, não a empunhadura. Escudos
+não mudam a Sorte.
 
 | Arma | Armadura leve | Armadura média | Armadura pesada | Sem armadura |
 |---|---|---|---|---|
@@ -466,6 +460,7 @@ bônus de Esquiva = total da especialidade defensiva
   + bônus da armadura
   + nível do peitoral / 2
   + Bônus de Esquiva
+  − 1
 
 resultado de Esquiva = d20 + bônus de Esquiva
 ```
@@ -473,6 +468,8 @@ resultado de Esquiva = d20 + bônus de Esquiva
 O peitoral é o item que fornece o bônus de nível de Esquiva. A armadura não
 fornece Sorte própria. No Land of Heroes, a especialidade defensiva é
 Evasão.
+
+Na Esquiva rolada pelo defensor, sempre tire `1` do resultado de cada dado.
 
 Um resultado de Esquiva maior que a Dificuldade evita uma tentativa. O empate
 favorece o atacante, conta para formar um acerto e gera excesso `0`. Um resultado
@@ -494,10 +491,10 @@ efeito somam `3`, portanto seu bônus ofensivo total é `7`. O defensor rola
 quatro d20 de Esquiva contra Dificuldade `17`.
 
 Uma personagem com Agilidade `3`, Evasão `2` e armadura leve possui bônus de
-Esquiva `7`: `5` da especialidade e `+2` da armadura. Ela rola `20`, `15`,
-`12` e `8`, obtendo `27`, `22`, `19` e `15`.
+Esquiva `6`: `5` da especialidade, `+2` da armadura e `−1`. Ela rola `20`, `15`,
+`12` e `8`, obtendo `26`, `21`, `18` e `14`.
 
-Os três primeiros resultados evitam tentativas. O quarto gera excesso `2`. A
+Os três primeiros resultados evitam tentativas. O quarto gera excesso `3`. A
 empunhadura média de uma mão exige dois excessos para formar um acerto, então o
 ataque termina sem dano. Se duas falhas produzirem excessos `5` e `2`, elas
 formam um acerto com excesso total `7` antes de aplicar bônus de dano e

@@ -12,6 +12,8 @@ namespace RoleRollsPocketEdition.Creatures.Entities;
 
 public partial class Creature
 {
+    // A tie hits the defender too, so this -1 makes a defender's roll match the normal attack exactly
+    // (defender's 1 is the attacker's 20). Without it, players would be hit less when the monster attacks.
     private const int EvasionPenalty = 1;
 
     public EvadeResult Evade(Creature attacker, EvadeCommand input, IDiceRoller diceRoller)

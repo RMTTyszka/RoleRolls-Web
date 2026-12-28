@@ -466,7 +466,7 @@ public class LandOfHeroesAdminLoader : IStartupTask
         {
             attribute.Creature = creature;
             attribute.Points = seed.AttributePoints.TryGetValue(attribute.AttributeTemplateId, out var points)
-                ? Math.Clamp(points, 1, 4)
+                ? Math.Clamp(points, 1, creature.MaxAttributePoints)
                 : 1;
         }
 
@@ -532,7 +532,7 @@ public class LandOfHeroesAdminLoader : IStartupTask
 
         foreach (var skill in creature.Skills)
         {
-            var remainingSkillPoints = skill.PointsLimit;
+            var remainingSkillPoints = skill.PointsLimit(creature.Level);
 
             foreach (var specificSkill in skill.SpecificSkills)
             {

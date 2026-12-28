@@ -17,7 +17,7 @@ namespace RoleRollsPocketEdition.Creatures.Models
             OwnerId = creature.OwnerId;
             Attributes = creature.Attributes.Select(attribute => new AttributeModel(attribute))
                 .OrderBy(a => a.Name).ToList();        
-            Skills = creature.Skills.Select(skill => new SkillModel(skill))
+            Skills = creature.Skills.Select(skill => new SkillModel(skill, creature.Level))
                 .OrderBy(a => a.Name).ToList();
             Vitalities = creature.Vitalities.Select(vitality => new VitalityModel(vitality, creature))
                 .OrderBy(a => a.Name).ToList();         
@@ -28,9 +28,9 @@ namespace RoleRollsPocketEdition.Creatures.Models
             Category = creature.Category;
             Inventory = InventoryModel.FromCreature(creature);
             Equipment = EquipmentModel.FromCreature(creature);
-            // TotalSkillsPoints equals the sum of each Skill's PointsLimit, stored in Creature.TotalSkillsPointsLimit
             TotalSkillsPoints = creature.TotalSkillsPointsLimit;
             MaxPointsPerSpecificSkill = creature.MaxPointsPerSpecificSkill;
+            MaxAttributePoints = creature.MaxAttributePoints;
             MinPointsPerSpecificSkill = creature.MinPointsPerSpecificSkill;
         }
 
@@ -58,6 +58,7 @@ namespace RoleRollsPocketEdition.Creatures.Models
 
         public int TotalSkillsPoints { get; set; }
         public int MaxPointsPerSpecificSkill { get; set; }
+        public int MaxAttributePoints { get; set; }
     }
 }
 

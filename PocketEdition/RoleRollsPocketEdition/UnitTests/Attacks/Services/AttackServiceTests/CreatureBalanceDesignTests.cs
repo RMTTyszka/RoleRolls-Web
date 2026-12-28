@@ -852,8 +852,8 @@ public class CreatureBalanceDesignTests
     {
         var bonus = 0;
         if (level >= 6) bonus++;
-        if (level >= 11) bonus++;
-        if (level >= 16) bonus++;
+        if (level >= 12) bonus++;
+        if (level >= 18) bonus++;
         return initialAttributePoints + bonus;
     }
 

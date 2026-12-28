@@ -15,7 +15,7 @@ Registrar como a progressao funciona de fato hoje e como os testes usam uma prog
 ## Assumido por testes/balance
 
 - A progressao de simulacao dos testes distribui pontos manualmente ao longo dos niveis.
-- Os atributos sobem em `6`, `11` e `16`.
+- Os atributos sobem em `6`, `12` e `18`.
 - As pericias gerais e as especializacoes sobem em `4`, `8` e `12`.
 - Essa progressao e parte importante das curvas de chance, dano e viabilidade estudadas nos testes.
 
@@ -36,5 +36,5 @@ Registrar como a progressao funciona de fato hoje e como os testes usam uma prog
 
 - teto por especializacao: `3 + Level - 1`
 - piso por especializacao: `0`
-- teto por atributo: `4 + Level / 6`
-- limite interno da pericia geral: `3 + numero de especializacoes - 1`
+- teto por atributo: `3 + Level / 6`
+- reserva de pontos de cada pericia: `2 + E + (Level - 1) * teto(E / 3)`, onde `E` = numero de especializacoes

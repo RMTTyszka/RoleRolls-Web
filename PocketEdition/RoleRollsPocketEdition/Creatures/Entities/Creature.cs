@@ -39,7 +39,9 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         public bool IsTemplate { get; set; }
         
         [NotMapped]
-        public int TotalSkillsPointsLimit => Skills?.Sum(s => s.PointsLimit) ?? 0;
+        public int TotalSkillsPointsLimit => Skills?.Sum(s => s.PointsLimit(Level)) ?? 0;
+        [NotMapped]
+        public int MaxAttributePoints => 3 + Level / 6;
         public int MaxPointsPerSpecificSkill => 3 + Level - 1;
         public int MinPointsPerSpecificSkill => 0;
 
@@ -110,47 +112,60 @@ namespace RoleRollsPocketEdition.Creatures.Entities
 
         public CreatureUpdateValidationResult Update(CreatureModel creatureModel)
         {
-            if (Valid(creatureModel))
+            if (!Valid(creatureModel))
             {
-                Name = creatureModel.Name;
-                foreach (var attribute in Attributes)
-                {
-                    var updatedAttribute = creatureModel.Attributes.First(attr =>
-                        attr.AttributeTemplateId == attribute.AttributeTemplateId);
-                    attribute.Update(updatedAttribute);
-                }
-
-                // Validate global minor skills points
-                var allUpdatedSpecifics = creatureModel.Skills.SelectMany(s => s.SpecificSkills).ToList();
-                var totalRequested = allUpdatedSpecifics.Sum(ms => ms.Points);
-                if (totalRequested > TotalSkillsPointsLimit)
-                {
-                    return new CreatureUpdateValidationResult(CreatureUpdateValidation.SkillPointsGreaterThanAllowed,
-                        "Skills");
-                }
-                foreach (var s in allUpdatedSpecifics)
-                {
-                    if (s.Points > MaxPointsPerSpecificSkill || s.Points < MinPointsPerSpecificSkill)
-                    {
-                        return new CreatureUpdateValidationResult(CreatureUpdateValidation.SkillPointsGreaterThanAllowed,
-                            "SpecificSkills");
-                    }
-                }
-
-                foreach (var skill in Skills)
-                {
-                    var updatedSkill = creatureModel.Skills.First(sk => sk.SkillTemplateId == skill.SkillTemplateId);
-                    var result = skill.Update(updatedSkill);
-                    if (result.Validation != CreatureUpdateValidation.Ok)
-                    {
-                        return result;
-                    }
-                }
-
-                return new CreatureUpdateValidationResult(CreatureUpdateValidation.Ok, null);
+                return new CreatureUpdateValidationResult(CreatureUpdateValidation.InvalidModel, null);
             }
 
-            return new CreatureUpdateValidationResult(CreatureUpdateValidation.InvalidModel, null);
+            // Values already saved above a limit may stay as they are, but cannot be raised.
+            foreach (var attribute in Attributes)
+            {
+                var requested = creatureModel.Attributes
+                    .First(attr => attr.AttributeTemplateId == attribute.AttributeTemplateId).Value;
+                if (requested > MaxAttributePoints && requested > attribute.Points)
+                {
+                    return new CreatureUpdateValidationResult(
+                        CreatureUpdateValidation.AttributePointsGreaterThanAllowed, attribute.Name);
+                }
+            }
+
+            foreach (var skill in Skills)
+            {
+                var updatedSkill = creatureModel.Skills.First(sk => sk.SkillTemplateId == skill.SkillTemplateId);
+                var requested = updatedSkill.SpecificSkills.Sum(specific => specific.Points);
+                if (requested > skill.PointsLimit(Level) && requested > skill.UsedPoints)
+                {
+                    return new CreatureUpdateValidationResult(CreatureUpdateValidation.SkillPointsGreaterThanAllowed,
+                        skill.Name);
+                }
+
+                if (updatedSkill.SpecificSkills.Any(specific =>
+                        specific.Points > MaxPointsPerSpecificSkill || specific.Points < MinPointsPerSpecificSkill))
+                {
+                    return new CreatureUpdateValidationResult(CreatureUpdateValidation.SkillPointsGreaterThanAllowed,
+                        "SpecificSkills");
+                }
+            }
+
+            Name = creatureModel.Name;
+            foreach (var attribute in Attributes)
+            {
+                var updatedAttribute = creatureModel.Attributes.First(attr =>
+                    attr.AttributeTemplateId == attribute.AttributeTemplateId);
+                attribute.Update(updatedAttribute);
+            }
+
+            foreach (var skill in Skills)
+            {
+                var updatedSkill = creatureModel.Skills.First(sk => sk.SkillTemplateId == skill.SkillTemplateId);
+                var result = skill.Update(updatedSkill);
+                if (result.Validation != CreatureUpdateValidation.Ok)
+                {
+                    return result;
+                }
+            }
+
+            return new CreatureUpdateValidationResult(CreatureUpdateValidation.Ok, null);
         }
 
         private bool Valid(CreatureModel creatureModel)
@@ -698,7 +713,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         {
             var specificSkill = SpecificSkills.First(s => s.Id == specificSkillId);
             var skill = specificSkill.Skill;
-            if (specificSkill.Points < skill.PointsLimit)
+            if (specificSkill.Points < MaxPointsPerSpecificSkill && skill.UsedPoints < skill.PointsLimit(Level))
             {
                 specificSkill.Points += 1;
             }
@@ -706,7 +721,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         public void AddPointToSkill(Guid skillId)
         {
             var skill = Skills.First(s => s.Id == skillId);
-            if (skill.Points < skill.PointsLimit)
+            if (skill.Points < skill.PointsLimit(Level))
             {
                 skill.Points += 1;
             }

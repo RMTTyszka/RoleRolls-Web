@@ -24,7 +24,7 @@ namespace RoleRollsPocketEdition.Templates.Entities
         public string ArchetypeTitle { get; set; } = "";
         public Guid? IniciativePropertyId { get; set; }
 
-        public int MaxAttributePoints => 5;
+        public int MaxAttributePoints => 3; // level 1; see Creature.MaxAttributePoints
 
         // 5 + 4 + 3 + 2 + 2 + 1 = 17
         public int TotalAttributePoints { get; set; }

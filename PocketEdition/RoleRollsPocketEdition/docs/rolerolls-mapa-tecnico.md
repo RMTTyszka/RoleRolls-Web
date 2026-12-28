@@ -248,7 +248,7 @@ Se a mudança for `como fórmulas leem propriedades, nível ou equipamento`, o h
 - `Creatures/Entities/Creature.cs`
   `Level`, `LevelUp()`, `AddPointToAttribute()`, `AddPointToSkill()`, `AddPointToSpecificSkill()`.
 - `Creatures/Entities/CreaturePropertyResolver.cs`
-  `MaxAttributePoints` atual.
+  Leitura de propriedades. O teto de atributo fica em `Creature.MaxAttributePoints`.
 - `Templates/Entities/CampaignTemplate.cs`
   `MaxAttributePoints` e `TotalAttributePoints` do template.
 - `Templates/Dtos/CampaignTemplateModel.cs`
