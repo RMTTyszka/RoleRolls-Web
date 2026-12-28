@@ -58,6 +58,8 @@ export class CreatureTypeEditorComponent {
       name: '',
       bonuses: [],
       description: '',
+      canBeAlly: false,
+      canBeEnemy: false,
     });
 
     this.form = getAsForm(this.creatureType());

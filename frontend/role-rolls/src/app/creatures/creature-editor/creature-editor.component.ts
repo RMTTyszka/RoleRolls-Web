@@ -12,7 +12,7 @@ import {
   ValidationErrors,
   ValidatorFn
 } from '@angular/forms';
-import { Creature } from '@app/campaigns/models/creature';
+import { Creature, CreatureOption } from '@app/campaigns/models/creature';
 import { Inventory } from '@app/campaigns/models/inventory';
 import { Equipment } from '@app/campaigns/models/equipment';
 import { SubscriptionManager } from '@app/tokens/subscription-manager';
@@ -40,6 +40,9 @@ import {
 } from '@app/components/property-by-id-selector/property-by-id-selector.component';
 import { PropertyType } from '@app/campaigns/models/propertyType';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
+import { Select } from 'primeng/select';
+import { CreatureTypesService } from '@services/creature-types/creature-types.service';
+import { ArchetypesService } from '@services/archetypes/archetypes.service';
 
 @Component({
   selector: 'rr-creature-editor',
@@ -57,6 +60,7 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
     InputGroupAddonModule,
     ButtonModule,
     ConfirmDialog,
+    Select,
   ],
   templateUrl: './creature-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -88,6 +92,8 @@ export class CreatureEditorComponent {
     public messageService: MessageService,
     public creatureDetailsService: CreatureDetailsService,
     private confirmationService: ConfirmationService,
+    private creatureTypesService: CreatureTypesService,
+    private archetypesService: ArchetypesService,
   ) {
     this.campaign = config.data.campaign;
     this.editorAction = config.data.action;
@@ -110,6 +116,8 @@ export class CreatureEditorComponent {
   public readOnly: boolean;
 
   public levelingUp = false;
+  public creatureTypeOptions: CreatureOption[] = [];
+  public archetypeOptions: CreatureOption[] = [];
 
   private subscriptionManager = new SubscriptionManager();
 
@@ -199,6 +207,8 @@ export class CreatureEditorComponent {
       this.creature = await this.campaignService.getCreature(this.campaign.id, this.creatureId).toPromise();
     }
     this.form = getAsForm(this.creature);
+    this.form.setControl('creatureType', new FormControl(this.creature.creatureType ?? null));
+    this.form.setControl('archetype', new FormControl(this.creature.archetype ?? null));
     this.attributes.controls.forEach(attribute => {
       attribute.get('name').disable();
     });
@@ -244,8 +254,42 @@ export class CreatureEditorComponent {
     if (this.readOnly) {
       this.form.disable();
     }
+    this.lockChosen();
     this.subscribeToRefreshCreature();
     this.loaded = true;
+    await this.loadOptions();
+  }
+
+  // Once saved, the race/type and the class cannot be changed.
+  private lockChosen(): void {
+    if (this.creature.creatureType) {
+      this.form.get('creatureType').disable();
+    }
+    if (this.creature.archetype) {
+      this.form.get('archetype').disable();
+    }
+  }
+
+  // The server only lists the content of the campaign: base and active expansions.
+  private async loadOptions(): Promise<void> {
+    const templateId = this.campaign.campaignTemplate?.id ?? this.campaign.campaignTemplateId;
+    const query = { campaignId: this.campaign.id, skipCount: 0, maxResultCount: 1000 };
+    const [creatureTypes, archetypes] = await Promise.all([
+      firstValueFrom(this.creatureTypesService.getList(templateId, query)),
+      firstValueFrom(this.archetypesService.getList(templateId, query)),
+    ]);
+    const isHero = this.creatureCategory === CreatureCategory.Ally;
+    // A type marked neither way is offered to both, as the server does.
+    const allowed = creatureTypes.items
+      .filter(type => isHero ? type.canBeAlly || !type.canBeEnemy : type.canBeEnemy || !type.canBeAlly);
+    this.creatureTypeOptions = this.withSaved(allowed, this.creature.creatureType);
+    this.archetypeOptions = this.withSaved(archetypes.items, this.creature.archetype);
+    this.detectChanges.detectChanges();
+  }
+
+  private withSaved(items: CreatureOption[], saved?: CreatureOption | null): CreatureOption[] {
+    const options = items.map(({ id, name }) => ({ id, name }));
+    return !saved || options.some(option => option.id === saved.id) ? options : [saved, ...options];
   }
 
   public print() {

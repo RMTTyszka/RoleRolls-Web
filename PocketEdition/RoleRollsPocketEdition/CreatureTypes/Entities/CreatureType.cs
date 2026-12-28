@@ -49,6 +49,10 @@ public class CreatureType : Entity, IHaveBonuses
         }
         dbContext.CreatureTypes.Update(this);
     }
+    /// <summary>A type marked neither as ally nor as enemy was not restricted, so both can pick it.</summary>
+    public bool CanBeChosenBy(CreatureCategory category) =>
+        category == CreatureCategory.Hero ? CanBeAlly || !CanBeEnemy : CanBeEnemy || !CanBeAlly;
+
     public CreatureType()
     {
         

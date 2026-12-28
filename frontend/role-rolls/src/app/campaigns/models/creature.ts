@@ -22,9 +22,16 @@ export class Creature implements Entity {
   public maxAttributePoints!: number;
   public attributePointsLimit?: number | null;
   public isTemplate!: boolean;
+  public creatureType?: CreatureOption | null;
+  public archetype?: CreatureOption | null;
   public totalSkillsPoints!: number;
   public maxPointsPerSpecificSkill!: number;
   public minPointsPerSpecificSkill!: number;
+}
+
+export interface CreatureOption {
+  id: string;
+  name: string;
 }
 
 export class Attribute implements Entity {
