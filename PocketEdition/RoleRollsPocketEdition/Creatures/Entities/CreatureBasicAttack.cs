@@ -18,7 +18,7 @@ public partial class Creature
     public BasicAttackResult BasicAttack(Creature target, BasicAttackCommand input, IDiceRoller diceRoller,
         ITestOutputHelper? testOutputHelper = null)
     {
-        var weapon = GetWeaponOrDefault(input.WeaponSlot);
+        var weapon = GetAttackWeapon(input.WeaponSlot, input.UnarmedCategory);
         var weaponTemplate = (WeaponTemplate?)weapon.Template;
         var weaponCategory = weaponTemplate?.Category ?? WeaponCategory.Light;
         var isRanged = weaponTemplate?.IsRanged ?? false;
@@ -71,7 +71,7 @@ public partial class Creature
             .OrderByDescending(over => over)
             .ToList();
 
-        var damageBonusPerHit = GetDamageBonusPerHit(input.ItemConfiguration, weaponCategory, isRanged, gripStats);
+        var damageBonusPerHit = GetDamageBonusPerHit(gripStats);
 
         var result = ResolveSuccessfulAttack(
             target,
@@ -96,16 +96,30 @@ public partial class Creature
     }
 
     public bool UsesRangedWeapon(EquipableSlot slot) =>
-        GetWeaponOrDefault(slot).Template is WeaponTemplate { IsRanged: true };
+        Equipment.GetAttackWeapon(slot)?.Template is WeaponTemplate { IsRanged: true };
 
-    private ItemInstance GetWeaponOrDefault(EquipableSlot slot)
+    /// <summary>The weights an unarmed attacker can choose to fight as.</summary>
+    public static bool IsUnarmedCategory(WeaponCategory? category) =>
+        category is WeaponCategory.Light or WeaponCategory.Medium or WeaponCategory.Heavy;
+
+    private ItemInstance GetAttackWeapon(EquipableSlot slot, WeaponCategory? unarmedCategory)
     {
-        var weapon = Equipment.GetItem(slot);
-        return weapon ?? new ItemInstance
+        var weapon = Equipment.GetAttackWeapon(slot);
+        if (weapon is not null)
+        {
+            return weapon;
+        }
+
+        if (!IsUnarmedCategory(unarmedCategory))
+        {
+            throw new UnarmedGripException();
+        }
+
+        return new ItemInstance
         {
             Template = new WeaponTemplate
             {
-                Category = WeaponCategory.Medium,
+                Category = unarmedCategory!.Value,
                 DamageType = WeaponDamageType.Bludgeoning
             }
         };
@@ -117,13 +131,8 @@ public partial class Creature
         return GetPropertyValue(new PropertyInput(property));
     }
 
-    private int GetDamageBonusPerHit(ItemConfiguration itemConfiguration, WeaponCategory category, bool isRanged,
-        GripTypeStats gripStats)
-    {
-        var property = itemConfiguration.GetWeaponDamageProperty(category, isRanged);
-        return gripStats.BaseBonusDamage * Level + gripStats.Damage +
-               GetPropertyValue(new PropertyInput(property)).Total;
-    }
+    private int GetDamageBonusPerHit(GripTypeStats gripStats) =>
+        gripStats.BaseBonusDamage * Level + gripStats.Damage;
 
     private int GetLevelDifferenceBonusAgainst(Creature target) => Level - target.Level;
 

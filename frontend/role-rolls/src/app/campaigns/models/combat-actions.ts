@@ -1,8 +1,10 @@
 import { EquipableSlot } from '@app/models/itens/equipable-slot';
+import { WeaponCategory } from '@app/models/itens/ItemTemplateModel';
 
 export interface EvadeInput {
   attackerId: string;
   weaponSlot: EquipableSlot;
+  unarmedCategory: WeaponCategory | null;
   maneuverId: string | null;
   maneuverAllyId: string | null;
   luck: number;

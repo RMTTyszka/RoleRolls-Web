@@ -85,6 +85,7 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
         return new BasicAttackCommand
         {
             WeaponSlot = input.WeaponSlot,
+            UnarmedCategory = input.UnarmedCategory,
             ItemConfiguration = itemConfiguration,
             DefenseId = input.DefenseId,
             VitalityId = input.VitalityId,
@@ -97,6 +98,8 @@ public class BasicAttackService : IBasicAttackService, ITransientDependency
 public class BasicAttackCommand
 {
     public EquipableSlot WeaponSlot { get; set; }
+    /// <summary>Light, medium or heavy: how the attacker fights when no hand holds a weapon.</summary>
+    public WeaponCategory? UnarmedCategory { get; set; }
     public ItemConfiguration ItemConfiguration { get; set; } = null!;
     public Guid? DefenseId { get; set; }
     public Property? VitalityId { get; set; }

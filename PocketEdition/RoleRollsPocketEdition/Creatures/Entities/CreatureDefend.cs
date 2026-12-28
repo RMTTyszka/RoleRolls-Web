@@ -19,7 +19,7 @@ public partial class Creature
 
     public EvadeResult Evade(Creature attacker, EvadeCommand input, IDiceRoller diceRoller)
     {
-        var weapon = attacker.GetWeaponOrDefault(input.WeaponSlot);
+        var weapon = attacker.GetAttackWeapon(input.WeaponSlot, input.UnarmedCategory);
         var weaponTemplate = (WeaponTemplate?)weapon.Template;
         var weaponCategory = weaponTemplate?.Category ?? WeaponCategory.Light;
         var isRanged = weaponTemplate?.IsRanged ?? false;
@@ -64,7 +64,7 @@ public partial class Creature
             ? new PropertyValue()
             : GetPropertyValue(new PropertyInput(blockProperty));
         var block = ArmorDefinition.TotalBlock(armorCategory, Level) + blockPropertyValue.Total;
-        var damageBonus = attacker.GetDamageBonusPerHit(input.ItemConfiguration, weaponCategory, isRanged, gripStats);
+        var damageBonus = attacker.GetDamageBonusPerHit(gripStats);
         var totalDamage = 0;
         var vitalityDamage = new List<CreatureTakeDamageResult>();
 

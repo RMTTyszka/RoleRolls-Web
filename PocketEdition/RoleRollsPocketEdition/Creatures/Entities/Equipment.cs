@@ -140,7 +140,21 @@ public class Equipment : Entity
     [NotMapped] public List<Bonus> Bonuses => new List<Bonus>();
     public ArmorCategory ArmorCategory => Chest?.Template is ArmorTemplate armorTemplate ? armorTemplate.Category : ArmorCategory.None;
 
-    // Sem arma na mão principal não há empunhadura equipada: vale a da arma usada no ataque.
+    /// <summary>
+    /// With a weapon in only one hand, that hand is the main one, whichever slot was asked for.
+    /// Null when both hands are empty.
+    /// </summary>
+    public ItemInstance? GetAttackWeapon(EquipableSlot slot)
+    {
+        if (MainHand is null || OffHand is null)
+        {
+            return MainHand ?? OffHand;
+        }
+
+        return slot == EquipableSlot.OffHand ? OffHand : MainHand;
+    }
+
+    // Unarmed, or armed only in the off hand, the grip is the one of the weapon used in the attack.
     public GripType GetAttackGripType(ItemInstance weapon)
     {
         var gripType = MainHand is null ? GetGripType(weapon) : GripType;
@@ -149,8 +163,8 @@ public class Equipment : Entity
 
     private void RefreshGripType()
     {
-        var mainGripType = GetGripType(MainHand);
-        var offGripType = GetGripType(OffHand);
+        var mainGripType = GetGripType(MainHand ?? OffHand);
+        var offGripType = MainHand is null ? GripType.None : GetGripType(OffHand);
 
         GripType = GripTypeDefinition.GetCombinedGripType(mainGripType, offGripType) ?? mainGripType;
     }

@@ -19,15 +19,9 @@ public class ItemConfiguration : Entity
             MeleeLightWeaponHitProperty = templateItemConfiguration.MeleeLightWeaponHitProperty;
             MeleeMediumWeaponHitProperty = templateItemConfiguration.MeleeMediumWeaponHitProperty;
             MeleeHeavyWeaponHitProperty = templateItemConfiguration.MeleeHeavyWeaponHitProperty;
-            MeleeLightWeaponDamageProperty = templateItemConfiguration.MeleeLightWeaponDamageProperty;
-            MeleeMediumWeaponDamageProperty = templateItemConfiguration.MeleeMediumWeaponDamageProperty;
-            MeleeHeavyWeaponDamageProperty = templateItemConfiguration.MeleeHeavyWeaponDamageProperty;
             RangedLightWeaponHitProperty = templateItemConfiguration.RangedLightWeaponHitProperty;
             RangedMediumWeaponHitProperty = templateItemConfiguration.RangedMediumWeaponHitProperty;
             RangedHeavyWeaponHitProperty = templateItemConfiguration.RangedHeavyWeaponHitProperty;
-            RangedLightWeaponDamageProperty = templateItemConfiguration.RangedLightWeaponDamageProperty;
-            RangedMediumWeaponDamageProperty = templateItemConfiguration.RangedMediumWeaponDamageProperty;
-            RangedHeavyWeaponDamageProperty = templateItemConfiguration.RangedHeavyWeaponDamageProperty;
             BlockProperty = templateItemConfiguration.BlockProperty;
             EvadeProperty = templateItemConfiguration.EvadeProperty;
         }
@@ -46,15 +40,9 @@ public class ItemConfiguration : Entity
     public Property? MeleeLightWeaponHitProperty { get; set; }
     public Property? MeleeMediumWeaponHitProperty { get; set; }
     public Property? MeleeHeavyWeaponHitProperty { get; set; }
-    public Property? MeleeLightWeaponDamageProperty { get; set; }
-    public Property? MeleeMediumWeaponDamageProperty { get; set; }
-    public Property? MeleeHeavyWeaponDamageProperty { get; set; }
     public Property? RangedLightWeaponHitProperty { get; set; }
     public Property? RangedMediumWeaponHitProperty { get; set; }
     public Property? RangedHeavyWeaponHitProperty { get; set; }
-    public Property? RangedLightWeaponDamageProperty { get; set; }
-    public Property? RangedMediumWeaponDamageProperty { get; set; }
-    public Property? RangedHeavyWeaponDamageProperty { get; set; }
 
     public Property? BlockProperty { get; set; }
     public Property? EvadeProperty { get; set; }
@@ -66,15 +54,9 @@ public class ItemConfiguration : Entity
         MeleeLightWeaponHitProperty = model.MeleeLightWeaponHitProperty;
         MeleeMediumWeaponHitProperty = model.MeleeMediumWeaponHitProperty;
         MeleeHeavyWeaponHitProperty = model.MeleeHeavyWeaponHitProperty;
-        MeleeLightWeaponDamageProperty = model.MeleeLightWeaponDamageProperty;
-        MeleeMediumWeaponDamageProperty = model.MeleeMediumWeaponDamageProperty;
-        MeleeHeavyWeaponDamageProperty = model.MeleeHeavyWeaponDamageProperty;
         RangedLightWeaponHitProperty = model.RangedLightWeaponHitProperty;
         RangedMediumWeaponHitProperty = model.RangedMediumWeaponHitProperty;
         RangedHeavyWeaponHitProperty = model.RangedHeavyWeaponHitProperty;
-        RangedLightWeaponDamageProperty = model.RangedLightWeaponDamageProperty;
-        RangedMediumWeaponDamageProperty = model.RangedMediumWeaponDamageProperty;
-        RangedHeavyWeaponDamageProperty = model.RangedHeavyWeaponDamageProperty;
         BlockProperty = model.BlockProperty;
         EvadeProperty = model.EvadeProperty;
     }
@@ -90,20 +72,6 @@ public class ItemConfiguration : Entity
                 isRanged ? RangedMediumWeaponHitProperty ?? MeleeMediumWeaponHitProperty : MeleeMediumWeaponHitProperty,
             WeaponCategory.Heavy or WeaponCategory.HeavyShield =>
                 isRanged ? RangedHeavyWeaponHitProperty ?? MeleeHeavyWeaponHitProperty : MeleeHeavyWeaponHitProperty,
-            _ => throw new ArgumentOutOfRangeException(nameof(weaponCategory), weaponCategory, null)
-        };
-    }
-
-    public Property? GetWeaponDamageProperty(WeaponCategory weaponCategory, bool isRanged = false)
-    {
-        return weaponCategory switch
-        {
-            WeaponCategory.Light or WeaponCategory.None or WeaponCategory.LightShield =>
-                isRanged ? RangedLightWeaponDamageProperty : MeleeLightWeaponDamageProperty,
-            WeaponCategory.Medium or WeaponCategory.MediumShield =>
-                isRanged ? RangedMediumWeaponDamageProperty : MeleeMediumWeaponDamageProperty,
-            WeaponCategory.Heavy or WeaponCategory.HeavyShield =>
-                isRanged ? RangedHeavyWeaponDamageProperty : MeleeHeavyWeaponDamageProperty,
             _ => throw new ArgumentOutOfRangeException(nameof(weaponCategory), weaponCategory, null)
         };
     }

@@ -1862,45 +1862,7 @@ namespace RoleRollsPocketEdition.Migrations
                                 .HasForeignKey("ItemConfigurationId");
                         });
 
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "MeleeHeavyWeaponDamageProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
                     b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "MeleeHeavyWeaponHitProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "MeleeLightWeaponDamageProperty", b1 =>
                         {
                             b1.Property<Guid>("ItemConfigurationId")
                                 .HasColumnType("uuid");
@@ -1938,45 +1900,7 @@ namespace RoleRollsPocketEdition.Migrations
                                 .HasForeignKey("ItemConfigurationId");
                         });
 
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "MeleeMediumWeaponDamageProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
                     b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "MeleeMediumWeaponHitProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "RangedHeavyWeaponDamageProperty", b1 =>
                         {
                             b1.Property<Guid>("ItemConfigurationId")
                                 .HasColumnType("uuid");
@@ -2014,45 +1938,7 @@ namespace RoleRollsPocketEdition.Migrations
                                 .HasForeignKey("ItemConfigurationId");
                         });
 
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "RangedLightWeaponDamageProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
                     b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "RangedLightWeaponHitProperty", b1 =>
-                        {
-                            b1.Property<Guid>("ItemConfigurationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int?>("Type")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("ItemConfigurationId");
-
-                            b1.ToTable("ItemConfigurations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ItemConfigurationId");
-                        });
-
-                    b.OwnsOne("RoleRollsPocketEdition.Core.Entities.Property", "RangedMediumWeaponDamageProperty", b1 =>
                         {
                             b1.Property<Guid>("ItemConfigurationId")
                                 .HasColumnType("uuid");
@@ -2096,27 +1982,15 @@ namespace RoleRollsPocketEdition.Migrations
 
                     b.Navigation("EvadeProperty");
 
-                    b.Navigation("MeleeHeavyWeaponDamageProperty");
-
                     b.Navigation("MeleeHeavyWeaponHitProperty");
-
-                    b.Navigation("MeleeLightWeaponDamageProperty");
 
                     b.Navigation("MeleeLightWeaponHitProperty");
 
-                    b.Navigation("MeleeMediumWeaponDamageProperty");
-
                     b.Navigation("MeleeMediumWeaponHitProperty");
-
-                    b.Navigation("RangedHeavyWeaponDamageProperty");
 
                     b.Navigation("RangedHeavyWeaponHitProperty");
 
-                    b.Navigation("RangedLightWeaponDamageProperty");
-
                     b.Navigation("RangedLightWeaponHitProperty");
-
-                    b.Navigation("RangedMediumWeaponDamageProperty");
 
                     b.Navigation("RangedMediumWeaponHitProperty");
                 });

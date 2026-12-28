@@ -8,10 +8,17 @@
       </p-select>
     </ng-template>
     <ng-template fieldTitle="Weapon">
-      <p-select inputId="evade-weapon" [options]="weapons()" optionLabel="label" optionValue="value"
-                appendTo="body" class="w-full" [disabled]="weapons().length === 1"
-                [ngModel]="weaponSlot()" (ngModelChange)="weaponSlot.set($event)">
-      </p-select>
+      @if (isUnarmed()) {
+        <p-select inputId="evade-unarmed" [options]="unarmedOptions" optionLabel="label" optionValue="value"
+                  placeholder="Unarmed: fight as..." appendTo="body" class="w-full"
+                  [ngModel]="unarmedCategory()" (ngModelChange)="unarmedCategory.set($event)">
+        </p-select>
+      } @else {
+        <p-select inputId="evade-weapon" [options]="weapons()" optionLabel="label" optionValue="value"
+                  appendTo="body" class="w-full" [disabled]="weapons().length === 1"
+                  [ngModel]="weaponSlot()" (ngModelChange)="weaponSlot.set($event)">
+        </p-select>
+      }
     </ng-template>
     <ng-template fieldTitle="Attacker's maneuver">
       <div class="flex flex-col gap-1 w-full">
@@ -38,7 +45,7 @@
     </ng-template>
   </rr-form-field-wrapper>
 
-  <p-button (click)="evade()" label="Roll evade" styleClass="w-full" [disabled]="!attacker() || rolling() || (!!maneuver()?.needsAlly && !allyId())"></p-button>
+  <p-button (click)="evade()" label="Roll evade" styleClass="w-full" [disabled]="!attacker() || rolling() || missingGrip() || (!!maneuver()?.needsAlly && !allyId())"></p-button>
 
   @if (result(); as result) {
     <section class="mt-6" aria-live="polite">

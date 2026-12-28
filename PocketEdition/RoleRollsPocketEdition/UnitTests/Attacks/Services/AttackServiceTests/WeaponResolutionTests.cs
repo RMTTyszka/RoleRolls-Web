@@ -21,33 +21,6 @@ public class WeaponResolutionTests
     private static readonly ArmorCategory[] Armors =
         [ArmorCategory.Light, ArmorCategory.Medium, ArmorCategory.Heavy];
 
-    [Theory(DisplayName = "Propriedade de dano configurada soma no dano de cada acerto")]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ConfiguredDamagePropertyIsAddedToEachHit(bool isRanged)
-    {
-        var strength = new Property(LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Strength]);
-        var configured = CopyLandOfHeroesConfiguration();
-        if (isRanged)
-        {
-            configured.RangedMediumWeaponDamageProperty = strength;
-        }
-        else
-        {
-            configured.MeleeMediumWeaponDamageProperty = strength;
-        }
-
-        var baseline = Attack(CopyLandOfHeroesConfiguration(), WeaponCategory.Medium, isRanged);
-        var result = Attack(configured, WeaponCategory.Medium, isRanged);
-        var evade = Evade(configured, WeaponCategory.Medium, isRanged);
-
-        var hits = baseline.NumberOfRollSuccesses;
-        hits.Should().BeGreaterThan(0);
-        result.DamageBonus.Should().Be(baseline.DamageBonus + 3);
-        result.TotalDamage.Should().Be(baseline.TotalDamage + 3 * hits);
-        evade.DamageBonus.Should().Be(result.DamageBonus);
-    }
-
     [Theory(DisplayName = "Arma à distância usa a especialidade à distância da própria categoria")]
     [InlineData(WeaponCategory.Light, LandOfHeroesMinorSkill.RangedLightWeapon)]
     [InlineData(WeaponCategory.Medium, LandOfHeroesMinorSkill.RangedMediumWeapon)]
@@ -77,50 +50,74 @@ public class WeaponResolutionTests
         configuration.GetWeaponHitProperty(WeaponCategory.Heavy, isRanged: true).Should().BeSameAs(melee);
     }
 
-    [Theory(DisplayName = "Ataque sem arma principal funciona e não depende de já ter equipado arma")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void UnarmedAttackUsesMediumGrip(bool unequippedBefore)
+    [Theory(DisplayName = "Desarmado, a escolha define empunhadura, especialidade e sorte")]
+    [InlineData(WeaponCategory.Light, LandOfHeroesMinorSkill.MeleeLightWeapon, ArmorCategory.Light, 1, 3)]
+    [InlineData(WeaponCategory.Medium, LandOfHeroesMinorSkill.MeleeMediumWeapon, ArmorCategory.Medium, 2, 5)]
+    [InlineData(WeaponCategory.Heavy, LandOfHeroesMinorSkill.MeleeHeavyWeapon, ArmorCategory.Heavy, 3, 10)]
+    public void UnarmedAttackFollowsTheChosenGrip(WeaponCategory category, LandOfHeroesMinorSkill skill,
+        ArmorCategory armor, int expectedDifficulty, int expectedDamageBonus)
     {
+        var attacker = BuildUnarmed();
+        attacker.SpecificSkills
+            .Single(s => s.SpecificSkillTemplateId == LandOfHeroesTemplate.MinorSkillIds[skill])
+            .Points = 3;
+        var defender = BuildDefender(armor, 1);
         var configuration = LandOfHeroesTemplate.Template.ItemConfiguration;
-        var attacker = new BaseCreature(LandOfHeroesTemplate.Template, "attacker").Creature;
-        attacker.Equipment.Creature = attacker;
-        if (unequippedBefore)
-        {
-            attacker.Unequip(EquipableSlot.MainHand);
-            attacker.Equipment.GripType.Should().Be(GripType.None);
-        }
-        else
-        {
-            attacker.Equipment = new Equipment { Creature = attacker };
-        }
+        var attackCommand = AttackCommand(configuration);
+        attackCommand.UnarmedCategory = category;
+        var evadeCommand = EvadeCommand(configuration);
+        evadeCommand.UnarmedCategory = category;
 
-        var defender = BuildDefender(ArmorCategory.Medium, 1);
+        var attack = attacker.BasicAttack(defender, attackCommand, new FixedDiceRoller(20));
+        var evade = defender.Evade(attacker, evadeCommand, new FixedDiceRoller(1));
 
-        var attack = attacker.BasicAttack(defender, AttackCommand(configuration), new FixedDiceRoller(15));
-        var evade = defender.Evade(attacker, EvadeCommand(configuration), new FixedDiceRoller(1));
-
-        attack.Success.Should().BeTrue();
-        attack.Difficulty.Should().Be(2);
-        attack.DamageBonus.Should().Be(5);
-        evade.NumberOfHits.Should().Be(2);
+        attack.RolledDices.Split(',').Should().HaveCount(6);
+        attack.Difficulty.Should().Be(expectedDifficulty);
+        attack.DamageBonus.Should().Be(expectedDamageBonus);
+        attack.Luck.Should().Be(1);
+        evade.BaseDice.Should().Be(6);
+        evade.NumberOfHits.Should().Be(6 / expectedDifficulty);
+        evade.DamageBonus.Should().Be(expectedDamageBonus);
+        evade.Luck.Should().Be(-1);
     }
 
-    [Fact(DisplayName = "Só com arma secundária, o ataque usa a empunhadura dela")]
-    public void OffHandOnlyAttackUsesItsOwnGrip()
+    [Theory(DisplayName = "Desarmado, só leve, média ou pesada são aceitas")]
+    [InlineData(null)]
+    [InlineData(WeaponCategory.None)]
+    [InlineData(WeaponCategory.LightShield)]
+    public void UnarmedAttackRefusesOtherChoices(WeaponCategory? category)
     {
-        var attacker = new BaseCreature(LandOfHeroesTemplate.Template, "attacker")
-            .WithWeapon(WeaponCategory.Light, EquipableSlot.OffHand, 1)
-            .Creature;
-        attacker.Equipment.Creature = attacker;
-        attacker.Unequip(EquipableSlot.MainHand);
+        var attackCommand = AttackCommand(LandOfHeroesTemplate.Template.ItemConfiguration);
+        attackCommand.UnarmedCategory = category;
+
+        var attack = () => BuildUnarmed().BasicAttack(BuildDefender(ArmorCategory.Medium, 1), attackCommand,
+            new FixedDiceRoller(20));
+
+        attack.Should().Throw<UnarmedGripException>();
+    }
+
+    [Theory(DisplayName = "Com arma em uma mão só, essa mão é a principal")]
+    [InlineData(EquipableSlot.MainHand, EquipableSlot.MainHand)]
+    [InlineData(EquipableSlot.MainHand, EquipableSlot.OffHand)]
+    [InlineData(EquipableSlot.OffHand, EquipableSlot.MainHand)]
+    [InlineData(EquipableSlot.OffHand, EquipableSlot.OffHand)]
+    public void TheOnlyArmedHandIsTheMainOne(EquipableSlot armedHand, EquipableSlot requestedSlot)
+    {
+        var attacker = BuildUnarmed();
+        attacker.Equipment.Equip(new ItemInstance
+        {
+            Level = 1,
+            Template = new WeaponTemplate { Category = WeaponCategory.Heavy }
+        }, armedHand);
+        attacker.Equipment.GripType.Should().Be(GripType.TwoHandedHeavyWeapon);
         var command = AttackCommand(LandOfHeroesTemplate.Template.ItemConfiguration);
-        command.WeaponSlot = EquipableSlot.OffHand;
+        command.WeaponSlot = requestedSlot;
+        command.UnarmedCategory = WeaponCategory.Light;
 
         var attack = attacker.BasicAttack(BuildDefender(ArmorCategory.Medium, 1), command, new FixedDiceRoller(15));
 
-        attack.Difficulty.Should().Be(1);
-        attack.DamageBonus.Should().Be(3);
+        attack.Difficulty.Should().Be(3);
+        attack.DamageBonus.Should().Be(10);
     }
 
     [Fact(DisplayName = "Land of Heroes: à distância e corpo a corpo têm o mesmo balanceamento em todos os níveis")]
@@ -188,6 +185,14 @@ public class WeaponResolutionTests
             .WithWeapon(weapon, EquipableSlot.MainHand, level)
             .Creature;
         attacker.Equipment.MainHand!.WeaponTemplate!.IsRanged = isRanged;
+        return attacker;
+    }
+
+    private static Creature BuildUnarmed()
+    {
+        var attacker = new BaseCreature(LandOfHeroesTemplate.Template, "attacker").Creature;
+        attacker.Equipment.Creature = attacker;
+        attacker.Unequip(EquipableSlot.MainHand);
         return attacker;
     }
 

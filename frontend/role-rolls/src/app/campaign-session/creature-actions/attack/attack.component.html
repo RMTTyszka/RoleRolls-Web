@@ -6,8 +6,14 @@
   <form [formGroup]="attackForm" class="w-full">
     <rr-form-field-wrapper>
       <ng-template fieldTitle="Slot">
-        <p-select id="slot-input" formControlName="slot" [options]="slotOptions" optionLabel="label" optionValue="value" class="w-full">
-        </p-select>
+        @if (isUnarmed) {
+          <p-select inputId="attack-unarmed" formControlName="unarmedCategory" [options]="unarmedOptions" optionLabel="label" optionValue="value"
+                    placeholder="Unarmed: fight as..." appendTo="body" class="w-full">
+          </p-select>
+        } @else {
+          <p-select id="slot-input" formControlName="slot" [options]="slotOptions" optionLabel="label" optionValue="value" class="w-full">
+          </p-select>
+        }
       </ng-template>
 
       <ng-template fieldTitle="Maneuver">
@@ -43,14 +49,6 @@
                               [propertyType]="[propertyType.Attribute]"
                               [required]="true"
                               formControlName="hitAttribute">
-        </rr-property-selector>
-      </ng-template>
-
-      <ng-template fieldTitle="Damage Attribute">
-        <rr-property-selector id="damage-input" [campaign]="campaign()"
-                              [propertyType]="[propertyType.Attribute]"
-                              formControlName="damageAttribute"
-                              class="w-full">
         </rr-property-selector>
       </ng-template>
 
