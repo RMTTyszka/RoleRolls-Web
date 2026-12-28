@@ -6,6 +6,20 @@
       </p-inputgroup-addon>
       <input pInputText formControlName="name">
     </div>
+    <div class="p-inputgroup">
+      <p-inputgroup-addon>
+        {{ campaign.campaignTemplate?.creatureTypeTitle || 'Creature type' }}
+      </p-inputgroup-addon>
+      <p-select formControlName="creatureType" [options]="creatureTypeOptions" optionLabel="name" dataKey="id"
+                placeholder="Not chosen" appendTo="body" fluid></p-select>
+    </div>
+    <div class="p-inputgroup">
+      <p-inputgroup-addon>
+        {{ campaign.campaignTemplate?.archetypeTitle || 'Archetype' }}
+      </p-inputgroup-addon>
+      <p-select formControlName="archetype" [options]="archetypeOptions" optionLabel="name" dataKey="id"
+                placeholder="Not chosen" appendTo="body" fluid></p-select>
+    </div>
     <div class="flex items-center gap-3 py-2">
       <span class="text-lg font-semibold">Level {{ creature.level }}</span>
       <p-button *ngIf="canLevelUp" label="Level up" size="small" [loading]="levelingUp" (click)="confirmLevelUp()"></p-button>

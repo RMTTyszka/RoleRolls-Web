@@ -78,6 +78,11 @@ namespace RoleRollsPocketEdition.Creatures.Services
             var result = creature.Update(creatureModel);
             if (result.Validation == CreatureUpdateValidation.Ok)
             {
+                result = await _creatureBuilderService.ChooseRaceAndClass(creature, creatureModel);
+            }
+
+            if (result.Validation == CreatureUpdateValidation.Ok)
+            {
                 _dbContext.Creatures.Update(creature);
                 await _dbContext.SaveChangesAsync();
             }

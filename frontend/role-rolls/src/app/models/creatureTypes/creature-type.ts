@@ -6,4 +6,6 @@ export interface CreatureType extends Entity {
   name: string;
   description: string;
   bonuses: Bonus[];
+  canBeAlly: boolean;
+  canBeEnemy: boolean;
 }

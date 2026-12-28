@@ -1,6 +1,4 @@
-using RoleRollsPocketEdition.Archetypes.Models;
 using RoleRollsPocketEdition.Creatures.Entities;
-using RoleRollsPocketEdition.CreatureTypes.Models;
 
 namespace RoleRollsPocketEdition.Creatures.Models
 {
@@ -33,6 +31,12 @@ namespace RoleRollsPocketEdition.Creatures.Models
             MaxAttributePoints = creature.MaxAttributePoints;
             AttributePointsLimit = creature.AttributePointsLimit;
             MinPointsPerSpecificSkill = creature.MinPointsPerSpecificSkill;
+            CreatureType = creature.CreatureType is null
+                ? null
+                : new CreatureOptionModel(creature.CreatureType.Id, creature.CreatureType.Name);
+            Archetype = creature.Archetype is null
+                ? null
+                : new CreatureOptionModel(creature.Archetype.Id, creature.Archetype.Name);
         }
 
         public int MinPointsPerSpecificSkill { get; set; }
@@ -53,8 +57,8 @@ namespace RoleRollsPocketEdition.Creatures.Models
         public Guid Id { get; set; }
         public Guid OwnerId { get; set; }
         public InventoryModel Inventory { get; set; }
-        public ArchetypeModel? Archetype { get; set; }
-        public CreatureTypeModel? CreatureType { get; set; }
+        public CreatureOptionModel? Archetype { get; set; }
+        public CreatureOptionModel? CreatureType { get; set; }
         public bool IsTemplate { get; set; }
 
         public int TotalSkillsPoints { get; set; }
@@ -62,6 +66,9 @@ namespace RoleRollsPocketEdition.Creatures.Models
         public int MaxAttributePoints { get; set; }
         public int? AttributePointsLimit { get; set; }
     }
+
+    /// <summary>The race/type or the class of a creature. Only the id is read back from the client.</summary>
+    public record CreatureOptionModel(Guid Id, string? Name = null);
 }
 
 

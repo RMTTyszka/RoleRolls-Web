@@ -26,6 +26,8 @@ public class CreatureRepository : ICreatureRepository, ITransientDependency
     {
         var creatures = await _dbContext.Creatures
             .Include(creature => creature.Bonuses)
+            .Include(creature => creature.CreatureType)
+            .Include(creature => creature.Archetype)
             .Include(creature => creature.Attributes)
             .Include(creature => creature.Vitalities)
             .ThenInclude(vitality => vitality.VitalityTemplate)
@@ -80,6 +82,8 @@ public class CreatureRepository : ICreatureRepository, ITransientDependency
         var query = _dbContext.Creatures
             .AsSplitQuery()
             .Include(creature => creature.Bonuses)
+            .Include(creature => creature.CreatureType)
+            .Include(creature => creature.Archetype)
             .Include(creature => creature.Skills)
             .ThenInclude(skill => skill.SpecificSkills)
             .Include(creature => creature.Attributes)
