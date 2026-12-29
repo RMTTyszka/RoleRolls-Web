@@ -118,8 +118,8 @@ class SheetTests(unittest.TestCase):
     def test_check_detects_stale_base_book(self):
         self.generate()
         self.assertEqual(self.run_generator("--check").returncode, 0)
-        self.base_book.write_text(self.base_source.replace("`piso(Grau × Grau / 2)`",
-                                                           "`piso(Grau × Grau / 3)`"), encoding="utf-8")
+        self.base_book.write_text(self.base_source.replace("`Grau × Grau`",
+                                                           "`Grau × Grau × 2`"), encoding="utf-8")
         result = self.run_generator("--check")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("desatualizado", result.stderr)

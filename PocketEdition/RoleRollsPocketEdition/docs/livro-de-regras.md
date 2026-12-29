@@ -112,13 +112,13 @@ quando cruza limites.
 No Land of Heroes:
 
 ```text
-Vida = 4 × Vigor + 2 × Nível + Crescimento
-Moral = 4 × Intuição + 2 × Nível + Crescimento + 2 × Grau
+Vida = 4 × Vigor + 3 × Nível + Crescimento
+Moral = 4 × Intuição + 3 × Nível + Crescimento + 2 × Grau
 Mana = 2 + nível / 6
 ```
 
-Uma criatura de nível 1 com Vigor `3` e Intuição `3` possui Vida `14`, Moral
-`16` e Mana `2`.
+Uma criatura de nível 1 com Vigor `3` e Intuição `3` possui Vida `16`, Moral
+`18` e Mana `2`.
 
 ### Condições
 
@@ -144,10 +144,10 @@ neles. Cada campanha diz se os usa e em quais fórmulas.
 | Valor derivado | Fórmula |
 |---|---|
 | Grau | `1 + piso((nível - 1) / 2)` |
-| Crescimento | `piso(Grau × Grau / 2)` |
+| Crescimento | `Grau × Grau` |
 
 `piso` significa arredondar para baixo. No nível 1, Grau é `1` e Crescimento
-é `0`.
+é `1`.
 
 O resultado de toda fórmula é arredondado para baixo, só no final. Não
 arredonde cada parte separadamente.

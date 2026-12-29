@@ -598,7 +598,7 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         private int ResolveGrowth()
         {
             var tier = ResolveTier();
-            return tier * tier / 2;
+            return tier * tier;
         }
 
         private string ResolveEquipmentValue(FormulaToken token)

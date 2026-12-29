@@ -84,8 +84,8 @@ seções de combate e Esquiva do [Livro do RoleRolls](../livro-de-regras.md).
 
 | Vitalidade | Fórmula máxima | Ordem no dano básico |
 |---|---|---:|
-| Vida | `4 × Vigor + 2 × nível + Crescimento` | 2 |
-| Moral | `4 × Intuição + 2 × nível + Crescimento + 2 × Grau` | 1 |
+| Vida | `4 × Vigor + 3 × nível + Crescimento` | 2 |
+| Moral | `4 × Intuição + 3 × nível + Crescimento + 2 × Grau` | 1 |
 | Mana | `2 + nível / 6` | — |
 
 Moral recebe dano antes de Vida. Mana não participa da ordem padrão de dano

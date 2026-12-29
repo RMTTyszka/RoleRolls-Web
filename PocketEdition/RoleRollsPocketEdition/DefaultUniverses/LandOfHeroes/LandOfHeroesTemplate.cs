@@ -57,7 +57,7 @@ public class LandOfHeroesTemplate
             {
                 Id = VitalityIds[LandOfHeroesVitality.Life],
                 Name = "Life",
-                Formula = "4 * Vigor + 2 * Level + Growth",
+                Formula = "4 * Vigor + 3 * Level + Growth",
                 BasicAttackOrder = 2,
                 ConditionAtThirtyPercent = new Property(
                     ConditionIds[LandOfHeroesCondition.Debilitated],
@@ -78,7 +78,7 @@ public class LandOfHeroesTemplate
                         Type = FormulaTokenType.Property,
                         Property = new Property(LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Vigor],
                             PropertyType.Attribute),
-                        ManualValue = " + 2 * "
+                        ManualValue = " + 3 * "
                     },
                     new FormulaToken
                     {
@@ -101,7 +101,7 @@ public class LandOfHeroesTemplate
             {
                 Id = VitalityIds[LandOfHeroesVitality.Moral],
                 Name = "Moral",
-                Formula = "4 * Intuition + 2 * Level + Growth + 2 * Tier",
+                Formula = "4 * Intuition + 3 * Level + Growth + 2 * Tier",
                 BasicAttackOrder = 1,
                 ConditionAtThirtyPercent = new Property(
                     ConditionIds[LandOfHeroesCondition.Shaken],
@@ -125,7 +125,7 @@ public class LandOfHeroesTemplate
                         Type = FormulaTokenType.Property,
                         Property = new Property(LandOfHeroesAttributes.AttributeIds[LandOfHeroesAttribute.Intuition],
                             PropertyType.Attribute),
-                        ManualValue = " + 2 * "
+                        ManualValue = " + 3 * "
                     },
                     new FormulaToken
                     {

@@ -37,14 +37,14 @@ Explicar como o sistema transforma uma capacidade da ficha em valor jogavel e co
 
 ## Formulas base do template
 
-- `Life = 4 * Vigor + 2 * Level + Growth`
-- `Moral = 4 * Intuition + 2 * Level + Growth + 2 * Tier`
+- `Life = 4 * Vigor + 3 * Level + Growth`
+- `Moral = 4 * Intuition + 3 * Level + Growth + 2 * Tier`
 - `Mana = 10 + 2 * Intelligence`
 - `Evasion = 10 + Evasion + DefenseBonus1 + ArmorBonus`
 
 ## Escalonadores recorrentes
 
 - `Tier = 1 + floor((Level - 1) / 2)`
-- `Growth = floor(Tier * Tier / 2)`
+- `Growth = Tier * Tier`
 - `ArmorBonus` acompanha o bonus de nivel do equipamento no peito
 - `DefenseBonus1` e `DefenseBonus2` acompanham o perfil defensivo da armadura

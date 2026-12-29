@@ -35,8 +35,8 @@ Documentar formulas de vitalidade, ordem de consumo, cascata de dano e exposicao
 
 ## Formulas base
 
-- `Life = 4 * Vigor + 2 * Level + Growth`
-- `Moral = 4 * Intuition + 2 * Level + Growth + 2 * Tier`
+- `Life = 4 * Vigor + 3 * Level + Growth`
+- `Moral = 4 * Intuition + 3 * Level + Growth + 2 * Tier`
 - `Mana = 10 + 2 * Intelligence`
 
 ## Ordem padrao de dano basico no template base
