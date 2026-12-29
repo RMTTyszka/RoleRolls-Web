@@ -25,10 +25,28 @@ public class CreatureLevelLimitsTests
     }
 
     [Theory]
-    [InlineData(4, 1, 6)]
-    [InlineData(4, 2, 8)]
-    [InlineData(11, 1, 13)]
-    [InlineData(11, 3, 21)]
+    [InlineData(1, 1)]
+    [InlineData(3, 1)]
+    [InlineData(4, 2)]
+    [InlineData(8, 3)]
+    [InlineData(12, 4)]
+    [InlineData(20, 4)]
+    public void SpecificSkillCapRisesAtFourEightAndTwelve(int level, int cap)
+    {
+        var creature = NewCreature();
+        creature.Level = level;
+
+        creature.MaxPointsPerSpecificSkill.Should().Be(cap);
+    }
+
+    [Theory]
+    [InlineData(3, 1, 1)]
+    [InlineData(4, 1, 2)]
+    [InlineData(4, 3, 2)]
+    [InlineData(4, 4, 4)]
+    [InlineData(11, 1, 4)]
+    [InlineData(11, 8, 12)]
+    [InlineData(11, 20, 16)]
     public void SkillPoolGrowsWithLevel(int specificSkills, int level, int pool)
     {
         var skill = new Skill
@@ -61,15 +79,27 @@ public class CreatureLevelLimitsTests
         attribute.Points.Should().Be(4);
     }
 
+    [Theory]
+    [InlineData(1, CreatureUpdateValidation.Ok)]
+    [InlineData(2, CreatureUpdateValidation.SkillPointsGreaterThanAllowed)]
+    public void UpdateHoldsEachSpecificSkillToTheCap(int points, CreatureUpdateValidation expected)
+    {
+        var creature = NewCreature();
+        var model = new CreatureModel(creature);
+        model.Skills.First(s => s.SpecificSkills.Count == 4).SpecificSkills[0].Points = points;
+
+        creature.Update(model).Validation.Should().Be(expected);
+    }
+
     [Fact]
     public void UpdateRejectsSpendingMoreThanTheSkillPool()
     {
         var creature = NewCreature();
         var model = new CreatureModel(creature);
         var skill = model.Skills.First(s => s.SpecificSkills.Count == 4);
-        // Pool is 6 at level 1; the other skills' unused points do not count.
-        skill.SpecificSkills[0].Points = 3;
-        skill.SpecificSkills[1].Points = 3;
+        // Pool is 2 at level 1; the other skills' unused points do not count.
+        skill.SpecificSkills[0].Points = 1;
+        skill.SpecificSkills[1].Points = 1;
         skill.SpecificSkills[2].Points = 1;
 
         creature.Update(model).Validation.Should().Be(CreatureUpdateValidation.SkillPointsGreaterThanAllowed);
@@ -79,12 +109,13 @@ public class CreatureLevelLimitsTests
     public void LevelUpRaisesLevelAndLimits()
     {
         var creature = NewCreature();
+        creature.Level = 3;
         var pool = creature.TotalSkillsPointsLimit;
 
         creature.LevelUp().Validation.Should().Be(CreatureUpdateValidation.Ok);
 
-        creature.Level.Should().Be(2);
-        creature.MaxPointsPerSpecificSkill.Should().Be(4);
+        creature.Level.Should().Be(4);
+        creature.MaxPointsPerSpecificSkill.Should().Be(2);
         creature.TotalSkillsPointsLimit.Should().BeGreaterThan(pool);
     }
 

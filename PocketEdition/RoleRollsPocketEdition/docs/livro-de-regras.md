@@ -69,7 +69,7 @@ No Land of Heroes, Combate é uma perícia. Arma Corpo a Corpo Média, Evasão e
 Concentração são especialidades de Combate. Evasão usa Agilidade como atributo
 ligado.
 
-Uma personagem com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
+Uma personagem de nível 4 com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
 de bônus de equipamento e condições.
 
 ### Teste direto de perícia
@@ -155,32 +155,26 @@ Por exemplo, `5 / 2` resulta em `2` e `-6 / 5` resulta em `-2`.
 
 ### Pontos de especialidade
 
-Ao subir de nível, a criatura recebe pontos de especialidade em cada perícia.
-Esses pontos pertencem à perícia que os concedeu e são distribuídos apenas
-entre suas próprias especialidades.
+Cada perícia dá pontos para distribuir entre suas próprias especialidades. A
+quantidade é um terço do número de especialidades dela, arredondado para cima.
+Você recebe essa quantidade no nível 1 e de novo nos níveis 4, 8 e 12.
 
-Para uma perícia com `E` especialidades:
-
-```text
-reserva inicial = 2 + E
-pontos recebidos por nível = teto(E / 3)
-limite de uma especialidade = nível + 2
-```
+| Nível | Limite de uma especialidade |
+|---|---|
+| 1 a 3 | `1` |
+| 4 a 7 | `2` |
+| 8 a 11 | `3` |
+| 12 a 20 | `4` |
 
 ### Exemplo: Land of Heroes
 
-Percepção possui quatro especialidades. Ela começa com seis pontos para
-distribuir e concede dois pontos a cada nível. No nível 1, cada especialidade
-de Percepção aceita até três pontos.
+Percepção possui quatro especialidades e dá dois pontos de cada vez. No nível 1,
+uma personagem pode ter Observar `1` e Ouvir `1`. No nível 4, ela recebe mais
+dois pontos em Percepção e o limite passa a ser dois: Observar `2` e Ouvir `2`,
+ou um ponto em cada uma das quatro.
 
-Combate possui onze especialidades. Ela começa com treze pontos para
-distribuir e concede quatro pontos a cada nível. Os pontos de Combate fortalecem
-somente especialidades de Combate.
-
-Uma personagem de nível 1 pode distribuir os seis pontos de Percepção como
-Observar `3`, Ouvir `3`, Procurar `0` e Sentir `0`. Ao alcançar o nível 2, ela
-recebe mais dois pontos nessa reserva e o limite de cada especialidade passa a
-ser quatro.
+Combate possui onze especialidades e dá quatro pontos de cada vez. Os pontos de
+Combate fortalecem somente especialidades de Combate.
 
 ## 4. Testes
 

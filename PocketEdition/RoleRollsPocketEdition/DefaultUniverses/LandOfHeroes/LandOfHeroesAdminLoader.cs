@@ -185,7 +185,7 @@ public class LandOfHeroesAdminLoader : IStartupTask
             Hero1Name,
             CreatureCategory.Hero,
             attributePoints: 3,
-            specificSkillPoints: 2,
+            specificSkillPoints: 1,
             cancellationToken);
         await EnsureCreatureAsync(
             creatures,
@@ -196,7 +196,7 @@ public class LandOfHeroesAdminLoader : IStartupTask
             Hero2Name,
             CreatureCategory.Hero,
             attributePoints: 3,
-            specificSkillPoints: 2,
+            specificSkillPoints: 1,
             cancellationToken);
         await EnsureCreatureAsync(
             creatures,
@@ -207,7 +207,7 @@ public class LandOfHeroesAdminLoader : IStartupTask
             PlayerHeroName,
             CreatureCategory.Hero,
             attributePoints: 3,
-            specificSkillPoints: 2,
+            specificSkillPoints: 1,
             cancellationToken);
         var enemy1 = await EnsureCreatureAsync(
             creatures,

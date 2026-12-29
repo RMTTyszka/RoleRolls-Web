@@ -99,9 +99,11 @@ public class BaseCreature
                     Creature.AddPointToSkill(skill.Id);
                 }
 
+                // Balance creatures have every specific skill at the cap, so that any of them can be measured.
+                // A real creature can only afford a third of them, so the pool is not checked here.
                 foreach (var specificSkill in Creature.SpecificSkills)
                 {
-                    Creature.AddPointToSpecificSkill(specificSkill.Id);
+                    specificSkill.Points += 1;
                 }
             }
         }

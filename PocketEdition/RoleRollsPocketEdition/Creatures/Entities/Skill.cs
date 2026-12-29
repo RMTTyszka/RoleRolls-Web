@@ -12,10 +12,8 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         public SkillTemplate SkillTemplate { get; set; }
         public List<SpecificSkill> SpecificSkills { get; set; }
 
-        // Pool of specific skill points: 2 + E at level 1, plus ceil(E / 3) per level, E = specific skills.
-        public int PointsLimit(int level) => SpecificSkills.Count == 0
-            ? 0
-            : 2 + SpecificSkills.Count + (level - 1) * ((SpecificSkills.Count + 2) / 3);
+        // Pool of specific skill points: enough to keep a third of the specific skills (rounded up) at the cap.
+        public int PointsLimit(int level) => (SpecificSkills.Count + 2) / 3 * Creature.SpecificSkillPointsCap(level);
 
         public int UsedPoints => SpecificSkills.Sum(minorSkill => minorSkill.Points);
 

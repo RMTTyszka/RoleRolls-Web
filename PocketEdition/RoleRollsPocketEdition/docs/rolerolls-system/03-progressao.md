@@ -36,7 +36,7 @@ Registrar como a progressao funciona de fato hoje e como os testes usam uma prog
 
 ## Limites observados hoje
 
-- teto por especializacao: `3 + Level - 1`
+- teto por especializacao: `1`, mais `1` em cada um dos niveis `4`, `8` e `12`
 - piso por especializacao: `0`
 - teto por atributo: `3 + Level / 6`
-- reserva de pontos de cada pericia: `2 + E + (Level - 1) * teto(E / 3)`, onde `E` = numero de especializacoes
+- reserva de pontos de cada pericia: `teto(E / 3) * teto por especializacao`, onde `E` = numero de especializacoes

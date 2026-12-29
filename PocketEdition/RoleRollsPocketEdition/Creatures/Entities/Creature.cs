@@ -42,7 +42,14 @@ namespace RoleRollsPocketEdition.Creatures.Entities
         public int TotalSkillsPointsLimit => Skills?.Sum(s => s.PointsLimit(Level)) ?? 0;
         [NotMapped]
         public int MaxAttributePoints => 3 + Level / 6;
-        public int MaxPointsPerSpecificSkill => 3 + Level - 1;
+        public int MaxPointsPerSpecificSkill => SpecificSkillPointsCap(Level);
+
+        // The progression of the balance tests: 1 point, plus 1 at each of these levels.
+        private static readonly int[] SpecificSkillPointLevels = [4, 8, 12];
+
+        public static int SpecificSkillPointsCap(int level) =>
+            1 + SpecificSkillPointLevels.Count(milestone => level >= milestone);
+
         public const int MaxLevel = 20;
         private static readonly int[] AttributePointLevels = [6, 12, 18];
         private const int AttributePointsPerGain = 2;
