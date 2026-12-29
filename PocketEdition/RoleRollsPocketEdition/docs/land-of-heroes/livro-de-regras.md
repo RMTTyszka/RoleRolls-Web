@@ -233,6 +233,20 @@ Cada poder pode ser escolhido duas vezes; a segunda aumenta o número de usos.
 - **Clangor:** Se uma criatura passar a 4,5 m do ferreiro, ele bate seu martelo, causando Clangor e desviando a atenção da criatura, o que dá oportunidade para se aproximar dela e interromper seu movimento. Similar ao poder do Guerreiro. 1/combate.
 - **Arremesso de Ferramenta:** Desfere um ataque à distância com sua arma corpo a corpo, sem perder a arma. 1/combate.
 
+#### Cooker
+
+- **Flambar:** Ataque em cone que causa dano de fogo.
+- **Biscoitos:** Faz x biscoitos que curam x.
+- **Picar Cebola:** Arremessa e causa náusea em uma área.
+- **Preparar Filé:** Dá um bônus de dano por acerto.
+- **Ovo Cozido:** Dá um bônus de Bloqueio.
+- **Adicionar Picância:** Dá um bônus em Ataque Especial.
+- **Picotar:** Realiza um ataque extra nesta rodada.
+- **Amassar:** Realiza um ataque normal, que faz o alvo perder Bloqueio.
+- **Temperar:** Só pode ser usado em criaturas sangrando. É uma ação livre e tira Resistências do alvo.
+- **Banquete:** Usado somente fora de combate. Cura todo mundo.
+- **Suco de Espinafre:** Dá um bônus de Resistências.
+
 ## 7. Feitiços e magias
 
 As regras do RoleRolls para resolver um ataque especial estão no livro-base.

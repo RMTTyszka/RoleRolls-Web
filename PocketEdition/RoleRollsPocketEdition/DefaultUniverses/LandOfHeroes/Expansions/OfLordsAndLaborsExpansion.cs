@@ -16,7 +16,7 @@ public static class OfLordsAndLaborsExpansion
         Archetypes =
         [
             Blacksmith,
-            new() { Id = Guid.Parse("839a97b9-6a36-4313-b46c-b167fcb4836e"), Name = "Cooker", Description = "", Details = "" },
+            Cooker,
             new() { Id = Guid.Parse("d88bdc8c-198e-498e-b103-ac6e6fc51bc8"), Name = "Carpenter", Description = "", Details = "" },
             new() { Id = Guid.Parse("f353559b-0221-4e59-90b6-3fcdc83c1caf"), Name = "Alchemist", Description = "", Details = "" },
             new() { Id = Guid.Parse("44d09887-f350-4c2c-9063-7a44abe15aef"), Name = "Animal Handler", Description = "", Details = "" },
@@ -63,6 +63,40 @@ public static class OfLordsAndLaborsExpansion
                 "Se uma criatura passar a 4,5 m do ferreiro, ele bate seu martelo, causando Clangor e desviando a atenção da criatura, o que dá oportunidade para se aproximar dela e interromper seu movimento. Similar ao poder do Guerreiro. 1/combate."),
             Power("e9767a81-1d1e-41b5-95d3-442432739342", "Arremesso de Ferramenta",
                 "Desfere um ataque à distância com sua arma corpo a corpo, sem perder a arma. 1/combate.")
+        ]
+    };
+
+    private static Archetype Cooker => new()
+    {
+        Id = Guid.Parse("839a97b9-6a36-4313-b46c-b167fcb4836e"),
+        Name = "Cooker",
+        Description = "",
+        Details = "",
+        // Powers have no minimum level.
+        PowerDescriptions =
+        [
+            Power("e6595fa1-0f99-4b2c-9b55-b6336e9f9807", "Flambar",
+                "Ataque em cone que causa dano de fogo."),
+            Power("c2883a16-8dfe-45eb-940e-aff611a845f8", "Biscoitos",
+                "Faz x biscoitos que curam x."),
+            Power("f6712ffe-90e5-4b04-9e76-524f92ec4a02", "Picar Cebola",
+                "Arremessa e causa náusea em uma área."),
+            Power("d6aed2cc-a402-4100-bd7f-c3cd706a7157", "Preparar Filé",
+                "Dá um bônus de dano por acerto."),
+            Power("79be1618-b0a5-4a04-8c93-8e36f0ac0d72", "Ovo Cozido",
+                "Dá um bônus de Bloqueio."),
+            Power("1b789506-084c-4c9e-b42a-2d84eb6c081a", "Adicionar Picância",
+                "Dá um bônus em Ataque Especial."),
+            Power("4f1f8d55-cbcd-4618-92b6-ba7c129ce975", "Picotar",
+                "Realiza um ataque extra nesta rodada."),
+            Power("3a9bdae0-f994-4ad8-a789-5782646b0839", "Amassar",
+                "Realiza um ataque normal, que faz o alvo perder Bloqueio."),
+            Power("baafaa09-9a40-4a5e-b7f4-8dc21ae09ec1", "Temperar",
+                "Só pode ser usado em criaturas sangrando. É uma ação livre e tira Resistências do alvo."),
+            Power("fad7c87d-eece-4693-96c1-ee07b0ca54fd", "Banquete",
+                "Usado somente fora de combate. Cura todo mundo."),
+            Power("8c18d9fc-daac-4bd3-a889-49e0980f3b85", "Suco de Espinafre",
+                "Dá um bônus de Resistências.")
         ]
     };
 
