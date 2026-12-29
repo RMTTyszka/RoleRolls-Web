@@ -63,8 +63,8 @@ RoleRolls](../livro-de-regras.md). Esta é a árvore oficial do Land of Heroes.
 Combate e Resistência não têm um único atributo ligado. Cada especialidade
 dessas perícias usa o seu atributo configurado. Em especial: Evasão e armas
 leves usam Agilidade; armas médias e pesadas usam Força; resistências usam
-Vigor; Concentração e as três especialidades de causar efeito não têm atributo
-ligado.
+Vigor. Concentração, Causar Maldição, Causar Ferimento e Causar Veneno ou Doença
+não têm um atributo fixo: o atributo usado depende da origem do efeito.
 
 ## 3. Defesas, vitalidades e condições
 
@@ -208,6 +208,16 @@ Os poderes já descritos estão nestas páginas:
 - [Conjurador](../../DefaultUniverses/LandOfHeroes/Archetypes/Spellcaster/Glossario.md)
 - [Espiritualista](../../DefaultUniverses/LandOfHeroes/Archetypes/Spiritualist/Glossario.md)
 - [Bruxo](../../DefaultUniverses/LandOfHeroes/Archetypes/Warlock/Glossario.md)
+
+### Expansões
+
+Uma expansão acrescenta arquétipos, raças e poderes à campanha. Esse conteúdo só
+fica disponível quando a expansão está ativada. Uma expansão em uso por alguma
+ficha da campanha não pode ser desativada.
+
+**Of Lords and Labors** acrescenta os arquétipos Blacksmith, Cooker, Carpenter,
+Alchemist, Animal Handler, Merchant, Noble e Entertainer. Eles ainda não têm
+bônus nem poderes definidos.
 
 ## 7. Feitiços e magias
 
