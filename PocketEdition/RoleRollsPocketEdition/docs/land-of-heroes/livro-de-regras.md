@@ -216,8 +216,22 @@ fica disponível quando a expansão está ativada. Uma expansão em uso por algu
 ficha da campanha não pode ser desativada.
 
 **Of Lords and Labors** acrescenta os arquétipos Blacksmith, Cooker, Carpenter,
-Alchemist, Animal Handler, Merchant, Noble e Entertainer. Eles ainda não têm
-bônus nem poderes definidos.
+Alchemist, Animal Handler, Merchant, Noble e Entertainer.
+
+#### Blacksmith
+
+**Bônus:** +1 em Resistência.
+
+Cada poder pode ser escolhido duas vezes; a segunda aumenta o número de usos.
+
+- **Amolar:** Faz um Teste de Poder. Amola x armas, dando +1 no acerto. Duração: 2 combates. 1/dia.
+- **Achatamento:** Ação de ataque total. Realiza um ataque normal e, adicionalmente, um ataque especial com Força e Causar Ferimento, contra a resistência do alvo, para deixá-lo atordoado. 1/combate.
+- **Fundir:** Desfere um ataque em área, em um cone. 1/combate.
+- **Endurecer:** Recebe um bônus de proteção por x turnos. 1/dia.
+- **Pinçar:** Como o Achatamento, mas impede a criatura de sair do seu alcance. 1/combate.
+- **Liga Metálica:** Como o Amolar, mas mexe nas armaduras e dá um bônus de Esquiva. 1/dia.
+- **Clangor:** Se uma criatura passar a 4,5 m do ferreiro, ele bate seu martelo, causando Clangor e desviando a atenção da criatura, o que dá oportunidade para se aproximar dela e interromper seu movimento. Similar ao poder do Guerreiro. 1/combate.
+- **Arremesso de Ferramenta:** Desfere um ataque à distância com sua arma corpo a corpo, sem perder a arma. 1/combate.
 
 ## 7. Feitiços e magias
 
