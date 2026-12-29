@@ -246,7 +246,7 @@ public class SkillAndAttributeRollTests
     private static int GetSkillDiceForLevel(int level)
     {
         var attr = GetAttributeDiceForLevel(level);
-        var skill = SkillDiceBase + (level >= 4 ? 1 : 0) + (level >= 8 ? 1 : 0) + (level >= 12 ? 1 : 0);
+        var skill = SkillDiceBase + (level >= 3 ? 1 : 0) + (level >= 9 ? 1 : 0) + (level >= 15 ? 1 : 0);
         return attr + skill;
     }
 

@@ -474,9 +474,9 @@ public class RpgBalanceDesignTests
     private static int GetSkillDiceForLevel(int level)
     {
         var bonus = 0;
-        if (level >= 4) bonus++;
-        if (level >= 8) bonus++;
-        if (level >= 12) bonus++;
+        if (level >= 3) bonus++;
+        if (level >= 9) bonus++;
+        if (level >= 15) bonus++;
         return SkillDice + bonus;
     }
 

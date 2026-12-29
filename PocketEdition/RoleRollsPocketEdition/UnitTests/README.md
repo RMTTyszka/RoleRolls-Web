@@ -43,7 +43,7 @@ Os testes de combate partem desta configuracao em `BaseCreature`:
 O helper `WithLevel(level)` sobe a criatura um nivel por vez e distribui pontos assim:
 
 - atributos sobem nos niveis `6`, `11` e `16`
-- skills gerais e specific skills sobem nos niveis `4`, `8` e `12`
+- skills gerais e specific skills sobem nos niveis `3`, `9` e `15`
 
 Isso e importante porque varios testes de balance usam exatamente essa progressao como premissa.
 
@@ -52,7 +52,7 @@ Isso e importante porque varios testes de balance usam exatamente essa progressa
 Os testes de rolagem fixam estas expectativas:
 
 - atributo parte de `3` dados e ganha `+1` nos niveis `6`, `11` e `16`
-- no pipeline real de `Roll`, a parte de skill parte de `1` dado e ganha `+1` nos niveis `4`, `8` e `12`
+- no pipeline real de `Roll`, a parte de skill parte de `1` dado e ganha `+1` nos niveis `3`, `9` e `15`
 - no modelo probabilistico usado para balance de ataques (`SkillAndAttributeDcTests` e `RpgBalanceDesignTests`), a skill base usada e `2`
 - os testes procuram CDs entre complexidade `10` e `22`
 - para cada nivel, deve existir pelo menos uma combinacao de `complexity/difficulty` perto de `50%` de chance

@@ -69,7 +69,7 @@ No Land of Heroes, Combate é uma perícia. Arma Corpo a Corpo Média, Evasão e
 Concentração são especialidades de Combate. Evasão usa Agilidade como atributo
 ligado.
 
-Uma personagem de nível 4 com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
+Uma personagem de nível 3 com Agilidade `3` e Evasão `2` possui total de Evasão `5` antes
 de bônus de equipamento e condições.
 
 ### Teste direto de perícia
@@ -157,19 +157,19 @@ Por exemplo, `5 / 2` resulta em `2` e `-6 / 5` resulta em `-2`.
 
 Cada perícia dá pontos para distribuir entre suas próprias especialidades. A
 quantidade é um terço do número de especialidades dela, arredondado para cima.
-Você recebe essa quantidade no nível 1 e de novo nos níveis 4, 8 e 12.
+Você recebe essa quantidade no nível 1 e de novo nos níveis 3, 9 e 15.
 
 | Nível | Limite de uma especialidade |
 |---|---|
-| 1 a 3 | `1` |
-| 4 a 7 | `2` |
-| 8 a 11 | `3` |
-| 12 a 20 | `4` |
+| 1 e 2 | `1` |
+| 3 a 8 | `2` |
+| 9 a 14 | `3` |
+| 15 a 20 | `4` |
 
 ### Exemplo: Land of Heroes
 
 Percepção possui quatro especialidades e dá dois pontos de cada vez. No nível 1,
-uma personagem pode ter Observar `1` e Ouvir `1`. No nível 4, ela recebe mais
+uma personagem pode ter Observar `1` e Ouvir `1`. No nível 3, ela recebe mais
 dois pontos em Percepção e o limite passa a ser dois: Observar `2` e Ouvir `2`,
 ou um ponto em cada uma das quatro.
 

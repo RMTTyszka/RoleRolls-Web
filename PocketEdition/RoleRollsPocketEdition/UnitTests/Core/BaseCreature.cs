@@ -77,13 +77,13 @@ public class BaseCreature
     public BaseCreature WithLevel(int level)
     {
         var attributeMilestones = new[] { 6, 12, 18 };
-        var skillMilestones = new[] { 4, 8, 12 };
+        var skillMilestones = new[] { 3, 9, 15 };
 
         foreach (var currentLevel in Enumerable.Range(1, level - 1))
         {
             Creature.LevelUp();
 
-            // Refactor: atributos sobem nos niveis 6/12/18; pericias (gerais e especificas) nos niveis 4/8/12.
+            // Refactor: atributos sobem nos niveis 6/12/18; pericias (gerais e especificas) nos niveis 3/9/15.
             if (attributeMilestones.Contains(Creature.Level))
             {
                 foreach (var attribute in Creature.Attributes)

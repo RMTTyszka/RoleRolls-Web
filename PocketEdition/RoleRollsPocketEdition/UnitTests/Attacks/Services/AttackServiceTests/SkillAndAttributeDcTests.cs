@@ -15,7 +15,7 @@ public class SkillAndAttributeDcTests
 
     // Dados por nivel (mesmo esquema usado no balance de ataques):
     // atributo: base 3, +1 nos niveis 6, 11, 16
-    // pericia: base atributo + (base 2, +1 nos niveis 4, 8, 12)
+    // pericia: base atributo + (base 2, +1 nos niveis 3, 9, 15)
     private const int AttributeDiceBase = 3;
     private const int SkillDiceBase = 2;
 
@@ -337,7 +337,7 @@ public class SkillAndAttributeDcTests
     private static int GetSkillDiceForLevel(int level)
     {
         var attr = GetAttributeDiceForLevel(level);
-        var skill = SkillDiceBase + (level >= 4 ? 1 : 0) + (level >= 8 ? 1 : 0) + (level >= 12 ? 1 : 0);
+        var skill = SkillDiceBase + (level >= 3 ? 1 : 0) + (level >= 9 ? 1 : 0) + (level >= 15 ? 1 : 0);
         return attr + skill;
     }
 

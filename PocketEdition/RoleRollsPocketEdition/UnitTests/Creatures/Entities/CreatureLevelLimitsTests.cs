@@ -26,12 +26,14 @@ public class CreatureLevelLimitsTests
 
     [Theory]
     [InlineData(1, 1)]
-    [InlineData(3, 1)]
-    [InlineData(4, 2)]
-    [InlineData(8, 3)]
-    [InlineData(12, 4)]
+    [InlineData(2, 1)]
+    [InlineData(3, 2)]
+    [InlineData(8, 2)]
+    [InlineData(9, 3)]
+    [InlineData(14, 3)]
+    [InlineData(15, 4)]
     [InlineData(20, 4)]
-    public void SpecificSkillCapRisesAtFourEightAndTwelve(int level, int cap)
+    public void SpecificSkillCapRisesAtThreeNineAndFifteen(int level, int cap)
     {
         var creature = NewCreature();
         creature.Level = level;
@@ -42,10 +44,10 @@ public class CreatureLevelLimitsTests
     [Theory]
     [InlineData(3, 1, 1)]
     [InlineData(4, 1, 2)]
-    [InlineData(4, 3, 2)]
-    [InlineData(4, 4, 4)]
+    [InlineData(4, 2, 2)]
+    [InlineData(4, 3, 4)]
     [InlineData(11, 1, 4)]
-    [InlineData(11, 8, 12)]
+    [InlineData(11, 9, 12)]
     [InlineData(11, 20, 16)]
     public void SkillPoolGrowsWithLevel(int specificSkills, int level, int pool)
     {
@@ -109,12 +111,12 @@ public class CreatureLevelLimitsTests
     public void LevelUpRaisesLevelAndLimits()
     {
         var creature = NewCreature();
-        creature.Level = 3;
+        creature.Level = 2;
         var pool = creature.TotalSkillsPointsLimit;
 
         creature.LevelUp().Validation.Should().Be(CreatureUpdateValidation.Ok);
 
-        creature.Level.Should().Be(4);
+        creature.Level.Should().Be(3);
         creature.MaxPointsPerSpecificSkill.Should().Be(2);
         creature.TotalSkillsPointsLimit.Should().BeGreaterThan(pool);
     }

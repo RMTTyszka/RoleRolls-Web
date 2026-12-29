@@ -22,7 +22,7 @@ Contexto rapido para retomar de outro computador.
   - Medium: dodge 1, block 4 + 2 por tier.
   - Heavy: dodge -1, block 4 + 3 por tier (mais block, penalidade de dodge mais leve).
 - Tier: nivel 1 ja comeca no tier 1; a cada 2 niveis aumenta tier (tier = 1 + (level-1)/2).
-- Dados: AttributeDice base 3, ganha +1 nos niveis 6, 11 e 16. SkillDice base 2, ganha +1 nos niveis 4, 8 e 12.
+- Dados: AttributeDice base 3, ganha +1 nos niveis 6, 11 e 16. SkillDice base 2, ganha +1 nos niveis 3, 9 e 15.
 
 ## Dominancia e viabilidade
 - Dominancias esperadas:
