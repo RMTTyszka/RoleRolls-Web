@@ -16,7 +16,7 @@ public static class OfLordsAndLaborsExpansion
         Archetypes =
         [
             Blacksmith,
-            Cooker,
+            Cook,
             new() { Id = Guid.Parse("d88bdc8c-198e-498e-b103-ac6e6fc51bc8"), Name = "Carpenter", Description = "", Details = "" },
             new() { Id = Guid.Parse("f353559b-0221-4e59-90b6-3fcdc83c1caf"), Name = "Alchemist", Description = "", Details = "" },
             new() { Id = Guid.Parse("44d09887-f350-4c2c-9063-7a44abe15aef"), Name = "Animal Handler", Description = "", Details = "" },
@@ -66,10 +66,10 @@ public static class OfLordsAndLaborsExpansion
         ]
     };
 
-    private static Archetype Cooker => new()
+    private static Archetype Cook => new()
     {
         Id = Guid.Parse("839a97b9-6a36-4313-b46c-b167fcb4836e"),
-        Name = "Cooker",
+        Name = "Cook",
         Description = "",
         Details = "",
         // Powers have no minimum level.

@@ -215,7 +215,7 @@ Uma expansão acrescenta arquétipos, raças e poderes à campanha. Esse conteú
 fica disponível quando a expansão está ativada. Uma expansão em uso por alguma
 ficha da campanha não pode ser desativada.
 
-**Of Lords and Labors** acrescenta os arquétipos Blacksmith, Cooker, Carpenter,
+**Of Lords and Labors** acrescenta os arquétipos Blacksmith, Cook, Carpenter,
 Alchemist, Animal Handler, Merchant, Noble e Entertainer.
 
 #### Blacksmith
@@ -233,7 +233,7 @@ Cada poder pode ser escolhido duas vezes; a segunda aumenta o número de usos.
 - **Clangor:** Se uma criatura passar a 4,5 m do ferreiro, ele bate seu martelo, causando Clangor e desviando a atenção da criatura, o que dá oportunidade para se aproximar dela e interromper seu movimento. Similar ao poder do Guerreiro. 1/combate.
 - **Arremesso de Ferramenta:** Desfere um ataque à distância com sua arma corpo a corpo, sem perder a arma. 1/combate.
 
-#### Cooker
+#### Cook
 
 - **Flambar:** Ataque em cone que causa dano de fogo.
 - **Biscoitos:** Faz x biscoitos que curam x.
