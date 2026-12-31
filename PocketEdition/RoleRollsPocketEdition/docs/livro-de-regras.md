@@ -94,6 +94,7 @@ No Land of Heroes:
 
 ```text
 Esquiva = 10 + Evasão + bônus de defesa da armadura + bônus de nível da armadura
+  + bônus do escudo
 ```
 
 Esquiva é a defesa; Evasão é a especialidade de Combate usada em seu cálculo.
@@ -326,6 +327,13 @@ Cada categoria de escudo usa a empunhadura equivalente.
 
 Os excessos são ordenados do maior para o menor. Cada grupo completo forma um
 acerto; excessos fora de um grupo completo não formam acerto.
+
+### Escudo médio
+
+Quem segura um escudo médio:
+
+- ganha Bônus de Esquiva `+2`, na Esquiva estática e em cada dado de Esquiva;
+- sofre `−1` no Acerto dos ataques feitos com a arma da outra mão.
 
 ### Dano e bloqueio
 
