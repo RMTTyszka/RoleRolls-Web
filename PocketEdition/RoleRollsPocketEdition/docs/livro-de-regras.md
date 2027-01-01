@@ -209,6 +209,11 @@ Os resultados `14`, `17` e `20` geram três sucessos. Como a ação exigia dois,
 ela é bem-sucedida. A regra da cena pode usar o terceiro sucesso para aumentar
 a qualidade da descoberta.
 
+### Testes de poderes
+
+Quando um poder produz uma quantidade, como biscoitos ou turnos, cada sucesso
+do teste dá um. Em um poder com alvo, a Complexidade é a Defesa do alvo.
+
 ### Modificadores de rolagem
 
 Estados de rolagem usam um grau em algarismo romano: `I` corresponde a um,
