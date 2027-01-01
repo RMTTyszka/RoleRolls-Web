@@ -225,7 +225,13 @@ Elas valem em toda rolagem. Cada Vantagem ou Desvantagem muda um dado uma vez;
 se o grau for maior que o número de dados, vale em todos.
 
 Vantagens de fontes diferentes se juntam numa só, com os graus somados. O mesmo
-vale para Desvantagens. Uma Vantagem e uma Desvantagem se descontam.
+vale para Desvantagens.
+
+Vantagem e Desvantagem se anulam grau a grau, e só o que sobra vale: IV contra I
+vira III. No ataque, o mesmo acontece entre os dois lados: o que ajuda quem
+ataca anula o que ajuda o alvo. Por exemplo, Vantagem de Acerto I do atacante
+contra Vantagem de Esquiva IV do alvo deixa Vantagem de Esquiva III. Assim, só
+um lado escolhe dados.
 
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
