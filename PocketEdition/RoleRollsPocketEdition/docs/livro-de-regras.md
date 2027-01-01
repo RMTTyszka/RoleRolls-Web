@@ -238,6 +238,10 @@ A Sorte rerrola a quantidade de dados indicada pelo grau. Positiva, rerrola os
 menores resultados e conserva o maior de cada par; negativa, rerrola os maiores
 e conserva o menor.
 
+A Sorte soma e subtrai como a Vantagem: os graus de fontes diferentes se somam,
+contando o sinal, e no ataque os dois lados entram na mesma conta. Por exemplo,
+Sorte I com Sorte `−I` se anulam.
+
 Bônus `+N` soma `N` ao resultado de cada dado. Penalidade `-N` subtrai `N`.
 
 Um modificador de **Acerto** vale para rolagens de ataque; um de **Esquiva**,
@@ -436,6 +440,9 @@ consome essa ação. Os modificadores seguem a seção anterior.
 O que uma manobra instantânea muda na Esquiva vale até a sua próxima ação. A
 Defesa Total dura o turno inteiro e vale também nos contra-ataques e ataques
 extras.
+
+A Vantagem de Esquiva das manobras vale também contra ataque especial que mira a
+Esquiva: o alvo escolhe os dados do atacante, e cada um recebe `−1`.
 
 Quem ataca uma criatura sob esses efeitos faz assim:
 
