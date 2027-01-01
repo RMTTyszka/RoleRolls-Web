@@ -94,7 +94,6 @@ No Land of Heroes:
 
 ```text
 Esquiva = 10 + Evasão + bônus de defesa da armadura + bônus de nível da armadura
-  + bônus do escudo
 ```
 
 Esquiva é a defesa; Evasão é a especialidade de Combate usada em seu cálculo.
@@ -213,10 +212,21 @@ a qualidade da descoberta.
 ### Modificadores de rolagem
 
 Estados de rolagem usam um grau em algarismo romano: `I` corresponde a um,
-`II` a dois e assim por diante. Vantagem adiciona à rolagem a quantidade de
-dados indicada pelo grau, e Desvantagem retira essa quantidade. No ataque básico
-e na Esquiva, Vantagens de fontes diferentes não se somam: vale a maior. O mesmo
-vale para Desvantagens. Uma Vantagem e uma Desvantagem se descontam.
+`II` a dois e assim por diante.
+
+Vantagem e Desvantagem mudam dados depois da rolagem, já com a Sorte ou o Azar
+aplicados. O grau diz em quantos dados:
+
+- **Vantagem:** quem tem a Vantagem escolhe os dados, e cada um recebe `+1`.
+- **Desvantagem:** o adversário de quem tem a Desvantagem escolhe os dados, e
+  cada um recebe `−1`.
+
+Elas valem em toda rolagem. Cada Vantagem ou Desvantagem muda um dado uma vez;
+se o grau for maior que o número de dados, vale em todos.
+
+No ataque básico e na Esquiva, Vantagens de fontes diferentes não se somam: vale
+a maior. O mesmo vale para Desvantagens. Uma Vantagem e uma Desvantagem se
+descontam.
 
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
@@ -328,12 +338,12 @@ Cada categoria de escudo usa a empunhadura equivalente.
 Os excessos são ordenados do maior para o menor. Cada grupo completo forma um
 acerto; excessos fora de um grupo completo não formam acerto.
 
-### Escudo médio
+### Escudos
 
-Quem segura um escudo médio:
-
-- ganha Bônus de Esquiva `+2`, na Esquiva estática e em cada dado de Esquiva;
-- sofre `−1` no Acerto dos ataques feitos com a arma da outra mão.
+| Escudo | Efeito |
+| --- | --- |
+| Pequeno | Vantagem de Esquiva I. |
+| Grande | Vantagem de Esquiva IV; Desvantagem de Acerto I nos ataques feitos com a arma da outra mão. |
 
 ### Dano e bloqueio
 
@@ -420,10 +430,10 @@ extras.
 
 Quem ataca uma criatura sob esses efeitos faz assim:
 
-- **Vantagem de Esquiva no alvo:** role um dado a mais por grau e descarte os
-  maiores.
-- **Desvantagem de Esquiva no alvo:** role um dado a mais por grau e descarte os
-  menores.
+- **Vantagem de Esquiva no alvo:** depois da sua rolagem, o alvo escolhe um dado
+  seu por grau, e cada um recebe `−1`.
+- **Desvantagem de Esquiva no alvo:** depois da sua rolagem, você escolhe um dado
+  seu por grau, e cada um recebe `+1`.
 - **Bônus ou Penalidade de Esquiva no alvo:** soma ou subtrai da Defesa dele.
 
 | Manobra | Ação e duração | Efeito |
@@ -437,9 +447,10 @@ Quem ataca uma criatura sob esses efeitos faz assim:
 | Cobrir Aliado | Ação de Ataque; instantânea | Usuário: Desvantagem de Acerto I. Alvo: Vantagem de Esquiva I. |
 | Cobertura Total de Aliado | Ação de Ataque; instantânea | Usuário: Desvantagem de Acerto III. Alvo: Vantagem de Esquiva II. |
 
-Exemplo: com Ataque Cauteloso, a criatura rola um dado a menos para Acerto e
-um dado a mais para Esquiva. Com Defesa Total, também aplica Bônus de Esquiva
-`+2` a cada dado de Esquiva; o bônus não cria dados extras.
+Exemplo: com Ataque Cauteloso, o adversário escolhe um dado do seu ataque, que
+recebe `−1`. Até a sua próxima ação, quando você rolar Esquiva, escolha um dado:
+ele recebe `+1`. Com Defesa Total, também aplica Bônus de Esquiva `+2` a cada
+dado de Esquiva.
 
 ## 7. Esquiva rolada pelo defensor
 
@@ -453,9 +464,10 @@ O atacante não rola nada: usa valores fixos.
 3. calcule a Dificuldade de Esquiva;
 4. o defensor rola essa quantidade de d20 de Esquiva;
 5. some o bônus de Esquiva a cada dado;
-6. transforme resultados que falharam em excessos;
-7. agrupe excessos pela dificuldade da empunhadura;
-8. aplique dano, bloqueio e vitalidades para cada acerto.
+6. aplique as Vantagens e Desvantagens nos dados escolhidos;
+7. transforme resultados que falharam em excessos;
+8. agrupe excessos pela dificuldade da empunhadura;
+9. aplique dano, bloqueio e vitalidades para cada acerto.
 
 ```text
 dados-base de Esquiva = total da especialidade ofensiva do atacante
@@ -485,10 +497,15 @@ menor gera:
 excesso = Dificuldade de Esquiva − resultado de Esquiva
 ```
 
-Com Vantagem, o defensor rola os dados extras e fica só com os melhores, na
-quantidade original. Com Desvantagem, rola os dados extras e fica só com os
-piores. Sorte e Azar seguem a regra geral, inclusive a tabela de
-arma e armadura.
+Vantagem e Desvantagem de Esquiva do defensor seguem a regra geral. O atacante
+não rola, então as de Acerto dele valem ao contrário nos dados de Esquiva:
+
+- **Vantagem de Acerto do atacante:** o atacante escolhe um dado por grau, e cada
+  um recebe `−1`.
+- **Desvantagem de Acerto do atacante:** o defensor escolhe um dado por grau, e
+  cada um recebe `+1`.
+
+Sorte e Azar seguem a regra geral, inclusive a tabela de arma e armadura.
 
 ### Exemplo: Esquiva contra arma média
 

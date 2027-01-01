@@ -74,7 +74,6 @@ A defesa da campanha é **Esquiva**. Sua fórmula é:
 
 ```text
 10 + Evasão + bônus de defesa do peitoral + bônus de nível do peitoral
-  + bônus do escudo
 ```
 
 Esquiva usa a especialidade **Evasão**, ligada a Agilidade. O bloqueio usa Vigor
@@ -144,10 +143,9 @@ seção **Manobras de combate** do livro-base.
 | Leves, à distância | Arco Curto |
 | Médias, à distância | Besta Leve |
 | Pesadas, à distância | Arco Longo, Besta Pesada |
-| Escudos | Broquel, Escudo, Escudo Torre |
+| Escudos | Escudo pequeno, Escudo grande |
 
-O **Escudo** é um escudo médio. O efeito dele está em **Escudo médio**, no
-livro-base.
+O efeito de cada escudo está em **Escudos**, no livro-base.
 
 Lança e bordão têm alcance de haste; as demais armas corpo a corpo do catálogo
 têm alcance corpo a corpo. Arco Curto, Arco Longo e bestas são armas à
