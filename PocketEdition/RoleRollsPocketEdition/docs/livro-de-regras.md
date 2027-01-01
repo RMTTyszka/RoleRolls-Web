@@ -212,32 +212,30 @@ a qualidade da descoberta.
 ### Modificadores de rolagem
 
 Estados de rolagem usam um grau em algarismo romano: `I` corresponde a um,
-`II` a dois e assim por diante.
+`II` a dois e assim por diante. Vantagem e Sorte podem ser negativas, e o grau
+leva o sinal de menos, como em Vantagem `−I`.
 
-Vantagem e Desvantagem mudam dados depois da rolagem, já com a Sorte ou o Azar
-aplicados. O grau diz em quantos dados:
+A Vantagem muda dados depois da rolagem, já com a Sorte aplicada. O grau diz em
+quantos dados:
 
-- **Vantagem:** quem tem a Vantagem escolhe os dados, e cada um recebe `+1`.
-- **Desvantagem:** o adversário de quem tem a Desvantagem escolhe os dados, e
-  cada um recebe `−1`. Em um teste sem adversário, o mestre escolhe.
+- **Vantagem:** quem a tem escolhe os dados, e cada um recebe `+1`.
+- **Vantagem negativa:** o adversário de quem a tem escolhe os dados, e cada um
+  recebe `−1`. Em um teste sem adversário, o mestre escolhe.
 
-Elas valem em toda rolagem. Cada Vantagem ou Desvantagem muda um dado uma vez;
-se o grau for maior que o número de dados, vale em todos.
+Ela vale em toda rolagem. Cada Vantagem, positiva ou negativa, muda um dado uma
+vez; se o grau for maior que o número de dados, vale em todos.
 
-Vantagens de fontes diferentes se juntam numa só, com os graus somados. O mesmo
-vale para Desvantagens.
+Vantagens de fontes diferentes se juntam numa só: some os graus, contando o
+sinal. Por exemplo, IV com `−I` vira III.
 
-Vantagem e Desvantagem se anulam grau a grau, e só o que sobra vale: IV contra I
-vira III. No ataque, o mesmo acontece entre os dois lados: o que ajuda quem
-ataca anula o que ajuda o alvo. Por exemplo, Vantagem de Acerto I do atacante
-contra Vantagem de Esquiva IV do alvo deixa Vantagem de Esquiva III. Assim, só
-um lado escolhe dados.
+No ataque, os dois lados entram na mesma conta, e só um deles escolhe dados: a
+Vantagem de um lado desconta da Vantagem do outro, e a Vantagem negativa de um
+lado soma na Vantagem do outro. Por exemplo, se o alvo tem Vantagem de Esquiva
+IV, uma Vantagem de Acerto I do atacante o deixa com `3` dados, e uma Vantagem
+de Acerto `−I` o deixa com `5`.
 
-A Vantagem de um lado soma com a Desvantagem do outro. Por exemplo, Vantagem de
-Esquiva IV do alvo e Desvantagem de Acerto I do atacante dão ao alvo `5` dados.
-
-Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
-os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
+A Sorte rerrola a quantidade de dados indicada pelo grau. Positiva, rerrola os
+menores resultados e conserva o maior de cada par; negativa, rerrola os maiores
 e conserva o menor.
 
 Bônus `+N` soma `N` ao resultado de cada dado. Penalidade `-N` subtrai `N`.
@@ -318,8 +316,8 @@ usadas com uma mão, e arma pesada com duas.
 Se você tem arma em apenas uma das mãos, essa mão é a principal.
 
 Desarmado, escolha a cada ataque se luta como arma leve, média ou pesada. A
-escolha define a empunhadura, a especialidade usada para acertar e a Sorte ou o
-Azar contra a armadura do alvo.
+escolha define a empunhadura, a especialidade usada para acertar e a Sorte,
+positiva ou negativa, contra a armadura do alvo.
 
 | Empunhadura | Bônus de Acerto | Bônus fixo por acerto | Bônus por nível do atacante | Sucessos por acerto |
 |---|---:|---:|---:|---:|
@@ -351,7 +349,7 @@ acerto; excessos fora de um grupo completo não formam acerto.
 | Escudo | Efeito |
 | --- | --- |
 | Pequeno | Vantagem de Esquiva I. |
-| Grande | Vantagem de Esquiva IV; Desvantagem de Acerto I nos ataques feitos com a arma da outra mão. |
+| Grande | Vantagem de Esquiva IV; Vantagem de Acerto −I nos ataques feitos com a arma da outra mão. |
 
 A Vantagem de Esquiva do escudo vale também contra ataque especial que mira a
 Esquiva: quem usa o escudo escolhe os dados do atacante, e cada um recebe `−1`.
@@ -398,15 +396,15 @@ bloqueio = bloqueio-base
 
 ### Sorte por arma e armadura
 
-No ataque básico e na Esquiva, a arma do atacante pode ganhar Sorte ou Azar
-conforme a armadura do defensor. Vale o peso da arma, não a empunhadura. Escudos
-não mudam a Sorte.
+No ataque básico e na Esquiva, a arma do atacante pode ganhar Sorte, positiva
+ou negativa, conforme a armadura do defensor. Vale o peso da arma, não a
+empunhadura. Escudos não mudam a Sorte.
 
 | Arma | Armadura leve | Armadura média | Armadura pesada | Sem armadura |
 |---|---|---|---|---|
-| Leve | Sorte I | Neutro | Azar I | Neutro |
+| Leve | Sorte I | Neutro | Sorte −I | Neutro |
 | Média | Neutro | Sorte I | Neutro | Neutro |
-| Pesada | Azar I | Neutro | Sorte I | Neutro |
+| Pesada | Sorte −I | Neutro | Sorte I | Neutro |
 | Escudo | Neutro | Neutro | Neutro | Neutro |
 
 ### Exemplo: ataque com arma média
@@ -443,20 +441,20 @@ Quem ataca uma criatura sob esses efeitos faz assim:
 
 - **Vantagem de Esquiva no alvo:** depois da sua rolagem, o alvo escolhe um dado
   seu por grau, e cada um recebe `−1`.
-- **Desvantagem de Esquiva no alvo:** depois da sua rolagem, você escolhe um dado
-  seu por grau, e cada um recebe `+1`.
+- **Vantagem negativa de Esquiva no alvo:** depois da sua rolagem, você escolhe
+  um dado seu por grau, e cada um recebe `+1`.
 - **Bônus ou Penalidade de Esquiva no alvo:** soma ou subtrai da Defesa dele.
 
 | Manobra | Ação e duração | Efeito |
 | --- | --- | --- |
 | Tiro Livre | Ação de Ataque; instantânea | Só com arma à distância. Vantagem de Acerto II. |
-| Ataque Completo | Ação de Ataque; instantânea | Vantagem de Acerto I; Desvantagem de Esquiva I; Penalidade de Esquiva `-1`. |
-| Ataque Parcial | Ação de Ataque; instantânea | Desvantagem de Acerto I. |
-| Ataque Cauteloso | Ação de Ataque; instantânea | Desvantagem de Acerto I; Vantagem de Esquiva I. |
-| Ataque Auxiliar | Ação de Ataque; instantânea | Usuário: Desvantagem de Acerto III. Alvo: Vantagem de Esquiva II. |
-| Defesa Total | Ação Completa; 1 turno | Desvantagem de Acerto III; Vantagem de Esquiva II; Bônus de Esquiva `+2`. |
-| Cobrir Aliado | Ação de Ataque; instantânea | Usuário: Desvantagem de Acerto I. Alvo: Vantagem de Esquiva I. |
-| Cobertura Total de Aliado | Ação de Ataque; instantânea | Usuário: Desvantagem de Acerto III. Alvo: Vantagem de Esquiva II. |
+| Ataque Completo | Ação de Ataque; instantânea | Vantagem de Acerto I; Vantagem de Esquiva −I; Penalidade de Esquiva `-1`. |
+| Ataque Parcial | Ação de Ataque; instantânea | Vantagem de Acerto −I. |
+| Ataque Cauteloso | Ação de Ataque; instantânea | Vantagem de Acerto −I; Vantagem de Esquiva I. |
+| Ataque Auxiliar | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −III. Alvo: Vantagem de Esquiva II. |
+| Defesa Total | Ação Completa; 1 turno | Vantagem de Acerto −III; Vantagem de Esquiva II; Bônus de Esquiva `+2`. |
+| Cobrir Aliado | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −I. Alvo: Vantagem de Esquiva I. |
+| Cobertura Total de Aliado | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −III. Alvo: Vantagem de Esquiva II. |
 
 Exemplo: com Ataque Cauteloso, o adversário escolhe um dado do seu ataque, que
 recebe `−1`. Até a sua próxima ação, quando você rolar Esquiva, escolha um dado:
@@ -475,7 +473,7 @@ O atacante não rola nada: usa valores fixos.
 3. calcule a Dificuldade de Esquiva;
 4. o defensor rola essa quantidade de d20 de Esquiva;
 5. some o bônus de Esquiva a cada dado;
-6. aplique as Vantagens e Desvantagens nos dados escolhidos;
+6. aplique as Vantagens, positivas e negativas, nos dados escolhidos;
 7. transforme resultados que falharam em excessos;
 8. agrupe excessos pela dificuldade da empunhadura;
 9. aplique dano, bloqueio e vitalidades para cada acerto.
@@ -495,8 +493,8 @@ resultado de Esquiva = d20 + bônus de Esquiva
 ```
 
 O peitoral é o item que fornece o bônus de nível de Esquiva. A armadura não
-dá Sorte nem Azar por si só. No Land of Heroes, a especialidade defensiva é
-Evasão.
+dá Sorte, positiva nem negativa, por si só. No Land of Heroes, a especialidade
+defensiva é Evasão.
 
 Na Esquiva rolada pelo defensor, sempre tire `1` do resultado de cada dado.
 
@@ -508,15 +506,15 @@ menor gera:
 excesso = Dificuldade de Esquiva − resultado de Esquiva
 ```
 
-Vantagem e Desvantagem de Esquiva do defensor seguem a regra geral. O atacante
-não rola, então as de Acerto dele valem ao contrário nos dados de Esquiva:
+A Vantagem de Esquiva do defensor segue a regra geral. O atacante não rola,
+então a Vantagem de Acerto dele vale ao contrário nos dados de Esquiva:
 
 - **Vantagem de Acerto do atacante:** o atacante escolhe um dado por grau, e cada
   um recebe `−1`.
-- **Desvantagem de Acerto do atacante:** o defensor escolhe um dado por grau, e
-  cada um recebe `+1`.
+- **Vantagem negativa de Acerto do atacante:** o defensor escolhe um dado por
+  grau, e cada um recebe `+1`.
 
-Sorte e Azar seguem a regra geral, inclusive a tabela de arma e armadura.
+A Sorte segue a regra geral, inclusive a tabela de arma e armadura.
 
 ### Exemplo: Esquiva contra arma média
 
