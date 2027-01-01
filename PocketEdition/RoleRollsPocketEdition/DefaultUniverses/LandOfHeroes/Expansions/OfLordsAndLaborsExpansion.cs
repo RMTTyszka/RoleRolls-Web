@@ -80,7 +80,7 @@ public static class OfLordsAndLaborsExpansion
             Power("c2883a16-8dfe-45eb-940e-aff611a845f8", "Biscoitos",
                 "Faz x biscoitos que curam x."),
             Power("f6712ffe-90e5-4b04-9e76-524f92ec4a02", "Picar Cebola",
-                "Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Rola a especialidade de ataque da sua arma contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais."),
+                "Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Faz uma única rolagem para toda a área, com a especialidade de ataque da sua arma, contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais. 1/combate."),
             Power("d6aed2cc-a402-4100-bd7f-c3cd706a7157", "Preparar Filé",
                 "Dá um bônus de dano por acerto."),
             Power("79be1618-b0a5-4a04-8c93-8e36f0ac0d72", "Ovo Cozido",

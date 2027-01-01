@@ -239,7 +239,7 @@ Cada poder pode ser escolhido duas vezes; a segunda aumenta o número de usos.
 
 - **Flambar:** Ataque em cone que causa dano de fogo.
 - **Biscoitos:** Faz x biscoitos que curam x.
-- **Picar Cebola:** Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Rola a especialidade de ataque da sua arma contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais.
+- **Picar Cebola:** Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Faz uma única rolagem para toda a área, com a especialidade de ataque da sua arma, contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais. 1/combate.
 - **Preparar Filé:** Dá um bônus de dano por acerto.
 - **Ovo Cozido:** Dá um bônus de Bloqueio.
 - **Adicionar Picância:** Dá um bônus em Ataque Especial.
