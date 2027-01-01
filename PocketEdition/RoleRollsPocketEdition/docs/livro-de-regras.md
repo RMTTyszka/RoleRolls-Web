@@ -219,14 +219,13 @@ aplicados. O grau diz em quantos dados:
 
 - **Vantagem:** quem tem a Vantagem escolhe os dados, e cada um recebe `+1`.
 - **Desvantagem:** o adversário de quem tem a Desvantagem escolhe os dados, e
-  cada um recebe `−1`.
+  cada um recebe `−1`. Em um teste sem adversário, o mestre escolhe.
 
 Elas valem em toda rolagem. Cada Vantagem ou Desvantagem muda um dado uma vez;
 se o grau for maior que o número de dados, vale em todos.
 
-No ataque básico e na Esquiva, Vantagens de fontes diferentes não se somam: vale
-a maior. O mesmo vale para Desvantagens. Uma Vantagem e uma Desvantagem se
-descontam.
+Vantagens de fontes diferentes se juntam numa só, com os graus somados. O mesmo
+vale para Desvantagens. Uma Vantagem e uma Desvantagem se descontam.
 
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
@@ -344,6 +343,9 @@ acerto; excessos fora de um grupo completo não formam acerto.
 | --- | --- |
 | Pequeno | Vantagem de Esquiva I. |
 | Grande | Vantagem de Esquiva IV; Desvantagem de Acerto I nos ataques feitos com a arma da outra mão. |
+
+A Vantagem de Esquiva do escudo vale também contra ataque especial que mira a
+Esquiva: quem usa o escudo escolhe os dados do atacante, e cada um recebe `−1`.
 
 ### Dano e bloqueio
 
