@@ -233,6 +233,9 @@ ataca anula o que ajuda o alvo. Por exemplo, Vantagem de Acerto I do atacante
 contra Vantagem de Esquiva IV do alvo deixa Vantagem de Esquiva III. Assim, só
 um lado escolhe dados.
 
+A Vantagem de um lado soma com a Desvantagem do outro. Por exemplo, Vantagem de
+Esquiva IV do alvo e Desvantagem de Acerto I do atacante dão ao alvo `5` dados.
+
 Sorte e Azar rerrolam a quantidade de dados indicada pelo grau. Sorte rerrola
 os menores resultados e conserva o maior de cada par; Azar rerrola os maiores
 e conserva o menor.
