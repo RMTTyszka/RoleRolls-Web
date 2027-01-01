@@ -434,8 +434,8 @@ dano = máximo(2 + 0 + 5 − 5, 1) = 2
 ## 6. Manobras de combate
 
 Manobras são escolhas de combate. Uma manobra **instantânea** modifica o
-próximo ataque básico dentro da Ação de Ataque. Uma manobra de **Ação Completa**
-consome essa ação. Os modificadores seguem a seção anterior.
+próximo ataque básico dentro da Ação de Ataque. Uma manobra de **Ação Total** é
+a única ação do turno. Os modificadores seguem a seção anterior.
 
 O que uma manobra instantânea muda na Esquiva vale até a sua próxima ação. A
 Defesa Total dura o turno inteiro e vale também nos contra-ataques e ataques
@@ -459,7 +459,7 @@ Quem ataca uma criatura sob esses efeitos faz assim:
 | Ataque Parcial | Ação de Ataque; instantânea | Vantagem de Acerto −I. |
 | Ataque Cauteloso | Ação de Ataque; instantânea | Vantagem de Acerto −I; Vantagem de Esquiva I. |
 | Ataque Auxiliar | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −III. Alvo: Vantagem de Esquiva II. |
-| Defesa Total | Ação Completa; 1 turno | Vantagem de Acerto −III; Vantagem de Esquiva II; Bônus de Esquiva `+2`. |
+| Defesa Total | Ação Total; 1 turno | Vantagem de Acerto −III; Vantagem de Esquiva II; Bônus de Esquiva `+2`. |
 | Cobrir Aliado | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −I. Alvo: Vantagem de Esquiva I. |
 | Cobertura Total de Aliado | Ação de Ataque; instantânea | Usuário: Vantagem de Acerto −III. Alvo: Vantagem de Esquiva II. |
 
@@ -549,6 +549,8 @@ e Vantagens que tiver. A Defesa do alvo é a Complexidade, e a Dificuldade é `1
 
 Em caso de sucesso, a regra que pediu o ataque diz o que acontece: dano,
 condição, duração, deslocamento ou outro efeito.
+
+Um ataque em área usa uma única rolagem para todos os alvos.
 
 ### Exemplo: magia de medo
 
@@ -641,6 +643,8 @@ Em uma cena, use esta sequência:
 No início de cada turno próprio, uma criatura recupera uma **Ação de
 Movimento**, uma **Ação de Ataque** e uma **Ação Imediata**. Usar uma dessas
 ações não consome as outras.
+
+Uma **Ação Total** é a única ação que pode ser feita no turno.
 
 Uma Ação Imediata somente pode ser usada quando uma regra apresenta seu
 gatilho. A criatura pode usar no máximo uma Ação Imediata por turno, exceto
