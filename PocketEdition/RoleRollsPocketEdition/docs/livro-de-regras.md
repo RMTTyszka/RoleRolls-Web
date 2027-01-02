@@ -212,7 +212,11 @@ a qualidade da descoberta.
 ### Testes de poderes
 
 Quando um poder produz uma quantidade, como biscoitos ou turnos, cada sucesso
-do teste dá um. Em um poder com alvo, a Complexidade é a Defesa do alvo.
+do teste dá um.
+
+- **Poder sem alvo:** antes de rolar, o jogador escolhe a Complexidade. Quanto
+  mais alta, melhor a qualidade do que o poder produz.
+- **Poder com alvo:** a Complexidade é a Defesa do alvo.
 
 ### Modificadores de rolagem
 

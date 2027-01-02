@@ -238,7 +238,7 @@ Cada poder pode ser escolhido duas vezes; a segunda aumenta o número de usos.
 #### Cook
 
 - **Flambar:** Ataque em cone que causa dano de fogo.
-- **Biscoitos:** Faz x biscoitos que curam x.
+- **Biscoitos:** Leva um descanso curto para fazer. Teste com Intuição, na Complexidade que você escolher: cada sucesso faz um biscoito que cura x, e quanto mais alta a Complexidade, mais ele cura. A cura recupera Vida e depois Moral. 1/dia.
 - **Picar Cebola:** Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Faz uma única rolagem para toda a área, com a especialidade de ataque da sua arma, contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais e dura 1 turno por sucesso. 1/combate.
 - **Preparar Filé:** Dá um bônus de dano por acerto.
 - **Ovo Cozido:** Dá um bônus de Bloqueio.

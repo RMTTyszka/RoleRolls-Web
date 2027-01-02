@@ -78,7 +78,7 @@ public static class OfLordsAndLaborsExpansion
             Power("e6595fa1-0f99-4b2c-9b55-b6336e9f9807", "Flambar",
                 "Ataque em cone que causa dano de fogo."),
             Power("c2883a16-8dfe-45eb-940e-aff611a845f8", "Biscoitos",
-                "Faz x biscoitos que curam x."),
+                "Leva um descanso curto para fazer. Teste com Intuição, na Complexidade que você escolher: cada sucesso faz um biscoito que cura x, e quanto mais alta a Complexidade, mais ele cura. A cura recupera Vida e depois Moral. 1/dia."),
             Power("f6712ffe-90e5-4b04-9e76-524f92ec4a02", "Picar Cebola",
                 "Ação total. Arremessa a até 9 m, em uma área de 1,5 m de raio. Faz uma única rolagem para toda a área, com a especialidade de ataque da sua arma, contra Resistir Veneno ou Doença. A náusea causa −2 em Acerto e em ataques especiais e dura 1 turno por sucesso. 1/combate."),
             Power("d6aed2cc-a402-4100-bd7f-c3cd706a7157", "Preparar Filé",
